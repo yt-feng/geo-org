@@ -23,9 +23,10 @@ for (const face of ['400Regular', '700Bold']) {
 
 const films = atlas && process.env.ONLY_SCATTER==='1' ? ['scatter-trails'] : atlas ? [
   'sector-swarm', 'single-swarm', 'scatter-trails', 'connected-scatter', 'activity-swarm',
-  'rate-paths', 'curve-trails', 'spread-area', 'geo-bubbles', 'population-pyramid'
+  'rate-paths', 'curve-trails', 'spread-area', 'geo-bubbles', 'population-pyramid',
+  'force-clusters'
 ] : ['ranked-bars', 'vertical-bars']
-const durations = {'sector-swarm': 16, 'activity-swarm': 22}
+const durations = {'sector-swarm': 16, 'activity-swarm': 22, 'force-clusters': 28}
 
 function csvFile(rows) {
   const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"'
@@ -67,6 +68,57 @@ function surface(project, aspect, width, height) {
     return canvas
   }
   return paint
+}
+
+async function clusterStrip(name, panels, columns = 3) {
+  const side = 540, gap = 12, caption = 40
+  const canvas = createCanvas(gap + columns * (side + gap),
+    gap + Math.ceil(panels.length / columns) * (side + caption + gap))
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#242931'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#edf2f7'
+  ctx.font = '400 20px "Noto Sans CJK SC"'
+  for (const [index, {paint, progress, label}] of panels.entries()) {
+    const x = gap + (index % columns) * (side + gap)
+    const y = gap + Math.floor(index / columns) * (side + caption + gap)
+    // The renderer reuses a canvas. Copy this frame before seeking again.
+    ctx.drawImage(paint(progress), x, y, side, side)
+    ctx.fillText(label, x + 5, y + side + 28)
+  }
+  await writeFile(join(out, 'force-clusters-' + name + '.png'), canvas.toBuffer('image/png'))
+}
+
+async function clusterProofs(project, square) {
+  const last = project.duration * project.fps - 1
+  const timeline = [0, .04, .15, .36, .6, .78, .9, 1].map(p => {
+    const frame = Math.round(last * p)
+    return {paint: square, progress: frame / last, label: '#' + frame + '   ' + (frame / project.fps).toFixed(2) + ' s'}
+  })
+  await clusterStrip('timeline', timeline, 4)
+
+  // One dominant bubble, adjacent tiny bubbles, a singleton group and
+  // two movers. The same values appear in each palette and both periods.
+  const stores = [
+    ['云松', 2280, '一组', '一组'], ['东湖', 640, '一组', '三组'],
+    ['南山', 12, '一组', '一组'], ['柳溪', 45, '一组', '一组'],
+    ['月桥', 380, '二组', '一组'], ['石塘', 270, '二组', '二组'],
+    ['花港', 7, '二组', '二组'], ['清河', 85, '三组', '三组']
+  ]
+  const period = (time, field) => stores.map(row => ({time, entity: row[0], value: row[1], group: row[field]}))
+  const before = period('2023', 2), after = period('2024', 3)
+  const fixture = {
+    templateId: 'force-clusters', title: '各组门店的订单量', subtitle: '每个气泡代表一家门店',
+    source: '模拟数据', duration: 8, options: {sizeLabel: '订单量', sizeScale: 'area', clusterStat: 'sum'}
+  }
+  const make = (data, theme) => surface(validate({...fixture, theme, data}), '1:1', 1080, 1080)
+  await clusterStrip('themes', ['midnight', 'forest', 'paper'].map(theme => ({
+    paint: make(before, theme), progress: 1, label: theme
+  })))
+  const move = make([...before, ...after], 'midnight')
+  await clusterStrip('switch', [.12, .5, 1].map(progress => ({
+    paint: move, progress, label: '跨组迁移   ' + progress * 100 + '%'
+  })))
 }
 
 async function encode(project, paint, file) {
@@ -124,6 +176,7 @@ for (let start = 0; start < films.length; start += 5) {
     sheet.drawImage(poster, 12, y, 504, 504)
     sheet.drawImage(surface(project, '16:9', 1920, 1080)(posterAt), 528, y, 896, 504)
     sheet.drawImage(surface(project, '9:16', 1080, 1920)(posterAt), 1436, y, 283.5, 504)
+    if (id === 'force-clusters') await clusterProofs(project, square)
     await encode(project, square, join(out, id + '.mp4'))
   }
   const suffix = atlas ? '-' + (start / 5 + 1) : ''

@@ -112,6 +112,10 @@ export const samples = [
     subtitle:'1800–2024 · 193 个经济体 · 25 个年份，含估算，年间插值',
     source:'Based on free material from GAPMINDER.ORG, CC-BY LICENSE',duration:45,
     rows:[['年份','国家','大洲','人均 GDP（2021 年不变价国际元，PPP）','预期寿命（岁）','人口'],...worldRows.slice(1)]},
+  {demo:'force-clusters',name:'各地区人口',title:'两个世纪的人口版图',
+    subtitle:'1800–2024 · 每个圆代表一个经济体，面积表示人口 · 含估算与插值',
+    source:'Based on free material from GAPMINDER.ORG, CC-BY LICENSE',duration:28,
+    rows:[['年份','国家','大洲','人口'],...worldRows.slice(1).map(([year,name,region,,,pop])=>[year,name,region,pop])]},
   {demo:'connected-scatter',name:'经济周期路径',title:'失业率与通胀如何一起变化？',subtitle:'沿时间顺序连接两个经济体的年度观测',source,
     rows:[['年份','国家','失业率（%）','通胀率（%）'],
       ...[[5.3,3.1,7,2.8],[4.6,4.6,6.6,3.6],[4,6,6.3,4.6],[4.5,7,5.8,5.5],[5.2,6.5,6.2,5.9],[6,4.8,7,5.2],[6.3,3.3,7.7,4.1],[6.5,1.6,8.3,2.3],[5.9,1.3,8.1,1.5],[5.5,2,7.4,1.8]]

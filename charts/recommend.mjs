@@ -356,7 +356,39 @@ function relation(result, points, fields, yieldCurve, wideYield, add) {
   }
 }
 
-function compareValues(result, data, fields, horizontal, add) {
+// Keep the area metric independent of the scatter coordinates. In particular,
+// a country's GDP per person and life expectancy are not regional totals.
+function groupedChoice(data, field, group, add) {
+  if (!group || !field || field.currency.size > 1 || !data.length ||
+      !data.every(d => d.group && d.value >= 0) || !data.some(d => d.value > 0)) return;
+  const groups = distinct(data.map(d => d.group));
+  if (groups < 2 || groups > 12) return;
+  const members = new Map();
+  let switches = 0;
+  for (const d of data) {
+    if (members.has(d.entity) && members.get(d.entity) !== d.group) switches++;
+    members.set(d.entity, d.group);
+  }
+  if (members.size < 2) return;
+  const measure = field.name;
+  const percentage = field.percentage || /[%％]/.test(measure);
+  const population = /^(?:人口|人口数|总人口|population|pop)$/i.test(field.key);
+  const additive = !percentage && !RATE.test(measure) && !SHARE.test(measure) &&
+    !/percapita|perperson|density|密度|中位|median|排名|rank/i.test(field.key) &&
+    (population || ADDITIVE.test(measure) || CAP.test(field.key) || /^GDP$/i.test(field.key));
+  const options = {sizeScale:'area', sizeLabel:measure, clusterStat:additive ? 'sum' : 'count'};
+  if (percentage) options.valueSuffix = '%';
+  else if (field.currency.size) options.valuePrefix = [...field.currency][0];
+  const range = data[0].time === data.at(-1).time ? data[0].time : data[0].time + '–' + data.at(-1).time;
+  const title = population && /^(?:大洲|洲|continent)$/i.test(group.key) ? '各地区人口分布' :
+    measure + '分布 · 按' + group.name + '分组';
+  const subtitle = [range, groups + ' 组', '气泡面积表示' + measure].filter(Boolean).join(' · ');
+  const reason = members.size + ' 个对象分属 ' + groups + ' 组，面积表示' + measure + '。' +
+    (switches ? '记录到 ' + switches + ' 次跨组迁移。' : '');
+  return {preferred: switches > 0 || population, offer: () => add('force-clusters', reason, data, title, subtitle, options)};
+}
+
+function compareValues(result, data, fields, horizontal, add, allowClusters = true) {
   const dates = distinct(data.map(d => d.time).filter(Boolean));
   const count = distinct(data.map(d => d.entity));
   const { value, entity, series } = fields;
@@ -386,22 +418,10 @@ function compareValues(result, data, fields, horizontal, add) {
     result.warnings.push('同一对象存在重复记录，请调整对象列或先按对象和时间汇总。');
     return;
   }
-  const groups = distinct(data.map(d => d.group).filter(Boolean));
-  const members = new Map();
-  let switches = 0;
-  if (groups >= 2 && groups <= 12 && count >= 2 && data.every(d => d.group) && nonnegative && positive) {
-    for (const d of data) {
-      if (members.has(d.entity) && members.get(d.entity) !== d.group) switches++;
-      members.set(d.entity, d.group);
-    }
-  }
-  const grouped = data;
-  const clusters = () => add('force-clusters', count + ' 个对象分属 ' + groups + ' 组，' +
-    (switches ? '记录到 ' + switches + ' 次跨组迁移。' : '可对照各组的数量和规模。'),
-    grouped, (fields.group?.name || '各组') + '分布', subtitle, options);
+  const clusters = allowClusters ? groupedChoice(data, value, fields.group, add) : undefined;
   // A group column is not needed by time series, ranked or composition charts.
-  if (groups) data = data.map(({ time, entity, value }) => time ? { time, entity, value } : { entity, value });
-  if (switches) clusters();
+  if (fields.group) data = data.map(({ time, entity, value }) => time ? { time, entity, value } : { entity, value });
+  if (clusters?.preferred) clusters.offer();
   const balanced = byTime.every(g => g.length === count);
   const totals = byTime.map(g => g.reduce((sum, d) => sum + d.value, 0));
   const explicitShare = columns.some(f => SHARE.test(f.name));
@@ -447,7 +467,7 @@ function compareValues(result, data, fields, horizontal, add) {
   if (animated && !many && count < data.length) line();
   if (canRank || !animated) race();
   if (canRank && count <= 10 && nonnegative) vertical();
-  if (members.size) clusters();
+  if (clusters && !clusters.preferred) clusters.offer();
   if (composition && animated) stack();
   if (composition && count <= 6) donut();
   if (!composition && animated && !series.length && balanced && !looksRate && !explicitShare &&
@@ -556,8 +576,14 @@ export function recommend(input, overrides = {}) {
   summary.timeCount = distinct(main.map(d => d.time).filter(Boolean));
   const add = offer(result, summary.timeCount);
   if (preferPoints) relation(result, points, fields, yieldCurve, wideYield, add);
+  const groupedScatter = preferPoints && !yieldCurve && entity && fields.group && fields.size &&
+    !Object.hasOwn(overrides, 'value');
+  if (groupedScatter && points.every(d => d.size != null)) {
+    const grouped = points.map(({x, y, size, ...base}) => ({...base, value:size}));
+    groupedChoice(grouped, fields.size, fields.group, add)?.offer();
+  }
   if (data.length && !(yieldCurve && !wideYield) && !(preferPoints && !entity && !summary.timeCount)) {
-    compareValues(result, data, fields, horizontal, add);
+    compareValues(result, data, fields, horizontal, add, !groupedScatter);
   }
   if (!preferPoints && points.length && !series.length) relation(result, points, fields, yieldCurve, wideYield, add);
   if (!result.choices.length && !warnings.length) warnings.push('未识别到可绘制的数值，请指定指标列并检查数据格式。');

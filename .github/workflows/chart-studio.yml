@@ -61,7 +61,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Verify and render the ten atlas samples in the cloud
+      - name: Verify and render the atlas samples in the cloud
         env:
           PROOF_SET: atlas
         run: node tests/chart-proof.mjs

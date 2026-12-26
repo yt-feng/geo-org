@@ -102,6 +102,39 @@ test('具有跨组迁移的数据优先按分组展示', () => {
   assert.equal(first(r).data[0].time,'06:00');
 });
 
+test('世界样本的分组面积沿用人口，排名保留人均 GDP，四列人口表优先聚类', async () => {
+  const {samples} = await import('../charts/samples.mjs');
+  const {rows} = samples.find(s => s.demo === 'scatter-trails');
+  const report = recommend(rows);
+  assert.equal(ids(report)[0], 'scatter-trails');
+  const {project, reason} = report.choices.find(c => c.id === 'force-clusters');
+  assert.deepEqual(project.options, {sizeScale:'area', sizeLabel:'人口', clusterStat:'sum'});
+  assert.match(project.title, /人口/);
+  assert.match(reason, /面积表示人口/);
+  assert.equal(project.data.length, rows.length - 1);
+  assert.equal(project.data[0].value, rows[1][5]);
+  assert.equal(report.choices.find(c => c.id === 'ranked-bars').project.data[0].value, rows[1][3]);
+  const population = recommend(rows.map(([time,entity,group,,,size]) => [time,entity,group,size]));
+  assert.equal(ids(population)[0], 'force-clusters');
+  assert.deepEqual(first(population).data, project.data);
+});
+
+test('分组按选定数值编码，单价、比率与人均指标不做加法', () => {
+  const input = [['国家','大洲','人均收入','预期寿命','人口'],['甲','亚洲',120,78,500],['乙','非洲',80,60,700]];
+  const cluster = result => result.choices.find(c => c.id === 'force-clusters')?.project;
+  const manual = cluster(recommend(input, {value:'人均收入'}));
+  assert.equal(manual.options.sizeLabel, '人均收入');
+  assert.equal(manual.options.clusterStat, 'count');
+  assert.deepEqual(manual.data.map(d => d.value), [120,80]);
+  const incomplete = recommend([...input,['丙','欧洲',90,70,-1]]);
+  assert.equal(cluster(incomplete), undefined, '无有效面积列时，不回退到人均指标');
+  for (const [key, stat] of [['销量','sum'],['营收','sum'],['单价','count'],['市场占比','count'],['人均 GDP','count'],['人口密度','count']]) {
+    const project = cluster(recommend([['品牌','行业',key],['甲','零售',10],['乙','工业',30]]));
+    assert.equal(project.options.clusterStat, stat, key);
+    assert.equal(project.options.sizeLabel, key);
+  }
+});
+
 test('单数值列自动分箱，静态标签及重复记录不捏造日期', () => {
   const r = recommend([['metric'], [1222],[1878],[1109],[2044]]);
   assert.equal(ids(r)[0],'vertical-bars');

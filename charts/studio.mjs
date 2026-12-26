@@ -65,9 +65,9 @@ const fields=['title','subtitle','source']
 const time=f=>'00:'+String(Math.floor(f)).padStart(2,'0')
 const roleNames={time:'时间 / 发布日',entity:'对象',value:'指标 / 预期',x:'横轴 / 经度',y:'纵轴 / 纬度',size:'气泡面积',group:'分组',source:'来源',target:'去向',horizon:'目标日',actual:'实际值'}
 const scatter=id=>['scatter-trails','connected-scatter'].includes(id)
-const canFocus=id=>scatter(id)||['sector-swarm','single-swarm','geo-bubbles'].includes(id)
-const canMark=id=>canFocus(id)||['line-story','spread-area','curve-trails'].includes(id)
-const hasStory=id=>canMark(id)||['rate-paths','population-pyramid','activity-swarm'].includes(id)
+const canFocus=id=>scatter(id)||['sector-swarm','single-swarm','geo-bubbles','force-clusters'].includes(id)
+const canMark=id=>(canFocus(id)&&id!=='force-clusters')||['line-story','spread-area','curve-trails'].includes(id)
+const hasStory=id=>canMark(id)||['rate-paths','population-pyramid','activity-swarm','force-clusters'].includes(id)
 const atEvent=(id,ratio)=>id==='line-story' ? .035+.895*ratio+.000001 : .06+.84*ratio+.000001
 function chapters(){
   const select=$('#events')
@@ -216,6 +216,7 @@ function analyze(rows,example,changes={},restore=null){
   progress=steps>0 ? (racing(report.choices[0]?.project)||hasStory(report.choices[0]?.id) ? atEvent(report.choices[0]?.id,Math.round(.76*steps)/steps) :
     .035+.895*Math.round(.7*steps)/steps) : .70
   if(report.choices[0]?.id==='scatter-trails')progress=.88
+  if(report.choices[0]?.id==='force-clusters')progress=.94
   choose(0)
   if(!request)status('')
 }

@@ -17,6 +17,7 @@ export class Invalid extends Error {
 }
 
 const optionChecks = {
+  clusterStat: v => v === "sum" || v === "count",
   threshold: number, narrate: v => typeof v === "boolean", sizeLabel: string,
   focusEntity: label, unit: v => string(v,32), marker: v => v === "car" || v === "none",
   normalize: v => typeof v === "boolean",

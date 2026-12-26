@@ -6,7 +6,8 @@ import {particles} from './particles.mjs'
 import {finance} from './finance.mjs'
 import {places} from './places.mjs'
 import {narrator} from './events.mjs'
-import {prepareNetwork} from './networks.mjs'
+import {sankey} from './networks.mjs'
+import {clusters} from './clusters.mjs'
 import {editorialRace} from './race.mjs'
 
 // One clock and one drawing path for browser preview, server and Actions.
@@ -44,6 +45,7 @@ export function createRenderer(project) {
   if(id==='ranked-bars'||(id==='vertical-bars'&&!o.ordered))return editorialRace(project)
   if(['sector-swarm','single-swarm'].includes(id))return frame(project,bees(project))
   if(id==='scatter-trails')return frame(project,bubbles(project))
+  if(id==='force-clusters')return frame(project,clusters(project))
   if(id==='connected-scatter')return frame(project,points(project))
   if(['geo-bubbles','population-pyramid'].includes(id))return frame(project,places(project))
   if(['curve-trails','rate-paths','spread-area'].includes(id))return frame(project,finance(project))
@@ -62,7 +64,7 @@ export function createRenderer(project) {
   const color=k=>colors.get(k)||palette[0]
   const num=v=>(o.valuePrefix||'')+format(v)+(o.valueSuffix||'')
   const stack=id==='stacked-area', area=id==='area-overlap'
-  const network=['flow-network','force-clusters'].includes(id) ? prepareNetwork(project,periods) : null
+  const network=id==='flow-network' ? sankey(data) : null
   const key=r=>r.entity
   const maps=periods.map(rows=>new Map(rows.map(r=>[key(r),r])))
   const sums=periods.map(total)
