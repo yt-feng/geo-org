@@ -89,9 +89,10 @@ export function editorialRace(project){
     const w=width/scale,h=height/scale,wide=w>1150,tall=h>1150
     const L=w*.057,R=w-L,W=R-L
     const {rows,t,index:i,next:j}=clock.at(p)
-    const displayed=t>=1-1e-5?j:i
-    const stamp=times[displayed]
-    const timeTitle=stamp
+    // Show both endpoints while interpolating: no fabricated annual observation.
+    const between=t>0&&i!==j
+    const timeTitle=between&&times[i].length<=7 && times[j].length<=7
+      ? times[i]+' – '+times[j] : times[i]
     const moving=!staticData&&t>0&&t<1
     const reveal=staticData?1-(1-clamp(p/.64))**3:1
     const high=mix(extrema[i][1],extrema[j][1],t)
@@ -144,20 +145,20 @@ export function editorialRace(project){
       text(chars.slice(0,mid).join(''),L,top-23,38,ink,'left',700)
       text(chars.slice(mid).join(''),L,top+21,38,ink,'left',700)
     }else text(title,L,top,titleSize,ink,'left',700)
-    text(project.subtitle,L,sub,wide?32:29,soft,'left',400,W*(stamp ? .695 : 1))
-    text(timeTitle,R,sub-4,wide?60:51,ink,'right',700,W*.28)
+    text(project.subtitle,L,sub,wide?32:29,soft,'left',400,W*(timeTitle ? .67 : 1))
+    text(timeTitle,R,sub-4,timeTitle.length>8?38:wide?60:51,ink,'right',700,W*.315)
     const integral=precision===0
     function label(v){
       return num(v,integral&&moving&&maxAbs<25?1:precision)
     }
     function renderRows(callback){
-      for(const row of byPriority){
+      for(const [k,row] of byPriority.entries()){
         const focus=row.entity===hero
-        const overlap=rows.find(other=>other!==row&&Math.abs(other.rank-row.rank)<.64&&
-          (other.entity===hero||(!focus&&other.value>row.value)))
+        const distance=Math.min(1,...byPriority.slice(k+1).map(other=>Math.abs(row.rank-other.rank)))
+        const behind=clamp((.78-distance)/.45)
         ctx.save()
-        ctx.globalAlpha=row.opacity*(overlap&&!focus ? .60 : 1)
-        callback(row,focus)
+        ctx.globalAlpha=row.opacity*(1-.36*behind)
+        callback(row,focus,behind)
         ctx.restore()
       }
     }
@@ -166,7 +167,7 @@ export function editorialRace(project){
       const bw=Math.min(dx*.80,wide?228:148)
       const carWidth=Math.min(dx*.95,wide?248:179)
       const carHeight=vehicleMode?carWidth*.41:0
-      const limit=sub+(tall?170:86)+carHeight
+      const limit=sub+(tall?170:103)+carHeight
       const y=value=>base-(base-limit)*value/span
       for(const val of intervals(0,span,5)){
         const py=y(val)
@@ -175,8 +176,8 @@ export function editorialRace(project){
       }
       rule(x0,limit,x0,base,true);rule(x0,base,R,base,true)
       ctx.save()
-      ctx.beginPath();ctx.rect(x0,sub+30,R-x0+6,base-sub+38);ctx.clip()
-      renderRows((row,focus)=>{
+      ctx.beginPath();ctx.rect(x0,sub+16,R-x0+6,base-sub+50);ctx.clip()
+      renderRows((row,focus,behind)=>{
         const {entity,value,rank}=row
         const center=x0+dx*(rank+.5)
         const v=value*reveal
@@ -193,7 +194,11 @@ export function editorialRace(project){
           ctx.restore()
         }else text(entity,center,base+25,23,focus?accent:ink,'center',600,dx*.94)
         if(vehicleMode)vehicle(ctx,index.get(entity),center,py,carWidth,focus)
-        text(label(v),center,py-carHeight-23,Math.min(34,dx*.32),focus?accent:ink,'center',focus?700:400,dx*.98)
+        // Let the trailing number travel above the passing car's label.
+        // Never concatenate two figures into a single spurious value.
+        const raise=behind*Math.min(43,dx*.5)
+        text(label(v),center,py-carHeight-23-raise,Math.min(33,dx*.31),
+          focus?accent:ink,'center',focus?700:400,dx*.89)
       })
       ctx.restore()
     }else{
@@ -213,7 +218,7 @@ export function editorialRace(project){
       }
       rule(zero,upper,zero,base,true)
       ctx.save();ctx.beginPath();ctx.rect(L-6,upper-1,W+13,base-upper+3);ctx.clip()
-      renderRows((row,focus)=>{
+      renderRows((row,focus,behind)=>{
         const {entity,rank}=row
         const value=row.value*reveal
         const py=upper+step*(rank+.5)
@@ -221,21 +226,28 @@ export function editorialRace(project){
         const x=pos(value)
         fillBar(Math.min(zero,x),py-height/2,Math.abs(x-zero),height,focus)
         if(vehicleMode)vehicle(ctx,index.get(entity),L+carWidth*.5,py+carWidth*.16,carWidth,focus)
+        ctx.globalAlpha*=1-clamp((behind-.26)*1.65)
         text(entity,L+carWidth+nameRoom-17,py,Math.min(34,step*.5),focus?accent:ink,'right',focus?700:400,nameRoom-24)
         text(label(value),x+(value<0?-12:12),py,Math.min(33,step*.49),focus?accent:ink,value<0?'right':'left',focus?700:400,valueRoom-12)
       })
       ctx.restore()
     }
-    // Captions use actual observations, not the interpolated values above.
-    const note=titles[displayed]
+    // Never hold a rank caption against a contradictory on-screen position.
+    const current=rows.find(r=>r.entity===hero)
+    const rank=current&&Math.round(current.rank)+1
+    let note=titles[i]
+    if(between&&facts[i]&&facts[j]&&facts[i].rank!==facts[j].rank){
+      if(facts[j].rank===rank&&j!==facts.length-1)note=titles[j]
+      else if(facts[i].rank!==rank)note=hero+'   '+num(facts[i].value)+tag+'  →  '+num(facts[j].value)+tag
+    }
+    if(p>.06&&p<.90&&times.length>project.duration*2)note=''
     const foot=tall?h-163:h-83
     if(note){
       ctx.save()
-      ctx.globalAlpha=times.length>18||i===j?1:.84+.16*clamp(Math.min(t,1-t)*8)
       text(note,L,foot,wide?32:28,accent,'left',700,W-144)
       ctx.restore()
     }
-    text(project.source,L,note?foot+41:foot+16,23,soft,'left',400,W-150)
+    text(project.source,L,!staticData?foot+41:foot+16,23,soft,'left',400,W-150)
     text('Eco GEO',R,foot+20,28,ink,'right',700,133)
     ctx.restore()
   }

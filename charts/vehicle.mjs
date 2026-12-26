@@ -15,7 +15,7 @@ const finishes=[
 ]
 export function vehicle(c,index,x,y,width,highlight){
   const [rear,roof,start,end,hood,wheel,arch]=shapes[index%6]
-  const [gloss,base,shade]=finishes[highlight?4:[0,1,2,3,5][index%5]]
+  const [gloss,base,shade]=finishes[highlight?4:[0,1,2,3,0,5][index%6]]
   c.save();c.translate(x-width/2,y-width*78/180);c.scale(width/180,width/180)
   function gradient(a,b,stops){
     const g=c.createLinearGradient(0,a,0,b)

@@ -43,12 +43,12 @@ function checkChoice(project, tile) {
     const ctx = canvas.getContext('2d', {alpha: false})
     const hashes = new Set()
     const label = [project.title, project.templateId, aspect].join(' / ')
-    for (const progress of [.12, .6615, .94]) {
+    for (const progress of [.12, .732, .94]) {
       ctx.save()
       draw(ctx, progress)
       ctx.restore()
       hashes.add(checkFrame(canvas, label + ' @ ' + progress))
-      if (tile != null && aspect === '1:1' && progress === .6615) {
+      if (tile != null && aspect === '1:1' && progress === .732) {
         gallery.drawImage(canvas, (tile % 2) * 600, Math.floor(tile/2) * 600, 600, 600)
         tiles++
       }
