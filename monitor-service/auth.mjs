@@ -1,3 +1,4 @@
+import {publicJSON} from './public-json.mjs';
 // The Worker enforces allowed origins before handing off requests to these routes.
 const COOKIE = '__Host-eco-monitor';
 const SESSION_SECONDS = 12 * 3600;
@@ -25,7 +26,7 @@ function json(body, cookie) {
   if (cookie !== undefined) {
     headers['Set-Cookie'] = `${COOKIE}=${cookie}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${cookie ? SESSION_SECONDS : 0}`;
   }
-  return Response.json(body, { headers });
+  return publicJSON(body, { headers });
 }
 
 async function readBody(request) {
@@ -338,11 +339,13 @@ async function switchWorkspace(request, env, data) {
   return json({user:await sessionUser(env.DB, key)});
 }
 
-async function route(request, env, path) {
+async function route(request, env, path, workspaceInfo) {
   if (request.method === 'GET') {
     if (path === '/auth/me') {
       const user = await sessionUser(env.DB, await sessionKey(request));
-      return json({user, setupRequired:!user && !await hasOwner(env.DB)});
+      const initial=user && workspaceInfo && new URL(request.url).searchParams.get('projects')==='1'
+        ? await workspaceInfo(env.DB,user.workspace_id) : undefined;
+      return json({user, initial, setupRequired:!user && !await hasOwner(env.DB)});
     }
     if (path === '/auth/members') return members(request, env);
     if (path === '/auth/workspaces') return workspaces(request, env);
@@ -371,14 +374,14 @@ async function route(request, env, path) {
   throw new AuthError(404, '账号接口不存在');
 }
 
-export async function handleAuth(request, env, path = new URL(request.url).pathname) {
+export async function handleAuth(request, env, path = new URL(request.url).pathname, workspaceInfo) {
   if (!path.startsWith('/auth/')) return null;
   try {
-    return await route(request, env, path);
+    return await route(request, env, path, workspaceInfo);
   } catch (error) {
     const known = error instanceof AuthError;
     const status = known ? error.status : error instanceof SyntaxError ? 400 : 503;
     const message = known ? error.message : status === 400 ? '提交格式错误' : '账号服务暂不可用';
-    return Response.json({error:message}, {status, headers:{'Cache-Control':'private, no-store'}});
+    return publicJSON({error:message}, {status, headers:{'Cache-Control':'private, no-store'}});
   }
 }

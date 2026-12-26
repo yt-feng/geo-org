@@ -3,15 +3,16 @@ import {mountCreate,estimate} from './create.js';
 import {platformName} from './platforms.js';
 import {reportPage,bindReports} from './reports.js';
 import {classifyLayer} from './metrics.js';
-import {mountConnector} from './connector.js';
-import {brief,exportBrief,importKind,importLabels,importSummary,originalConclusion} from './brief.js';
+import {routeFor,reportLink} from './report-route.js';
+import {recordReader} from './records.js';
+import {importKind,importLabels,importSummary,originalConclusion} from './history.js';
 
 const root=document.querySelector('#app'),drawer=document.querySelector('#drawer');
 const API='https://monitor-api.eco-geo.org';
 const html=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt=t=>t?new Date(t*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
 const dayAgo=n=>new Date(Date.now()+28800000-n*86400000).toISOString().slice(0,10);
-const brand='<a class="brand" href="/"><img src="/logo.svg" alt=""> <span>ECO GEO<small>Brand monitor</small></span></a>';
+const brand='<a class="brand" href="/"><img src="/logo.svg" alt=""> <span>eco-geo.org<small>Brand monitor</small></span></a>';
 const roles={owner:'站点所有者',admin:'组织管理员',editor:'分析师',viewer:'只读成员'};
 const labels={overview:'数据总览',mentions:'提及率',brands:'品牌对比',sentiment:'情感分析',citations:'引用分析',brief:'分析报告',plan:'问题与监控',history:'监控历史',usage:'用量统计',accounts:'账号管理',connector:'接口与平台',create:'新建监控'};
 const layers={L1:'自然发现',L2:'只提竞品',L3:'点名诊断'};
@@ -28,6 +29,8 @@ function resetRange(p){
 }
 const state={view:'overview',user:null,projects:[],id:'',platform:'',from:dayAgo(29),to:dayAgo(0),layer:'L1',status:'',tasks:[],used:0,ready:false,platforms:[]};
 let timer,serial=0,messageTimer,detailRequest=0;
+const records=recordReader(api);
+let report;
 const current=()=>state.projects.find(p=>p.id===state.id);
 const allowed=()=>state.user&&state.user.role!=='viewer';
 function toast(message){
@@ -37,8 +40,8 @@ function toast(message){
 }
 async function api(path,body){
   const headers={};
-  if(body!==undefined)headers['Content-Type']='application/json';
-  if(state.user&&path!=='/auth/me')headers['X-Workspace-Id']=state.user.workspace_id;
+  if(body!==undefined){headers['Content-Type']='application/json';records.clear();}
+  if(state.user&&!path.startsWith('/auth/me'))headers['X-Workspace-Id']=state.user.workspace_id;
   let res;
   try{
     res=await fetch(API+path,{headers,credentials:'include',cache:'no-store',method:body===undefined?'GET':'POST',body:JSON.stringify(body)});
@@ -56,28 +59,33 @@ function login(info,token,setupToken) {
   root.innerHTML=`<div class="entry"><div class="intro">${brand}<div><div class="tagline">AI SEARCH INTELLIGENCE</div><h1>用户问 AI 时，<br>你的品牌出现了吗？</h1>
     <p>用 10 个问题追踪不同平台的回答，比较品牌被提及的位置，找到 AI 引用的原始文章。</p></div>
     <svg viewBox="0 0 720 240" aria-hidden="true" fill="none" stroke="#75d3b3">${Array.from({length:12},(_,i)=>`<path opacity="${.8-i*.045}" d="M0 ${209+i*5} C 155 250 235 ${48+i*8} 385 ${126+i*9} S 530 ${34+i*16} 745 0"/>`).join('')}</svg>
-    <footer>© Eco GEO　·　品牌认知与生成式搜索</footer></div><div class="entry-form">${authPage(options)}
+    <footer>© eco-geo.org　·　品牌认知与生成式搜索</footer></div><div class="entry-form">${authPage(options)}
     <div class="muted"><a href="/">返回官网</a>　　 <a href="/privacy/">隐私说明</a></div></div></div>`;
   bindAccounts(root,options);
 }
 async function boot(){
+  records.clear();report=null;
   clearTimeout(timer);serial++;
   if(drawer.open)drawer.close();
   drawer.replaceChildren();
   const frag=new URLSearchParams(location.hash.slice(1));
   const token=frag.get('invite'),setupToken=frag.get('setup');
   try{
-    const info=await api('/auth/me');
+    const info=await api('/auth/me?projects=1');
     if(!info.user||token||setupToken){state.user=null;state.tasks=[];state.projects=[];state.id='';state.view='overview';login(info,token,setupToken);return;}
     if(state.user?.workspace_id!==info.user.workspace_id){state.id='';state.platform='';state.tasks=[];state.layer='L1';}
     state.user=info.user;
     if(state.user.role!=='owner'&&state.view==='connector')state.view='overview';
-    await load();
+    const initial=info.initial??await api('/projects');
+    const route=routeFor(location.search,initial.projects);
+    if(route?.unavailable)toast('当前组织没有此报告的访问权限。');
+    if(route?.id)await load('brief',route.id,initial,route);
+    else await load(route?.unavailable?'overview':state.view,state.id,initial);
   }catch(e){root.innerHTML=`<div class="empty stack"><h2>工作台暂时无法打开</h2><p>${html(e.message)}</p>${button('boot','重试')}</div>`;}
 }
-async function load(target=state.view,id=state.id){
+async function load(target=state.view,id=state.id,initial,route){
   const version=++serial;
-  const projects=await api('/projects');
+  const projects=initial??await api('/projects');
   if(version!==serial)return;
   const previous=current();
   Object.assign(state,projects);
@@ -92,6 +100,10 @@ async function load(target=state.view,id=state.id){
     }
   }else if(next?.imported&&inFullRange(previous))resetRange(next);
   state.id=id;
+  if(route && route.id===id){
+    state.platform=route.platform;
+    if(route.from){state.from=route.from;state.to=route.to;}
+  }
   await render(target);
 }
 const icons={
@@ -116,7 +128,7 @@ function shell(){
     <div class="stage"><div class="topline row between"><div class="row"><b class="org">${html(user.workspace_name)}</b>${projects.length?`<select id="choose" aria-label="切换项目">${projects.map(p=>option(p.id,projectLabel(p),id)).join('')}</select>`:''}</div>
     ${allowed()&&view!=='create'?go('create','＋ 新建监控','primary'):''}</div>
     <main><div class="toolbar row between"><div><h1>${labels[view]}</h1>${project&&!['accounts','create','connector'].includes(view)?`<p class="muted">${html(project.name)}　·　${project.questions.length} 个问题　·　${project.platforms.length} 个平台　·　${project.imported?'历史导入 · '+html(project.source)+' · '+html(rangeLabel(project)):project.active?'处理中 '+project.active+' 项':project.next_at?'已开启周期监控':'当前无在途任务'}</p>`:''}</div>
-    ${project&&!['accounts','create','connector','brief'].includes(view)?`<div class="row">${button('refresh','刷新')}${go('brief','生成分析报告','primary')}</div>`:''}</div>
+    ${project&&!['accounts','create','connector','brief'].includes(view)?`<div class="row">${button('refresh','刷新')}${go('brief','一键生成分析报告','primary')}</div>`:''}</div>
     <div id="content"><p class="loading">正在读取…</p></div></main></div></div>`;
   root.querySelector('.rail nav .active')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
   return root.querySelector('#content');
@@ -131,26 +143,13 @@ function filters(type,p){
     ${type==='report'?`<select aria-label="问题分层" data-filter="layer">${Object.keys(layers).map(k=>option(k,k+' '+layers[k],state.layer)).join('')}</select>`:''}
     ${type==='history'?`<select aria-label="状态" data-filter="status">${option('','全部状态',state.status)}${Object.keys(options).map(k=>option(k,options[k],state.status)).join('')}</select>`:''}</div>`;
 }
-async function tasksFor(id,version){
-  const rows=[];let cursor='';
-  const period='?from='+state.from+'&to='+state.to;
-  do {
-    const page=await api('/projects/'+id+'/tasks'+period+cursor);
-    if(version!==serial)return [];
-    rows.push(...page.tasks);cursor=page.before?'&before='+page.before:'';
-  }while(cursor);
-  for(const row of rows.filter(r=>r.large)){
-    const {raw}=await api('/tasks/'+row.id);
-    if(version!==serial)return [];
-    if(raw){row.answer=raw.answer||raw.raw_result?.rawContent||'';row.refs=raw.raw_result?.references||[];row.large=0;}
-  }
-  return rows;
-}
 async function render(view,initial){
   const version=++serial;
   clearTimeout(timer);
-  state.view=view;
+  state.view=view;report=null;
   const p=current(),out=shell();
+  if(view==='brief'&&p)history.replaceState(null,'',location.pathname+reportLink(state));
+  else if(new URLSearchParams(location.search).has('report'))history.replaceState(null,'',location.pathname);
   const options={user:state.user,api,done:boot,toast};
   try{
     if(view==='accounts'){
@@ -160,7 +159,7 @@ async function render(view,initial){
       const data=await api('/platforms');
       if(version!==serial)return;
       Object.assign(state,data);
-      if(view==='connector')return mountConnector(out,{api,...data,toast});
+      if(view==='connector'){const {mountConnector}=await import('./connector.js');if(version===serial)mountConnector(out,{api,...data,toast});return;}
       if(view==='create')return mountCreate(out,{...data,initial,cancel:()=>render(p?'plan':'overview'),save});
     }
     if(!p){
@@ -172,7 +171,15 @@ async function render(view,initial){
         <p>本项目只保存历史记录，不占用本月任务额度，也不产生预占或扣点。</p>
         <div class="row">${go('history','查看导入记录')}${go('brief','查看分析报告')}</div></section>`;return;
     }
-    const rows=await tasksFor(p.id,version);
+    const scope={id:p.id,user:state.user.id,workspace:state.user.workspace_id,from:state.from,to:state.to,archive:p.imported};
+    const indicator=out.querySelector('.loading');
+    const progress=n=>{
+      if(!indicator||version!==serial)return;
+      indicator.textContent=n?'已读取 '+n+' 条记录…':p.importStats?
+        '历史项目共 '+p.importStats.full+' 条原文，'+p.importStats.missing+' 个缺口。正在读取所选范围…':'正在读取监控记录…';
+    };
+    progress(0);
+    const [rows,mod]=await Promise.all([records.read(scope,progress),view==='brief'?import('./brief.js'):null]);
     if(version!==serial)return;
     state.tasks=rows;
     const selected=rows.filter(t=>!state.platform||t.platform===state.platform);
@@ -181,10 +188,14 @@ async function render(view,initial){
     const preview=!normal.length&&selected.length>0;
     const sampleNote=preview?'<p class="notice" style="margin-bottom:16px">当前范围只有单题试跑，仅供核对采集结果。正式监控开始后，试跑将从分析中排除。</p>':'';
     if(view==='brief'){
-      out.innerHTML=filters('brief',p)+`<div class="row no-print" style="margin-bottom:18px">${button('export','下载离线报告','primary')}${button('csv','导出逐题 CSV')}${button('print','打印 / PDF')}</div><article id="brief">${brief({project:p,tasks,from:state.from,to:state.to,platform:state.platform})}</article>`;
+      const input={project:p,tasks,from:state.from,to:state.to,platform:state.platform};
+      const book=mod.reportBook(input);
+      out.innerHTML=filters('brief',p)+`<div class="row no-print" style="margin-bottom:18px">${button('pdf','下载 PDF','primary')}${button('export','下载离线 HTML')}${button('csv','导出逐题 CSV')}${button('print','打印')}</div><article id="brief">${mod.brief(input,book)}</article>`;
+      mod.bindLibrary(out.querySelector('#brief'));
+      report={mod,book};
     }else if(view==='history'){
       out.innerHTML=filters(view,p)+historyList(tasks.filter(t=>!state.status||state.status===t.status));
-      if(!p.imported&&(p.active||rows.some(t=>t.kind!=='import'&&t.due>0)))timer=setTimeout(()=>{if(!drawer.open&&!document.hidden)load().catch(e=>toast(e.message));else renderWhenReady(version);},30000);
+      if(!p.imported&&(p.active||rows.some(t=>t.kind!=='import'&&t.due>0)))timer=setTimeout(()=>{if(!drawer.open&&!document.hidden){records.clear();load().catch(e=>toast(e.message));}else renderWhenReady(version);},30000);
     }else if(view==='usage')out.innerHTML=filters(view,p)+usage(tasks.filter(t=>t.kind!=='import'));
     else{
       const scoped=tasks.filter(t=>classifyLayer(p,t.query)===state.layer);
@@ -200,7 +211,7 @@ async function render(view,initial){
 }
 function renderWhenReady(version){
   if(version!==serial)return;
-  timer=setTimeout(()=>{if(drawer.open||document.hidden)renderWhenReady(version);else load().catch(e=>toast(e.message));},10000);
+  timer=setTimeout(()=>{if(drawer.open||document.hidden)renderWhenReady(version);else {records.clear();load().catch(e=>toast(e.message));}},10000);
 }
 async function save(data,start){
   const {id,revision}=await api('/projects',data);
@@ -277,7 +288,7 @@ function usage(rows){
     return `<section class="card stack"><h3>${title}</h3><div class="table-wrap"><table><thead><tr>${[title,...keys].map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${[...map].map(([k,r])=>`<tr>${[k,...summary(r)].map(v=>'<td>'+html(v)+'</td>').join('')}</tr>`).join('')}</tbody></table></div></section>`;
   }
   return `<div class="stack"><div class="stats">${summary(rows).map((v,i)=>`<div class="card"><small>${keys[i]}</small><strong>${v}</strong></div>`).join('')}</div>
-    <p class="muted">仅统计当前项目。成功率以已结束任务为分母，耗时包含排队。当前组织本月已分配 ${state.used} / ${state.user.monthly_limit} 个任务，含失败与取消。${state.user.role==='owner'?'<a target="_blank" rel="noopener noreferrer" href="https://maxaeo.cn/developers/usage">查看服务商账户余额 ↗</a>':''}</p>
+    <p class="muted">仅统计当前项目。成功率以已结束任务为分母，耗时包含排队。当前组织本月已分配 ${state.used} / ${state.user.monthly_limit} 个任务，含失败与取消。</p>
     ${group('每日用量',t=>t.day)}${group('平台',t=>platformName(t.platform))}${group('提交来源',t=>({manual:'手动监控',schedule:'周期监控',sample:'试跑'})[t.kind])}</div>`;
 }
 function link(url,name){
@@ -323,22 +334,33 @@ function csv(p){
     return row;
   });
   const cell=v=>'"'+String(v??'').replace(/^\s*[=+@-]/,'\'$&').replaceAll('"','""')+'"';
-  download('\ufeff'+[fields,...data].map(r=>r.map(cell).join(',')).join('\r\n'),'Eco-GEO-'+state.to+'.csv','text/csv;charset=utf-8');
+  download('\ufeff'+[fields,...data].map(r=>r.map(cell).join(',')).join('\r\n'),'eco-geo.org-'+state.to+'.csv','text/csv;charset=utf-8');
 }
 async function handle(target){
   const d=target.dataset,p=current();
   if(d.view)return render(d.view);
   if(d.detail)return detail(d.detail);
   if('print' in d||d.action==='print')return window.print();
-  if(d.action==='export')return exportBrief(document.querySelector('#brief'),p);
+  if(d.action==='export'&&report)return report.mod.exportBrief(document.querySelector('#brief'),p);
+  if(d.action==='pdf'&&report){
+    const active=report;
+    target.textContent='正在生成 PDF…';
+    try{
+      const {downloadPdf}=await import('./pdf.js');
+      await downloadPdf(active.book,()=>report===active);
+    }finally{target.textContent='下载 PDF';}
+    return;
+  }
   if(d.action==='boot')return boot();
   if(d.action==='logout'){
-    serial++;clearTimeout(timer);
+    history.replaceState(null,'',location.pathname);
+    records.clear();report=null;serial++;clearTimeout(timer);
     await api('/auth/logout',{});state.user=null;state.tasks=[];state.projects=[];state.id='';state.view='overview';
     drawer.replaceChildren();return boot();
   }
   if(d.action==='csv')return csv(p);
   if(d.action==='refresh'){
+    records.clear();
     if(p&&!p.imported&&allowed()&&(p.active||state.tasks.some(t=>t.kind!=='import'&&t.project===p.id&&t.due)))await api('/projects/'+p.id+'/sync',{});
     return load();
   }
@@ -362,7 +384,7 @@ async function handle(target){
     if(!price)throw Error('没有实时价格，请刷新后再试');
     const desc=sample?`仅试跑 ${platformName(platform)} 的 1 题「${p.questions[index]}」，预计 ${price} 点，不新增定时任务。`:
       `立即提交 ${p.platforms.length*10} 个任务。${freq[p.frequency]}执行，每轮预计 ${price} 点。`;
-    if(!confirm(desc+'\n确认提交给 MaxAEO？'))return;
+    if(!confirm(desc+'\n确认在 eco-geo.org 启动采集？'))return;
     await api('/projects/'+p.id+'/run',{revision:p.revision,price,...(sample?{sample,platform,index}:{})});
     Object.assign(state,{platform:'',status:'',from:dayAgo(29),to:dayAgo(0)});
     return load('history');

@@ -287,11 +287,11 @@ def optimize(root, rel, posts, title_counts, paths):
         s.head.append(s.new_tag('script',src='/assets/analytics.js',defer='',attrs={'data-endpoint':API}))
     if rel.as_posix()==prefix+'privacy/index.html':
         account_info={
-            'zh-CN':'品牌监控仅向受邀成员开放。我们在 Cloudflare 存储账号邮箱、组织权限、项目、问题及回答证据。启动监控时，问题、所选平台和采集参数会提交给 MaxAEO。请勿填写个人敏感信息。工作台使用必要的登录 Cookie，不加载访问统计。如需删除账号或项目，请联系 info@eco-geo.com。',
-            'en':'The invitation-only monitor stores emails, roles, projects, prompts and results on Cloudflare. Starting a run submits prompts and collection settings to MaxAEO. Avoid sensitive information. Only necessary session cookies are used. For deletion, contact info@eco-geo.com.',
-            'ar':'تُحفظ بيانات الحسابات والمشاريع والأسئلة والنتائج على Cloudflare. تُرسل الأسئلة وإعدادات الرصد إلى MaxAEO عند التشغيل. تستخدم اللوحة ملفات تعريف الارتباط اللازمة للجلسة فقط. لطلب الحذف تواصل مع info@eco-geo.com.'
+            'zh-CN':'品牌监控仅向受邀成员开放。我们在 Cloudflare 存储账号邮箱、组织权限、项目、问题及回答证据。启动监控时，问题、所选平台和采集参数会提交给提供采集服务的第三方平台。请勿填写个人敏感信息。工作台使用必要的登录 Cookie，不加载访问统计。如需删除账号或项目，请联系 info@eco-geo.com。',
+            'en':'The invitation-only monitor stores emails, roles, projects, prompts and results on Cloudflare. Starting a run submits prompts and collection settings to a third-party collection service. Avoid sensitive information. Only necessary session cookies are used. For deletion, contact info@eco-geo.com.',
+            'ar':'تُحفظ بيانات الحسابات والمشاريع والأسئلة والنتائج على Cloudflare. تُرسل الأسئلة وإعدادات الرصد إلى مزود خدمة جمع البيانات عند التشغيل. تستخدم اللوحة ملفات تعريف الارتباط اللازمة للجلسة فقط. لطلب الحذف تواصل مع info@eco-geo.com.'
         }[lang]
-        append_fragment(s.main or s.body,f'<section><h2>Eco GEO Monitor</h2><p>{account_info}</p></section>')
+        append_fragment(s.main or s.body,f'<section><h2>eco-geo.org Monitor</h2><p>{account_info}</p></section>')
         lead=s.select_one('.lead')
         if lead:lead.string={'zh-CN':'本页说明主动提交的信息、可选访问统计，以及你的隐私选择。','en':'How we handle submitted information, optional analytics and your privacy choices.','ar':'كيفية معالجة المعلومات المقدمة والتحليلات الاختيارية وخيارات الخصوصية.'}[lang]
         append_fragment(s.main or s.body,f'<section><h2>{labels["privacy"]}</h2><p>{PRIVACY[lang]}</p><button type="button" data-eco-consent-settings>Privacy settings / 隐私设置</button></section>')

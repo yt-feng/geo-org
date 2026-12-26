@@ -51,7 +51,7 @@ export function authPage({setupRequired, token, setupToken}) {
     : setupToken ? '站点已开通，请使用已有账号登录。' : '使用组织管理员邀请的邮箱登录。';
   const fields = `
     ${accept ? '' : emailField(false)}
-    ${setup ? nameField('Eco GEO') + limitField() : ''}
+    ${setup ? nameField('eco-geo.org') + limitField() : ''}
     ${passwordField('password', login ? '密码' : '新密码', login)}
     ${login ? '' : passwordField('confirm', '确认新密码')}
     ${submit(setup ? '创建并进入工作台' : accept ? '保存并进入工作台' : '登录')}`;

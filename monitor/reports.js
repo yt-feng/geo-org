@@ -342,7 +342,7 @@ export function reportPage({view,project,tasks,layer}) {
   const covered = platforms.filter(p=>p.valid).length;
   const period = days.length ? esc(days[0].name)+(days.length>1?' — '+esc(days.at(-1).name):'') : '';
   const scope = {L1:'L1 自然发现',L2:'L2 竞品种子',L3:'L3 点名诊断'}[layer] || '';
-  const heading = `<div class="eg-heading"><div><b class="eg-print-title">ECO GEO　/　${esc(project.name)}　${period}</b>
+  const heading = `<div class="eg-heading"><div><b class="eg-print-title">eco-geo.org　/　${esc(project.name)}　${period}</b>
     <span>${scope ? esc(scope) + ' · ' : ''}当前筛选　${sampled} 个问题　${covered} 个平台　${number(rows.length)} / ${number(total)} 条有效回答</span></div>
     ${view==='overview'&&rows.length?'<button type="button" data-print>导出一页结果 ↗</button>':''}</div>`;
   const large = tasks.filter(t=>t.status==='succeeded' && Number(t.large)).length;

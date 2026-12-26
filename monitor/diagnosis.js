@@ -387,7 +387,6 @@ function platforms(model) {
   </section>`;
 }
 
-export function diagnosis(input) {
-  const model = diagnosisModel(input);
+export function diagnosis(input,model=diagnosisModel(input)) {
   return `<div class="geo-diagnosis">${executive(model)}${layerSection(model)}${platforms(model)}</div>`;
 }

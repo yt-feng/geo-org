@@ -46,3 +46,10 @@ CREATE TABLE IF NOT EXISTS imported_answers (
   UNIQUE(project,day,platform,query)
 );
 CREATE INDEX IF NOT EXISTS imported_answers_by_project ON imported_answers(project,seq);
+
+-- Official totals may include references absent from the individual excerpts.
+-- Keep them separate from both the immutable import config and row analytics.
+CREATE TABLE IF NOT EXISTS imported_snapshots (
+  project TEXT PRIMARY KEY NOT NULL REFERENCES projects(id),
+  snapshot TEXT NOT NULL
+);

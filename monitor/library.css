@@ -1,0 +1,199 @@
+/* The same rules live in exported, self-contained reports. */
+dialog.geo-library {
+  --gl-ink: #183a38;
+  --gl-sub: #50685f;
+  --gl-teal: #12665a;
+  --gl-line: #d7e3dd;
+  --gl-tint: #eef5f1;
+  --gl-warm: #a9481f;
+  box-sizing: border-box;
+  width: min(1280px, 100vw - 36px);
+  max-width: none;
+  height: min(865px, 100vh - 36px);
+  height: min(865px, 100dvh - 36px);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #b7cec4;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 90px #0a2c2b40;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: var(--gl-ink);
+  font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+dialog.geo-library[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) }
+.geo-library::backdrop { background: rgb(9 39 35 / 48%); backdrop-filter: blur(3px) }
+.geo-library *, .geo-library *::before { box-sizing: border-box }
+.geo-library [hidden] { display: none !important }
+.geo-library :is(h2,h3,p,ol,blockquote) { margin: 0; overflow-wrap: anywhere }
+.geo-library :is(button,select,input) {
+  min-width: 0;
+  min-height: 34px;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid #c6d8cf;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  line-height: 1.4;
+  color: var(--gl-ink);
+  font-size: 13px;
+  font-weight: 450;
+}
+.geo-library :is(button,select,summary) { cursor: pointer }
+.geo-library button { white-space: nowrap; font-weight: 550 }
+.geo-library button:hover:not(:disabled) { color: var(--gl-teal); background: var(--gl-tint); border-color: #8cb5a7 }
+.geo-library button:disabled { opacity: .44; cursor: default }
+.geo-library :is(button,select,input,summary,a,.gl-content):focus-visible { outline: 2px solid #3f9987; outline-offset: -2px }
+.geo-library :is(small,.gl-note) { font-size: 12.5px; color: var(--gl-sub); line-height: 1.55 }
+.geo-library :is(.gl-between,.gl-head,.gl-tags,.gl-chips,.gl-pager,.gl-tabs) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.geo-library :is(.gl-between,.gl-head) { justify-content: space-between }
+.geo-library .gl-head {
+  padding: 16px 24px;
+  background: #103e37;
+  color: #f3fbf8;
+  flex-wrap: nowrap;
+}
+.geo-library .gl-head > div { min-width: 0; display: flex; align-items: center; gap: 16px }
+.geo-library .gl-head span { color: #ace1c8; font-weight: 650; letter-spacing: .035em; font-size: 14px }
+.geo-library h2 {
+  font-size: 18px;
+  letter-spacing: -.015em;
+  line-height: 1.25;
+  color: inherit;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-left: 1px solid #ffffff46;
+  padding-inline-start: 16px;
+}
+.geo-library .gl-head button { color: #f3fbf8; background: transparent; border-color: #ffffff64; flex: none }
+.geo-library .gl-tools { padding: 15px 24px; border-bottom: 1px solid var(--gl-line) }
+.geo-library .gl-fields {
+  display: grid;
+  grid-template-columns: minmax(175px,1.95fr) minmax(95px,.9fr) minmax(125px,1.25fr) repeat(3,minmax(115px,.95fr));
+  gap: 12px;
+  margin-bottom: 13px;
+}
+.geo-library .gl-fields label { display: grid; min-width: 0; gap: 5px; color: var(--gl-sub); font-weight: 550; font-size: 12px }
+.geo-library .gl-fields :is(input,select) { min-height: 38px; width: 100%; font-size: 14px; text-overflow: ellipsis }
+.geo-library .gl-chips { gap: 6px }
+.geo-library .gl-chips button { min-height: 31px; padding: 5px 12px; background: #f3f7f4; border-color: transparent; border-radius: 18px }
+.geo-library .gl-chips button[aria-pressed=true], .geo-library .gl-chips button[aria-pressed=true]:hover {
+  color: white;
+  background: var(--gl-teal);
+  border-color: var(--gl-teal);
+}
+.geo-library .gl-light { color: var(--gl-teal); background: transparent; border: none; min-height: 30px }
+.geo-library .gl-work { display: grid; grid-template-columns: minmax(360px,38%) minmax(0,1fr); overflow: hidden }
+.geo-library .gl-work:has(.gl-detail[hidden]) { grid-template-columns: minmax(0,1fr) }
+.geo-library :is(.gl-list,.gl-detail) { display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: 12px; padding: 16px 22px }
+.geo-library .gl-list { padding-inline: 16px; border-right: 1px solid var(--gl-line); background: #fbfcfb }
+.geo-library .gl-scroll { min-width: 0; min-height: 0; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; scrollbar-color: #b1cabd transparent }
+.geo-library .gl-list .gl-scroll { border: 1px solid var(--gl-line); border-radius: 10px; background: #fff }
+.geo-library table { table-layout: fixed; width: 100%; margin: 0; border-spacing: 0; border-collapse: separate; font-size: 13px; text-align: start }
+.geo-library :is(td,th) { padding: 9px 4px; border: none; border-bottom: 1px solid #e3ebe6; text-align: center; font-size: 12px; line-height: 1.4; vertical-align: middle }
+.geo-library th { position: sticky; top: 0; z-index: 1; background: #f0f6f2; color: var(--gl-sub); font-weight: 600; white-space: nowrap }
+.geo-library :is(td,th):first-child { padding-left: 10px; text-align: start; width: 44% }
+.geo-library :is(td,th):nth-child(2) { width: 24% }
+.geo-library :is(td,th):nth-child(3) { width: 19% }
+.geo-library tbody tr { cursor: pointer }
+.geo-library tbody tr:hover { background: #f5faf7 }
+.geo-library tbody tr.gl-current { background: #e3f3eb }
+.geo-library .gl-current td:first-child { box-shadow: inset 3px 0 var(--gl-teal) }
+.geo-library .gl-open, .geo-library td small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  line-height: 1.6;
+  text-align: start;
+}
+.geo-library .gl-open { min-height: 0; border: none; background: transparent; padding: 0; border-radius: 0; font-size: 13px; color: var(--gl-teal) }
+.geo-library td small { font-size: 12px }
+.geo-library .gl-status { display: inline-block; white-space: nowrap; padding: 3px 7px; color: #416654; background: #eef4f0; border-radius: 6px; font-size: 12px }
+.geo-library .gl-mentions { color: var(--gl-warm); background: #ffeadb; font-weight: 650 }
+.geo-library :is(.gl-gaps,.gl-unknown) { background: #f4f5f1; color: #616f66; border: 1px dashed #c1cfc4; padding: 2px 6px }
+.geo-library .gl-empty { background: #f4f8f6; color: var(--gl-sub); border-radius: 8px; padding: 22px 16px; font-size: 14px }
+.geo-library .gl-back { display: none }
+.geo-library .gl-pager { margin-left: auto }
+.geo-library .gl-tags { color: var(--gl-teal); font-size: 13px; overflow-wrap: anywhere }
+.geo-library .gl-detail > .gl-tags { margin-top: -4px }
+.geo-library .gl-detail > h3 { font-size: clamp(17px,1.65vw,22px); line-height: 1.5; max-height: 6em; overflow: auto; color: var(--gl-ink) }
+.geo-library .gl-tabs { border-bottom: 1px solid var(--gl-line); gap: 22px }
+.geo-library .gl-tabs button {
+  font-size: 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 6px 0 10px;
+  color: var(--gl-sub);
+}
+.geo-library .gl-tabs button[aria-pressed=true] { color: var(--gl-teal); border-color: var(--gl-teal); font-weight: 650 }
+.geo-library .gl-content { overflow-wrap: anywhere; padding: 1px 10px 6px 2px }
+.geo-library .gl-answer, .geo-library blockquote { white-space: pre-wrap; font-size: 15px; line-height: 1.9; overflow-wrap: anywhere }
+.geo-library .gl-content .gl-note { margin-bottom: 12px }
+.geo-library .gl-summary { display: block; margin-block: 16px 6px }
+.geo-library .gl-content details { margin: 8px 0 14px; color: var(--gl-teal); font-size: 13px }
+.geo-library .gl-content blockquote { padding: 10px 14px; background: var(--gl-tint); font-size: 14px; margin-top: 7px }
+.geo-library mark { background: #ffe498; color: #4a3808; border-radius: 2px }
+.geo-library .gl-sources { list-style: none; padding: 0 }
+.geo-library .gl-sources li { padding: 14px 0; border-top: 1px solid var(--gl-line); break-inside: avoid }
+.geo-library .gl-sources li .gl-tags { margin-bottom: 6px }
+.geo-library .gl-sources a { color: var(--gl-teal); font-weight: 600; text-underline-offset: 3px }
+.geo-library .gl-sources p { color: var(--gl-sub); font-size: 14px; white-space: pre-wrap; margin-top: 6px }
+.geo-library .gl-foot { padding-top: 10px; border-top: 1px solid var(--gl-line) }
+.geo-library .gl-foot small { flex: 1 }
+@media(max-width:980px) {
+  .geo-library .gl-fields { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px 10px }
+  .geo-library :is(.gl-list,.gl-detail) { padding: 12px; gap: 9px }
+  .geo-library .gl-tools { padding: 10px 14px }
+}
+@media(max-width:760px) {
+  dialog.geo-library { width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0 }
+  .geo-library .gl-head { padding: 12px 14px }
+  .geo-library .gl-head > div { gap: 10px }
+  .geo-library .gl-head span { font-size: 12px; letter-spacing: 0 }
+  .geo-library h2 { font-size: 15px; padding-inline-start: 10px }
+  .geo-library .gl-tools { padding: 9px 12px; max-height: 45dvh; overflow: auto }
+  .geo-library .gl-tools .gl-between { gap: 5px }
+  .geo-library .gl-fields { margin-bottom: 9px; gap: 6px }
+  .geo-library .gl-fields label { gap: 2px }
+  .geo-library .gl-fields :is(input,select) { padding: 6px 4px; font-size: 14px; min-height: 35px }
+  .geo-library .gl-chips { gap: 4px }
+  .geo-library .gl-chips button, .geo-library .gl-light { font-size: 12px; padding-inline: 8px }
+  .geo-library .gl-work { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) }
+  .geo-library .gl-list { border: 0 }
+  .geo-library .gl-back { display: inline-flex }
+  .geo-library[data-pane=list] .gl-detail, .geo-library[data-pane=detail] :is(.gl-tools,.gl-list) { display: none }
+  dialog.geo-library[data-pane=detail] { grid-template-rows: auto minmax(0,1fr) }
+  .geo-library .gl-answer { font-size: 16px }
+  .geo-library :is(.gl-detail,.gl-list) { padding-bottom: max(12px,env(safe-area-inset-bottom)) }
+}
+@media(max-width:540px) {
+  .geo-library .gl-fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .geo-library .gl-fields input[type=search] { font-size: 16px }
+  .geo-library :is(td,th):first-child { width: 39% }
+  .geo-library :is(td,th):nth-child(2) { width: 25% }
+  .geo-library :is(td,th):nth-child(3) { width: 21% }
+}
+@media(max-height:590px) {
+  .geo-library .gl-head { padding-block: 6px }
+  .geo-library .gl-work { overflow: auto }
+  .geo-library :is(.gl-detail,.gl-list) { min-height: 330px }
+}
+@media print {
+  dialog.geo-library { display: none !important }
+}

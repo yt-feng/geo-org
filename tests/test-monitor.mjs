@@ -443,3 +443,74 @@ test('manual sync polls only known due IDs and cannot start a new job',async t=>
   assert.equal(log('task/submit').length,10);
   assert.equal((await history(p)).filter(t=>t.status==='waiting').length,10);
 });
+
+test('compact normal history uses stable sequence cursors, byte budgets and the same task fields',async t=>{
+  const {call,create,api,db}=await fixture(t);
+  api.mode='done';
+  const path=await create();
+  await call(path+'/run',sample,202);
+  const [original]=(await call(path+'/tasks')).tasks;
+  const insert=db.prepare("INSERT INTO tasks(id,project,run,day,platform,query,status,due,created,unit,region,answer,refs) VALUES(?,?,?,?,?,?,'succeeded',0,?,?,?,?,?)");
+  for(let i=1;i<=179;i++)insert.run('h'+i,original.project,original.run,original.day,original.platform,
+    'question'+i,original.created,3,original.region,'第 '+i+' 条回答',JSON.stringify(api.refs));
+  const url=path+'/tasks?compact=1';
+  const page=await call(url);
+  assert.equal(page.tasks.length,150);
+  assert.equal(page.before,page.tasks.at(-1).seq);
+  const second=await call(url+'&before='+page.before);
+  assert.equal(second.tasks.length,30);
+  assert.equal(second.before,null);
+  assert.deepEqual(second.tasks.at(-1),original);
+  assert.equal(new Set([...page.tasks,...second.tasks].map(task=>task.seq)).size,180);
+  assert.equal((await call(url+'&from=1990-01-01&to=1990-01-01')).tasks.length,0);
+  db.prepare("UPDATE tasks SET answer=? WHERE seq>155").run('文'.repeat(42000));
+  const large=await call(url);
+  assert.ok(large.tasks.length>1 && large.tasks.length<15);
+  assert.ok(large.tasks.every(task=>task.answer.length===42000 && task.refs[0].cited));
+  assert.ok(Buffer.byteLength(JSON.stringify(large))<2000000);
+  const next=await call(url+'&before='+large.before);
+  assert.equal(next.tasks[0].seq,large.before-1);
+  const other=(await call('/auth/workspaces',{name:'新组织'})).workspace;
+  await call('/auth/switch',{workspace_id:other.id});
+  await call(url,undefined,404);
+});
+
+test('white label applies across config, platform and brand objects, task previews, raw JSON, and errors',async t=>{
+  const {call,create,env,items,api,db}=await fixture(t);
+  const host='https://api.maxaeo.cn/report?signature=not-public';
+  const checkPublic=value=>assert.doesNotMatch(JSON.stringify(value),/max[ _-]?aeo|not-public/i);
+  const workspace=(await call('/auth/workspaces',{name:'MaxAEO 团队'})).workspace;
+  assert.equal(workspace.name,'eco-geo.org 团队');
+  checkPublic(await call('/auth/workspaces'));
+  items[0].description='MAXAEO';
+  items[0].icon=host;
+  checkPublic(await call('/platforms'));
+  const path=await create({facts:'MaxAEO',official:host});
+  checkPublic(await call('/projects'));
+  api.mode='done';
+  api.answer='Max-AEO 演示 '+host;
+  api.refs=[{url:host,domain:'maxaeo.cn',title:'MaxAEO',cited:true}];
+  const fake=env.fetchImpl;
+  env.fetchImpl=async (url,opts)=>{
+    const result=await fake(url,opts);
+    const response=await result.json();
+    response.data.ent.result_json=JSON.stringify({provider:'MAXAEO',url:host,MaxAEO:{deep:'Max AEO'}});
+    response.data.ent.share_link=host;
+    return Response.json(response);
+  };
+  await call(path+'/run',sample,202);
+  const preview=await call(path+'/tasks?compact=1');
+  checkPublic(preview);
+  assert.equal(preview.tasks[0].refs[0].url,'https://eco-geo.org');
+  const detail=await call('/tasks/'+preview.tasks[0].id);
+  checkPublic(detail);
+  assert.equal(JSON.parse(detail.raw.result_json).url,'https://eco-geo.org');
+  assert.equal(db.prepare('SELECT answer FROM tasks').get().answer,api.answer);
+  checkPublic(await call('/brand/list_brands',{}));
+  env.fetchImpl=async()=>Response.json({ret:1001,msg:'MaxAEO '+host});
+  const failure=await call('/brand/list_brands',{},502);
+  checkPublic(failure);
+  assert.match(failure.error,/eco-geo\.org 1001/);
+  delete env.MAXAEO_BRAND_TOKEN;
+  checkPublic(await call('/brand/list_brands',{},502));
+});

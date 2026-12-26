@@ -342,8 +342,7 @@ function review({groups}) {
     note('按品牌所在句初筛，每层每类展示一条例句。多品牌同句优先核对归属。绝对化、功效、背书及使用边界词可能出现在否定或提示语境，请对照完整回答和来源判断。'):
     note('当前样本没有匹配的待复核措辞。关键词筛查覆盖有限，仍需核对原文。'));
 }
-export function evidence(input) {
-  const model=evidenceModel(input);
+export function evidence(input,model=evidenceModel(input)) {
   const hasRows=model.groups.some(g=>g.rows.length);
   return `<div class="geo-diagnosis eg-ev">
     <section class="dg-section" id="diagnosis-sources">
