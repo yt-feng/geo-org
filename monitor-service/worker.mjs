@@ -71,7 +71,7 @@ async function route(request,env,ctx) {
   if(detail){
     const t=await db.prepare('SELECT t.* FROM tasks t JOIN projects p ON t.project=p.id WHERE t.id=? AND p.workspace=?').bind(detail[1],ws).first();
     check(t,'找不到该任务',404);
-    if(!post&&!detail[2])return Response.json({task:{...t,refs:JSON.parse(t.refs||'[]')},raw:await payload(db,t.id)});
+    if(!post&&!detail[2])return Response.json({task:{...t,refs:JSON.parse(t.refs||'[]')},raw:t.due===0?await payload(db,t.id):null});
     if(post&&detail[2]){
       if(detail[2]==='retry')check(b.price===t.unit&&user.monthly_limit>0,'请确认重试点数和组织额度');
       await action(env,t,detail[2]);return Response.json({ok:true});

@@ -105,7 +105,7 @@ async function persist(db,t,payload){
   const batch=[db.prepare(`UPDATE tasks SET remote=?,status=?,due=?,credits=?,code=?,note=?,finished=?,answer=?,refs=?,large=?
     WHERE id=? AND ${active}`).bind(payload.task_id,payload.status,done?0:now()+30,Number(payload.credits)||0,
     payload.error_code||'',payload.error_message||'',done?payload.finished_at||now():null,
-    answer.slice(0,50000),refText.length>60000?'[]':refText,+large,t.id)];
+    answer.slice(0,50000).replace(/[\uD800-\uDBFF]$/,''),refText.length>60000?'[]':refText,+large,t.id)];
   if(done){
     batch.push(db.prepare('DELETE FROM payloads WHERE task=?').bind(t.id));
     // Store the raw response as UTF-8 chunks well below D1's per-row limit.

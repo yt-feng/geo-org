@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.58 supports this runner
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
