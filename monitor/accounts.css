@@ -1,0 +1,134 @@
+.acct-page, .acct-panel, .acct-form {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 18px;
+}
+.acct-panel {
+  --acct-line: var(--line, #dce5e2);
+  --acct-accent: var(--green, #116850);
+  box-sizing: border-box;
+  gap: 14px;
+}
+.acct-page > .acct-panel { container-type: inline-size }
+.acct-panel :where(h2,h3,p) { margin: 0; overflow-wrap: anywhere }
+.acct-panel :where(h2,h3) { line-height: 1.35 }
+.acct-panel h3 .muted { font-size: .86em; margin-inline-start: 4px; font-weight: 500 }
+.acct-panel .muted, .acct-help, .acct-reset { font-size: 13px; line-height: 1.65 }
+.acct-panel :is(h2,h3,label,summary) + .muted { margin-top: 6px }
+.acct-login { gap: 22px; width: 100%; padding: clamp(22px, 4vw, 40px) }
+.acct-login h2 { font-size: 26px; letter-spacing: -.02em }
+.acct-login .primary { min-height: 46px }
+.acct-form .field { display: grid; min-width: 0; gap: 7px; font-size: 14px }
+.acct-form :is(input,select), .acct-dialog [data-acct-link] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 42px;
+}
+.acct-form[aria-busy] { cursor: progress }
+.acct-error { font-size: 14px; line-height: 1.6; color: #9c341f; background: #fff2ed; padding: 10px 12px; border-radius: 8px }
+.acct-secret { position: relative; display: flex }
+.acct-secret input { padding-inline-end: 44px }
+.acct-panel :is([data-acct-eye], .acct-close) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: none;
+  opacity: .68;
+}
+.acct-panel :is([data-acct-eye], .acct-close):hover { opacity: 1 }
+.acct-panel [data-acct-eye] { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%) }
+.acct-panel [aria-pressed="false"] .acct-slash { display: none }
+.acct-panel .acct-close { font-size: 25px; font-weight: 400 }
+.acct-help, .acct-reset summary { color: var(--acct-accent); justify-self: start }
+.acct-panel summary { cursor: pointer }
+.acct-heading, .acct-actions, .acct-identity, .acct-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.acct-heading { justify-content: space-between }
+.acct-flex, .acct-actions { flex-wrap: wrap }
+.acct-actions { gap: 8px }
+.acct-identity > div { min-width: 0 }
+.acct-avatar {
+  display: grid;
+  place-items: center;
+  background: #e4f2eb;
+  color: var(--acct-accent);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.acct-switch { align-items: flex-end }
+.acct-switch label { flex: 1 }
+.acct-switch .btn { min-height: 42px; flex-shrink: 0 }
+.acct-person {
+  display: grid;
+  grid-template-columns: minmax(0,1.9fr) minmax(88px,1fr) minmax(90px,.76fr) minmax(122px,1fr) 70px;
+  align-items: center;
+  gap: 10px;
+  padding-block: 14px;
+  border-top: 1px solid var(--acct-line);
+  font-size: 14px;
+}
+.acct-person strong { overflow-wrap: anywhere; font-weight: 550 }
+.acct-person .btn { justify-self: end; padding: 7px 13px }
+.acct-status {
+  border-radius: 999px;
+  justify-self: start;
+  padding: 4px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.acct-active { color: #145e49; background-color: #e1f4e9 }
+.acct-wait { color: #865204; background-color: #fff2d9 }
+.acct-off { color: #535e60; background-color: #edf1f1 }
+.acct-dialog {
+  margin: auto;
+  width: min(440px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 36px);
+  box-sizing: border-box;
+  padding: clamp(20px, 4vw, 28px);
+  border: 1px solid var(--acct-line);
+  border-radius: 18px;
+  color: inherit;
+  background-color: #fff;
+  box-shadow: 0 22px 60px rgb(5 32 28 / 20%);
+  overflow: auto;
+  text-align: start;
+}
+.acct-dialog::backdrop { background: rgb(3 28 27 / 42%) }
+.acct-dialog[open] { display: grid; gap: 18px }
+.acct-dialog .acct-heading { margin-block: -6px }
+.acct-address { font-weight: 600; overflow-wrap: anywhere }
+.acct-reset { border-top: 1px solid var(--acct-line); padding-top: 14px }
+.acct-reset .btn { margin-top: 10px }
+@container (max-width: 610px) {
+  .acct-person { grid-template-columns: minmax(0,1fr) auto; gap: 5px 10px }
+  .acct-person strong { grid-column: 1; grid-row: 1 }
+  .acct-person span:nth-child(2) { grid-column: 1; grid-row: 2 }
+  .acct-person .acct-status { grid-column: 2; grid-row: 1; justify-self: end }
+  .acct-person .muted { grid-column: 1; grid-row: 3 }
+  .acct-person .btn { grid-column: 2; grid-row: 2 / span 2 }
+}
+@media (max-width: 600px) {
+  .acct-form :is(input,select), .acct-dialog [data-acct-link] { font-size: 16px }
+  .acct-login { padding: 20px; gap: 18px }
+  .acct-dialog[open] { gap: 14px }
+  .acct-dialog .acct-form { gap: 14px }
+}

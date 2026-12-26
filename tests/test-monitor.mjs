@@ -430,3 +430,16 @@ test('UTF-8 blobs reassemble raw multi-megabyte answers, references and media wi
   assert.deepEqual(raw.raw_result.references,api.refs);
   assert.equal(raw.raw_result.mediaCards[0].type,'image');
 });
+
+test('manual sync polls only known due IDs and cannot start a new job',async t=>{
+  const {call,create,due,log,history,add}=await fixture(t);
+  const p=await create({platforms:['doubao','gemini']});
+  const viewer=await add('viewer');
+  await call(p+'/run',{price:80,revision:0},202);
+  due();
+  await call(p+'/sync',{},403,viewer);
+  assert.equal((await call(p+'/sync',{})).checked,4);
+  assert.equal(log('task/get').length,4);
+  assert.equal(log('task/submit').length,10);
+  assert.equal((await history(p)).filter(t=>t.status==='waiting').length,10);
+});

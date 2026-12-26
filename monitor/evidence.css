@@ -1,0 +1,55 @@
+.eg-ev a { color: #175d8c; text-underline-offset: 2px; overflow-wrap: anywhere }
+.eg-ev .eg-ev-text :is(td,th) { text-align: start }
+.eg-ev .eg-ev-text th:first-child { width: 19% }
+.eg-ev .eg-ev-topics :is(td,th):last-child { width: 14% }
+.eg-ev .eg-ev-domain {
+  display: inline-block;
+  max-width: 100%;
+  margin: 2px 0;
+  padding: 3px 7px;
+  font-size: .94em;
+  border-radius: 6px;
+  color: #245749;
+  background: #edf6f1;
+}
+.eg-ev-article + .eg-ev-article { margin-top: 7px }
+.eg-ev-article b, .eg-ev-domain b { white-space: nowrap; font-weight: 600 }
+.eg-ev-quotes {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.eg-ev-quote {
+  padding: 15px;
+  color: #193f38;
+  background: #f4f8f7;
+  border-radius: 10px;
+  border: 1px solid #e0eae6;
+  break-inside: avoid;
+}
+.eg-ev-quote b { font-size: .92em; color: var(--dg-green) }
+.eg-ev-quote blockquote {
+  margin: 9px 0 12px;
+  padding: 0 0 0 12px;
+  border-inline-start: 2px solid #9bcab7;
+  line-height: 1.7;
+  font-size: 1em;
+  white-space: pre-wrap;
+}
+@media screen {
+  @container diagnosis (max-width: 730px) {
+    .eg-ev-quotes { grid-template-columns: minmax(0,1fr) }
+    .eg-ev .eg-ev-text :is(td,th), .eg-ev .eg-ev-topics :is(td,th):last-child {
+      width: auto;
+      grid-column: 1 / -1;
+    }
+  }
+}
+@media print {
+  .eg-ev-quote { padding: 7pt; font-size: 9pt }
+  .eg-ev-quote blockquote { margin-block: 5pt; line-height: 1.45 }
+  .eg-ev-quotes { gap: 6pt; margin-top: 8pt }
+  .eg-ev .eg-ev-domain { padding: 1pt 3pt }
+  .eg-ev .eg-ev-text :is(td,th) { text-align: start }
+}

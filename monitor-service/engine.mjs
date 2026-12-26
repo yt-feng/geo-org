@@ -163,6 +163,16 @@ export async function drain(env,run=null){
     WHERE due>0 AND due<=? AND (? IS NULL OR t.run=?) ORDER BY due,t.seq LIMIT 10`).bind(now(),run,run).all();
   for(let i=0;i<results.length;i+=3)await Promise.all(results.slice(i,i+3).map(t=>processOne(db,api,t)));
 }
+// An analyst can refresh known IDs while a new cron trigger propagates.
+// Never claim unsubmitted rows or initiate a paid operation on this path.
+export async function refreshResults(env,project){
+  const {results}=await env.DB.prepare(`SELECT t.*,p.config FROM tasks t JOIN projects p ON p.id=t.project
+    WHERE t.project=? AND remote IS NOT NULL AND due>0 AND due<=? AND t.status!='waiting'
+    ORDER BY due,t.seq LIMIT 4`).bind(project,now()).all();
+  const api=client(env);
+  await Promise.all(results.map(t=>processOne(env.DB,api,t)));
+  return results.length;
+}
 export async function tick(env){
   const db=env.DB;
   const {results}=await db.prepare('SELECT * FROM projects WHERE next_at<=? ORDER BY next_at LIMIT 3').bind(now()).all();
