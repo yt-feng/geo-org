@@ -49,3 +49,27 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+  atlas-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify and render the ten atlas samples in the cloud
+        env:
+          PROOF_SET: atlas
+        run: node tests/chart-proof.mjs
+      - name: Upload atlas films, project files, source tables and layout reviews
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-proof
+          path: .artifacts/atlas-proof/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

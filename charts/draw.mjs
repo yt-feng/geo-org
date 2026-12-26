@@ -1,3 +1,10 @@
+import {frame} from './frame.mjs'
+import {bees} from './bees.mjs'
+import {points} from './points.mjs'
+import {particles} from './particles.mjs'
+import {finance} from './finance.mjs'
+import {places} from './places.mjs'
+import {narrator} from './events.mjs'
 import {prepareNetwork} from './networks.mjs'
 import {editorialRace} from './race.mjs'
 
@@ -34,6 +41,12 @@ function ticks(lo,hi,n=5) {
 export function createRenderer(project) {
   const {templateId:id,data,options:o={},theme='midnight'}=project
   if(id==='ranked-bars'||(id==='vertical-bars'&&!o.ordered))return editorialRace(project)
+  if(['sector-swarm','single-swarm'].includes(id))return frame(project,bees(project))
+  if(['connected-scatter','scatter-trails'].includes(id))return frame(project,points(project))
+  if(['geo-bubbles','population-pyramid'].includes(id))return frame(project,places(project))
+  if(['curve-trails','rate-paths','spread-area'].includes(id))return frame(project,finance(project))
+  if(id==='activity-swarm')return frame(project,particles(project))
+  const story=id==='line-story'?narrator(project):null
   const [bg,ink,muted,grid,...palette]=themes[theme]||themes.midnight
   const grouped=new Map()
   for(const row of data) {
@@ -46,25 +59,24 @@ export function createRenderer(project) {
   const colors=new Map(names.map((k,i)=>[k,palette[i%palette.length]]))
   const color=k=>colors.get(k)||palette[0]
   const num=v=>(o.valuePrefix||'')+format(v)+(o.valueSuffix||'')
-  const curve=id==='curve-trails', scatter=id==='scatter-trails'
   const stack=id==='stacked-area', area=id==='area-overlap'
   const network=['flow-network','force-clusters'].includes(id) ? prepareNetwork(project,periods) : null
-  const key=r=>curve?r.x:r.entity
+  const key=r=>r.entity
   const maps=periods.map(rows=>new Map(rows.map(r=>[key(r),r])))
   const sums=periods.map(total)
   const ranks=periods.map(rows=>o.ordered?rows:[...rows].sort((a,b)=>b.value-a.value))
   const n=Math.min(o.topN||names.length, Math.max(...periods.map(d=>d.length)))
-  const maxSize=Math.max(1,...data.map(r=>r.size??1))
-  const [y0,y1]=extent(stack ? o.normalize?[0,100]:sums : data.map(d=>(curve||scatter)?d.y:d.value),area||stack)
-  const [x0,x1]=extent(data.map(d=>d.x??0))
+  const domain=data.map(d=>d.value)
+  if(story&&o.threshold!=null)domain.push(o.threshold)
+  const [y0,y1]=extent(stack ? o.normalize?[0,100]:sums : domain,area||stack)
   return (ctx,progress) => {
     const {width,height}=ctx.canvas, scale=Math.min(width,height)/1000
     const w=width/scale,h=height/scale
-    const L=w*.056,R=w-L,T=h*.237,B=h*.848,W=R-L,H=B-T
+    const L=w*.056,R=w-L,T=h*.237,B=h*(story?.list.length ? .795 : .848),W=R-L,H=B-T
     const p=clamp(progress), phase=clamp((p-.035)/.895), cursor=phase*last
     const i=Math.floor(cursor), j=Math.min(last,i+1), u=cursor-i
     const t=last>24?u:mix(u,ease(u),.64)
-    const stamp=times[Math.round(cursor)]
+    const stamp=times[story?i:Math.round(cursor)]
     ctx.save()
     ctx.scale(scale,scale)
     function box(x,y,a,b,c,r=0){
@@ -186,67 +198,21 @@ export function createRenderer(project) {
       text(pct(vals[max]),cx,cy+24,54,ink,'center',700,r*1.08)
     }
     function plot(){
-      const xy=scatter||curve
-      const a=L+94,b=R-(xy?42:W*.226),top=T+(xy?42:5),bot=B-31
-      const X=x=>mix(a,b,xy?(x-x0)/(x1-x0):x/Math.max(1,last))
+      const a=L+94,b=R-W*.226,top=T+5,bot=B-31
+      const X=x=>mix(a,b,x/Math.max(1,last))
       const Y=y=>mix(bot,top,(y-y0)/(y1-y0))
-      const tick=(v,x)=>text(v,x,bot+35,23,muted,'center',400,xy?95:130)
+      const tick=(v,x)=>text(v,x,bot+35,23,muted,'center',400,130)
       for(const d of ticks(y0,y1)){
         box(a,Y(d),b-a,d===0?3:1.6,grid)
         text(o.normalize?format(d)+'%':format(d),a-17,Y(d),24,muted,'right',400,80)
       }
-      if(xy){
-        for(const d of ticks(x0,x1)){
-          box(X(d),top,1.6,bot-top,grid);tick(format(d),X(d))
-        }
-        text(o.yLabel||'',L,T-9,23,muted,'left',400,W*.54)
-        text(o.xLabel||'',R,T-9,23,muted,'right',400,W*.44)
-      }else{
-        const count=Math.max(1,Math.min(last,Math.floor((b-a)/155)))
-        for(let k=0;k<=count;k++){
-          const s=Math.round(last*k/count)
-          tick(times[s],X(s))
-        }
+      const count=Math.max(1,Math.min(last,Math.floor((b-a)/155)))
+      for(let k=0;k<=count;k++){
+        const s=Math.round(last*k/count)
+        tick(times[s],X(s))
       }
-      if(scatter){
-        const used=[]
-        for(const k of unique([...maps[i].keys(),...maps[j].keys()])){
-          const x=X(current(k,'x')),y=Y(current(k,'y')),c=color(k)
-          const size=current(k,'size')
-          const r=(isNaN(size)?16:Math.sqrt(size/maxSize)*40)*(last?1:ease(clamp(phase*2)))
-          const points=[[x,y]]
-          if(names.length<=120)for(let s=i;s>=Math.max(i-12,0);s--){
-            const d=maps[s].get(k)
-            if(!d)break
-            points.push([X(d.x),Y(d.y)])
-          }
-          ctx.globalAlpha=alpha(k)
-          path(points,c+'A0',4)
-          for(const [px,py] of points.slice(1))circle(px,py,4,c)
-          if(r>0){circle(x,y,r,c);circle(x,y,Math.max(0,r-3),bg+'38')}
-          const lx=Math.max(L+80,Math.min(R-80,x)),ly=y-r-23<top-12?y+r+23:y-r-23
-          if(names.length<=30 && !used.some(([px,py])=>Math.abs(px-lx)<130&&Math.abs(py-ly)<34)){
-            text(k,lx,ly,24,ink,'center',700,146);used.push([lx,ly])
-          }
-        }
-        ctx.globalAlpha=1
-        return
-      }
-      if(curve){
-        const points=rows=>[...rows].sort((a,b)=>a.x-b.x).map(d=>[X(d.x),Y(d.y)])
-        for(let k=Math.max(0,i-(o.historyCount||5)+1);k<=i;k++){
-          ctx.globalAlpha=clamp((6-i+k-t)/7)*.54
-          path(points(periods[k]),palette[2],4)
-        }
-        ctx.globalAlpha=1
-        const rows=periods[t<.5?i:j].map(d=>({x:d.x,y:current(d.x,'y')}))
-        const pts=points(rows)
-        ctx.save();ctx.beginPath();ctx.rect(a-12,top-15,last?b-a+24:(b-a+24)*ease(clamp(phase*1.5)),bot-top+30);ctx.clip()
-        path(pts,palette[0],7)
-        for(const [x,y] of pts){circle(x,y,9,palette[0]);circle(x,y,4,bg)}
-        ctx.restore()
-        return
-      }
+      if(story&&o.threshold!=null)box(a,Y(o.threshold),b-a,2,palette[1])
+      if(story?.at(i))text(story.at(i),L,h*.864,27,palette[1],'left',700,W)
       const end=X(i+t),labels=[],acc=new Float64Array(j+1)
       box(end,top,1.5,bot-top,muted+'60')
       for(const k of names){

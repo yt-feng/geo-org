@@ -1,4 +1,16 @@
 // Shared by the browser and Node. Only chart fields are copied into a project.
+import {validate} from './project.mjs'
+const RETURN=/^(?:return|returns|change|performance|pctchange|涨跌幅|涨幅|收益率|回报率|累计涨跌幅|累计收益率|涨跌|回报|涨跌率)/i
+const ASSET=/^(?:股票|股票代码|证券|证券代码|代号|stock|security|ticker|symbol|company|公司)$/i
+const CAP=/^(?:marketcap|capitalization|市值|总市值)/i
+const PERSON=/^(?:个体ID|匿名ID|对象ID|员工ID|personid|entityid|userid|订单ID|订单号|参与者|个体)$/i
+const AGE=/^(?:年龄|年龄段|年龄组|年龄档|age|ageband|agegroup)$/i
+const SEX=/^(?:sex|gender|性别)$/i
+const VINTAGE=/^(?:发布日期|发布日|预测发布日|预测日期|预测日|观测日|vintage|asof|forecastdate|issuedate)$/i
+const TARGETDATE=/^(?:目标日|目标日期|预测目标日|到期日|targetdate|horizondate|deliverydate)$/i
+const FORECAST=/^(?:预期利率|预测值|预期值|预测利率|隐含利率|forecast|prediction|impliedrate)/i
+const ACTUAL=/^(?:实际利率|实际值|actual|realized)/i
+const LON=/^(?:经度|longitude|lng|lon)$/i,LAT=/^(?:纬度|latitude|lat)$/i
 const TIME = /^(?:time|date|year|yr|month|week|timestamp|period|quarter|yearmonth|datetime|时间|年月|时刻|期间|年份?|年度|季度|月份?|周次)$|日期$/i;
 const ENTITY = /^(?:entity|label|name|country|company|brand|person|product|city|series|category|region|item|team|symbol|ticker|platform|market|province|channel|国家|地区|区域|公司|名称|对象|类别|类目|分类|城市|省份?|产品|品牌|行业|品类|渠道|个人|人物|主体|平台|市场|项目|系列|股票代码|国家地区|姓名)$/i;
 const VALUE = /^(?:value|metric|amount|weight|count|number|volume|sales|revenue|share|flow|gdp|score|price|income|数值|值|指标|总量|金额|数量|价格|营收|流量|权重|份额|占比|销售额|销量|收入|产量|市值|用户数)/i;
@@ -14,6 +26,9 @@ const ADDITIVE = /sales|revenue|volume|amount|count|users|visits|population|spen
 const TENOR = /^(?:tenor|maturity|term|期限|年期|到期期限|剩余期限)/i;
 const YIELD = /yield|利率|收益率|到期收益/i;
 const NAMES = {
+  'sector-swarm':'行业蜂群','single-swarm':'单列蜂群','connected-scatter':'连线散点',
+  'activity-swarm':'个体迁移','rate-paths':'多期利率预期','spread-area':'正负价差',
+  'geo-bubbles':'地理气泡','population-pyramid':'人口金字塔',
   'ranked-bars': '横向排名', 'vertical-bars': '竖柱对比', 'line-story': '趋势折线',
   'area-overlap': '重叠面积', 'stacked-area': '堆叠面积', 'donut-race': '动态环图',
   'scatter-trails': '气泡散点', 'curve-trails': '期限曲线', 'flow-network': '流向网络',
@@ -95,7 +110,7 @@ function profile(name, index, rows) {
   const dates = values.filter(v => period(v)).length;
   const percentage = values.filter(v => /[%％]$/.test(text(v))).length;
   const id = IGNORE.test(key) || /(?:_id|ID|编号|编码)$/.test(name);
-  const label = ENTITY.test(key) || GROUP.test(key);
+  const label = ENTITY.test(key) || GROUP.test(key) || [ASSET,PERSON,AGE,SEX].some(rx=>rx.test(key));
   const time = count > 0 && (TIME.test(key) || (dates >= count * .9 && !id && !label
     && !VALUE.test(key) && !RATE.test(name) && !SIZE.test(key)
     && (values.some(v => /[-/:年月Qq]/.test(text(v))) ||
@@ -108,7 +123,8 @@ function profile(name, index, rows) {
 
 function infer(columns, rows, overrides) {
   const fields = columns.map((name, index) => profile(name, index, rows));
-  const allowed = fields.filter(f => !f.private && !f.id && f.count);
+  const activity=fields.some(f=>/^(活动|状态|activity|state|status)$/i.test(f.key))
+  const allowed = fields.filter(f => !f.private && (!f.id||activity&&PERSON.test(f.key)) && f.count);
   const pick = (role, fallback) => {
     if (!Object.hasOwn(overrides, role)) return fallback;
     if (!overrides[role]) return undefined;
@@ -116,25 +132,32 @@ function infer(columns, rows, overrides) {
     if (!field) throw new Error('找不到指定列「' + overrides[role] + '」。');
     return field;
   };
-  const time = pick('time', allowed.find(f => TIME.test(f.key)) || (allowed.length > 1 ? allowed.find(f => f.time) : undefined));
+  const time = pick('time', allowed.find(f=>VINTAGE.test(f.key))||allowed.find(f => TIME.test(f.key)&&!TARGETDATE.test(f.key)) || (allowed.length > 1 ? allowed.find(f => f.time&&!TARGETDATE.test(f.key)) : undefined));
+  const horizon=pick('horizon',allowed.find(f=>TARGETDATE.test(f.key)))
+  const actual=pick('actual',horizon&&allowed.find(f=>ACTUAL.test(f.key)))
   const source = pick('source', allowed.find(f => SOURCE.test(f.key)));
   const target = pick('target', allowed.find(f => TARGET.test(f.key)));
-  const remaining = allowed.filter(f => f !== time && f !== source && f !== target);
+  const remaining = allowed.filter(f => f !== time && f !== source && f !== target && f!==horizon && f!==actual);
   const labels = remaining.filter(f => f.label || (!f.numeric && !VALUE.test(f.key) && !TENOR.test(f.key) && !f.time));
-  const entity = pick('entity', labels.find(f => ENTITY.test(f.key) && !GROUP.test(f.key))
+  const entity = pick('entity', labels.find(f=>ASSET.test(f.key)||AGE.test(f.key)||PERSON.test(f.key))
+    ||labels.find(f => ENTITY.test(f.key) && !GROUP.test(f.key))
     || labels.find(f => !GROUP.test(f.key) && (!time || f.unique < rows.length || f.label))
     || labels.find(f => GROUP.test(f.key)) || (source && !target ? source : !source && target ? target : undefined));
-  const group = pick('group', labels.find(f => f !== entity && GROUP.test(f.key)));
+  const group = pick('group', labels.find(f=>f!==entity&&SEX.test(f.key))||labels.find(f => f !== entity && (GROUP.test(f.key)||/^(state|status)$/i.test(f.key))));
   const measures = remaining.filter(f => f !== entity && f !== group && f.numeric && !f.label && !TIME.test(f.key));
   const tenor = remaining.find(f => TENOR.test(f.key));
-  const size = pick('size', measures.length > 2 || group ? measures.find(f => SIZE.test(f.key)) : undefined);
-  const value = pick('value', (source && target && measures.find(f => /^(?:weight|flow|权重|流量)$/i.test(f.key))) || measures.find(f => VALUE.test(f.key))
+  const market=measures.find(f=>RETURN.test(f.key))
+  const geoX=measures.find(f=>LON.test(f.key)),geoY=measures.find(f=>LAT.test(f.key))
+  const size = pick('size', (measures.length>2||market||group ? measures.find(f => SIZE.test(f.key)||CAP.test(f.key)) : undefined) ||
+    (geoX&&geoY?measures.find(f=>f!==geoX&&f!==geoY):undefined));
+  const value = pick('value', (source && target && measures.find(f => /^(?:weight|flow|权重|流量)$/i.test(f.key))) ||
+    (horizon&&measures.find(f=>FORECAST.test(f.key))) || market || measures.find(f => VALUE.test(f.key)&&f!==size)
     || measures.find(f => f !== size && f !== tenor) || measures[0]);
   const metrics = measures.filter(f => f !== size);
   const explicitX = metrics.find(f => /^x(?:value)?$|^横轴$/i.test(f.key));
   const explicitY = metrics.find(f => /^y(?:value)?$|^纵轴$/i.test(f.key) || YIELD.test(f.name));
-  const x = pick('x', tenor || explicitX || (metrics.length >= 2 ? metrics.find(f => f !== explicitY) : undefined));
-  const y = pick('y', x && ((explicitY !== x && explicitY) || metrics.find(f => f !== x)));
+  const x = pick('x', geoX || tenor || explicitX || (metrics.length >= 2 ? metrics.find(f => f !== explicitY) : undefined));
+  const y = pick('y', geoY || (x && ((explicitY !== x && explicitY) || metrics.find(f => f !== x))));
   let series = [];
   const periods = measures.filter(f => period(f.name));
   if (!overrides.value && !overrides.x && !overrides.y && !Object.hasOwn(overrides, 'series')) {
@@ -147,7 +170,7 @@ function infer(columns, rows, overrides) {
   } else if (Array.isArray(overrides.series) && !overrides.value) {
     series = measures.filter(f => overrides.series.includes(f.name));
   }
-  return { time, entity, value: series.length ? undefined : value, x: series.length ? undefined : x,
+  return { time, entity, horizon, actual, value: series.length ? undefined : value, x: series.length ? undefined : x,
     y: series.length ? undefined : y, size, source, target, group, series };
 }
 
@@ -276,8 +299,9 @@ function offer(result, timeline) {
     }
     const project = {
       version: 1, templateId: id, title, subtitle: subtitle || title, source: '导入数据',
-      duration: Math.max(8, Math.min(45, 7 + Math.ceil(timeline * .78))), fps: 30, aspect: '1:1', options, data
+      duration: Math.max(8, Math.min(id==='activity-swarm'?22:45, 7 + Math.ceil(timeline * .78))), fps: 30, aspect: '1:1', options, data
     };
+    try {validate(project)} catch(error){result.warnings.push(error.message);return}
     result.choices.push({ id, title: name, reason, project });
   };
 }
@@ -316,14 +340,19 @@ function relation(result, points, fields, yieldCurve, wideYield, add) {
     }
     const terms = distinct(points.map(p => p.x));
     add('curve-trails', '识别出 ' + terms + ' 档期限，可比较不同期限的收益率。', points,
-      '收益率期限结构', terms + ' 档期限', { ...options, mode: 'yield', historyCount: 5 });
+      '收益率期限结构', terms + ' 档期限', { ...options, mode: 'yield', historyCount: 5, valueSuffix:'%' });
   } else {
     const sized = size && points.every(p => p.size != null);
     const motion = distinct(points.map(p => p.time)) > 1;
     const legend = [labels.join(' × '), sized ? '面积 · ' + size.name : ''].filter(Boolean).join('  /  ');
-    add('scatter-trails', points.length + ' 对有效数值，' + (motion ? '用轨迹追踪两个指标的同步变化' : '适合观察相关性和离群点') +
+    const log=sized&&points.every(d=>d.x>0)&&Math.max(...points.map(d=>d.x))/Math.min(...points.map(d=>d.x))>=50
+    const bubble=()=>add('scatter-trails', points.length + ' 对有效数值，' + (motion ? '追踪两个指标的同步变化' : '适合观察相关性和离群点') +
       (sized ? '，面积代表' + size.name : '') + '。', points, labels.join('与'), legend,
-      { ...options, sizeScale: 'area' }, motion ? '散点轨迹' : '气泡散点');
+      { ...options, sizeScale: 'area',sizeLabel:sized?size.name:'',xScale:log?'log':'linear' },sized?'双轴气泡':'气泡散点');
+    const paths=()=>{if(motion&&distinct(points.map(d=>d.entity))<points.length)
+      add('connected-scatter','按时间连接每个对象的坐标，比较路径和转向。',points,labels.join('与'),labels.join(' × '),{...options,xScale:log?'log':'linear'})}
+    if(sized||!motion||!fields.entity)bubble()
+    paths();bubble()
   }
 }
 
@@ -335,6 +364,9 @@ function compareValues(result, data, fields, horizontal, add) {
   const subject = horizontal || !series.length ? entity?.name : '';
   const label = [subject, measure].filter(Boolean).join(' · ');
   const animated = dates > 1;
+  if(animated&&count===1&&/价差|基差|spread|basis/i.test(measure)){
+    add('spread-area','以零线分开正负区间，观察价差变号与幅度。',data,measure+'变化','相对零线的价差',{yLabel:measure,threshold:0})
+  }
   const columns = value ? [value] : series;
   const hasPercent = columns.every(f => f.percentage || /[%％]/.test(f.name));
   const currencies = new Set(columns.flatMap(f => [...f.currency]));
@@ -430,6 +462,60 @@ function compareValues(result, data, fields, horizontal, add) {
   if (!result.choices.length) result.warnings.push('各期对象缺少可比较的记录，请重新选择对象和指标。');
 }
 
+// Detect semantic tables before reducing them to a list of generic measurements.
+function special(result,rows,f){
+  const {time,entity,group,x,y,size,value,horizon,actual,series,source,target}=f
+  if(source&&target||series.length)return false
+  const isGeo=entity&&LON.test(x?.key)&&LAT.test(y?.key)
+  const isAge=entity&&AGE.test(entity.key)&&group&&value
+  const isForecast=time&&horizon&&value
+  const isPerson=time&&entity&&group&&!value&&/^(活动|状态|activity|status|state|group|分组)$/i.test(group.key)
+  const isMarket=entity&&value&&RETURN.test(value.key)&&!x&&(size||ASSET.test(entity.key)||group||/涨跌幅/.test(value.key))
+  if(!isGeo&&!isAge&&!isPerson&&!isMarket&&!isForecast)return false
+  const fail=msg=>{result.warnings.push(msg);return true}
+  const data=[]
+  for(const r of rows){
+    const t=time?(period(cell(r,time))||(!time.dates&&label(r,time))):''
+    if(time&&!t)return fail('时间列有缺失或无效值，请检查日期。')
+    const d={...(time?{time:t}:{}),entity:label(r,entity)}
+    if(!isForecast&&!d.entity)return fail('每行需有明确的对象或年龄段。')
+    if(group)d.group=label(r,group)
+    if(isForecast){
+      d.entity=period(cell(r,horizon));d.x=Date.parse(d.entity);d.y=num(r,value)
+      if(actual&&!missing(cell(r,actual)))d.actual=num(r,actual)
+    }else if(isGeo){
+      d.x=num(r,x);d.y=num(r,y);d.size=num(r,size)
+      if(!size)return fail('请通过「字段」指定用于气泡大小的非负规模列。')
+    }else{
+      d.value=isPerson?1:num(r,value)
+      if(isMarket&&size)d.size=num(r,size)
+    }
+    data.push(d)
+  }
+  if(time?.dates)data.sort(compare)
+  const total=distinct(data.map(d=>d.entity)),dates=time?distinct(data.map(d=>d.time)):0
+  Object.assign(result.summary,{entityCount:total,timeCount:dates})
+  const add=offer(result,dates)
+  const sizeLabel=size?.name||'规模'
+  if(isForecast){
+    add('rate-paths',dates+' 次发布，按目标日比较每批利率预期。',data,'利率预期如何变化？','同一目标日的不同预测批次',{yLabel:value.name,valueSuffix:/率|rate|%|％/i.test(value.name)||value.percentage?'%':''})
+  }else if(isGeo){
+    add('geo-bubbles',total+' 个固定经纬度，面积表示'+sizeLabel+'。',data,sizeLabel+'的地理分布','圆心为实际坐标，面积表示'+sizeLabel,{sizeLabel})
+  }else if(isAge){
+    add('population-pyramid','按年龄固定两侧，比较不同年份的人口结构。',data,'人口年龄结构',group.name+'对比 · '+value.name,{unit:value.name.slice(0,32)})
+  }else if(isPerson){
+    add('activity-swarm',total+' 个个体，按状态变更移动，未更新时保留原状态。',data,'个体状态如何变化？','每点一个对象 · '+group.name)
+  }else{
+    const groups=distinct(data.map(d=>d.group).filter(Boolean))
+    const opt={sizeLabel,yLabel:value.name,valueSuffix:value.percentage||/[%％]|涨幅|涨跌幅|收益率|回报率|return/i.test(value.name)?'%':''}
+    const sub='高度：'+value.name+(size?' · 面积：'+sizeLabel:' · 各对象等权')
+    if(groups>1)add('sector-swarm',groups+' 个分组，查看组内离散程度与板块分化。',data,'不同行业的'+value.name,sub,opt)
+    add('single-swarm',total+' 个对象共用一条数值轴，查看整体分布。',data,value.name+'分布',sub,opt)
+    if(total<=120)compareValues(result,data.map(({size,...rest})=>rest),f,false,add)
+  }
+  return true
+}
+
 /** Pass header + rows or an array of flat JSON objects. A named override fixes a
  * role to that column, an empty string disables it, an omitted key infers it. */
 export function recommend(input, overrides = {}) {
@@ -455,6 +541,7 @@ export function recommend(input, overrides = {}) {
   if (compared.some(f => f.percentage && f.percentage < f.count)) {
     warnings.push('百分号与普通数字混用，普通数字按百分点处理，请核对单位。');
   }
+  if(special(result,rows,fields))return result
   const { data, points, edges, yieldCurve, horizontal, wideYield } = prepared(rows, fields, warnings);
   const { source, target, value, series, x, y, entity } = fields;
   if (source && target) {
