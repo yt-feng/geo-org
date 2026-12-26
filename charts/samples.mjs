@@ -9,9 +9,9 @@ function series(header, labels, snapshots) {
 export const samples = [
   {
     name: '新能源车销量',
-    title: '谁领跑新能源汽车市场？',
-    subtitle: '六大品牌年度销量 · 万辆',
-    source,
+    title: '凌澜如何从第五名升至第一？',
+    subtitle: '六个新能源车品牌的年销量（万辆）',
+    source: '模拟数据，品牌均为虚构',
     rows: series(['年份', '品牌', '销量（万辆）'], ['岚驰', '曜川', '星屿', '澄野', '凌澜', '逐岳'], [
       [2015, 24, 19, 15, 11, 7, 4],
       [2016, 28, 31, 18, 16, 11, 7],

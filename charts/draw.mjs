@@ -1,4 +1,5 @@
 import {prepareNetwork} from './networks.mjs'
+import {editorialRace} from './race.mjs'
 
 // One clock and one drawing path for browser preview, server and Actions.
 // Layout is expressed in units per 1000 px of the shorter canvas dimension.
@@ -32,6 +33,7 @@ function ticks(lo,hi,n=5) {
 
 export function createRenderer(project) {
   const {templateId:id,data,options:o={},theme='midnight'}=project
+  if(id==='ranked-bars'||(id==='vertical-bars'&&!o.ordered))return editorialRace(project)
   const [bg,ink,muted,grid,...palette]=themes[theme]||themes.midnight
   const grouped=new Map()
   for(const row of data) {
