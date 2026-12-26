@@ -18,3 +18,4 @@ analytics-service/.secrets.json
 node_modules/
 browser-artifacts/
 .build-deps/
+monitor-service/wrangler.runtime.json
