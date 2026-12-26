@@ -6,7 +6,7 @@ const schemes={
 }
 const family='"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",Arial,sans-serif'
 export function frame(project,render){
-  const bubble=project.templateId==='scatter-trails'
+  const bubble=['scatter-trails','force-clusters'].includes(project.templateId)
   const [base,ink,soft,grid,accent,...palette]=schemes[project.theme]||schemes.midnight
   const bg=bubble&&(!project.theme||project.theme==='midnight')?'#000000':base
   const {times}=timeline(project.data), notes=narrator(project)
