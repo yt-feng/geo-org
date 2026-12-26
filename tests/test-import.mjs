@@ -9,6 +9,7 @@ const schema = ['auth','schema'].map(name =>
   readFileSync(new URL('../monitor-service/'+name+'.sql',import.meta.url),'utf8')).join('\n');
 const route = '/projects/import';
 const source = 'MaxAEO · 归档一';
+const publicSource = 'eco-geo.org · 归档一';
 const project = {
   name:'示例品牌',category:'早餐',questions:Array.from({length:10},(_,i)=>'第 '+(i+1)+' 个问题？'),
   platforms:['doubao','yuanbao','deepseek','qianwen','kimi','wenxin','chatgpt','gemini'],
@@ -99,7 +100,7 @@ test('80 historical cells import in small batches without any provider secret, j
   const p=projects[0];
   assert.equal(p.imported,true);
   assert.equal(p.frequency,'once');
-  assert.equal(p.source,source);
+  assert.equal(p.source,publicSource);
   assert.equal(p.active,0);
   assert.equal(p.revision,1);
   assert.deepEqual(p.questions,project.questions);
@@ -149,7 +150,7 @@ test('summary and missing text stay distinct from full text, preserving source f
   assert.equal(unknown.sourceId,null);assert.equal(unknown.answer,'');assert.equal(unknown.summary,'');
   const {task,raw}=await call('/tasks/'+summary.id);
   assert.deepEqual(task,summary);
-  assert.equal(raw.source,source);assert.equal(raw.answer,'');assert.equal(raw.summary,input[1].summary);
+  assert.equal(raw.source,publicSource);assert.equal(raw.answer,'');assert.equal(raw.summary,input[1].summary);
   assert.deepEqual(raw.raw_result.references,row.refs);
   assert.deepEqual(raw.refs,row.refs);
 });
@@ -264,4 +265,167 @@ test('overlapping submissions converge on one project and one record per day, qu
   assert.equal(a.skipped+b.skipped,10);
   assert.equal(count('projects'),1);
   assert.equal(count('imported_answers'),10);
+});
+
+test('compact archive reads 400 cells in three requests, with stable cursors and exact content', async t=>{
+  const {call}=await fixture(t);
+  const rows=Array.from({length:400},(_,i)=>({
+    day:'2026-01-0'+(1+Math.floor(i/80)),platform:project.platforms[i%8],
+    query:project.questions[Math.floor(i/8)%10],sourceId:i,
+    answer:i%10===0?'':i+' 🍵 '+'问答正文'.repeat(300),
+    summary:i%20===0?'只有摘要':'',mentioned:i%2===0,rank:i%2===0?2:null,
+    refs:i%10===0?[]:Array.from({length:12},(_,n)=>({
+      rank:n+1,title:'来源 '+i+' / '+n,url:'https://example.test/'+i+'/'+n,
+      ...(n%3?{cited:n%3===2}:{})
+    })),
+  }));
+  let id;
+  for(let i=0;i<400;i+=20)({id}=await call(route,batch(rows.slice(i,i+20))));
+  const url='/projects/'+id+'/tasks?compact=1';
+  const all=[],sizes=[];
+  let cursor='';
+  do {
+    const page=await call(url+cursor);
+    sizes.push(page.tasks.length);
+    assert.ok(sizes.length<=3);
+    assert.ok(page.tasks.every((r,i)=>!i||r.seq<page.tasks[i-1].seq));
+    all.push(...page.tasks);
+    if(page.before!==null)assert.equal(page.before,all.at(-1).seq);
+    cursor=page.before?'&before='+page.before:'';
+    if(sizes.length===1)await call(route,batch([{...row,day:'2026-01-06',sourceId:400}]));
+  } while(cursor);
+  assert.deepEqual(sizes,[150,150,100]);
+  assert.equal(new Set(all.map(t=>t.id)).size,400);
+  assert.equal(all.filter(r=>r.contentKind==='full').length,360);
+  assert.equal(all.filter(r=>r.contentKind==='summary').length,20);
+  assert.equal(all.filter(r=>r.contentKind==='missing').length,20);
+  for(const [i,task] of all.reverse().entries()){
+    assert.equal(task.large,0);
+    assert.deepEqual(Object.fromEntries(Object.keys(rows[i]).map(key=>[key,task[key]])),rows[i]);
+  }
+  const filtered=await call(url+'&from=2026-01-02&to=2026-01-02');
+  assert.equal(filtered.before,null);
+  assert.deepEqual(filtered.tasks,all.slice(80,160).reverse());
+  const last=await call(url+'&before='+all[150].seq);
+  assert.equal(last.tasks.length,150);
+  assert.equal(last.before,null);
+  assert.deepEqual(last.tasks,all.slice(0,150).reverse());
+  assert.deepEqual((await call(url+'&before='+all[0].seq)).tasks,[]);
+});
+
+test('compact paging budgets actual UTF-8 bytes, preserving previews and full detail on large rows', async t=>{
+  const {call}=await fixture(t);
+  const rows=Array.from({length:24},(_,i)=>({...row,query:project.questions[i%10],
+    platform:project.platforms[Math.floor(i/10)],sourceId:i,
+    answer:i===23?'🍵'.repeat(90000):'汉'.repeat(35000),
+    refs:[{title:'原文',snippet:i===23?'句'.repeat(70000):'段'.repeat(5000)}],
+  }));
+  let id;
+  for(let i=0;i<rows.length;i+=4)({id}=await call(route,batch(rows.slice(i,i+4))));
+  const path='/projects/'+id+'/tasks?compact=1';
+  const tasks=[];
+  let cursor='';
+  do {
+    const page=await call(path+cursor);
+    assert.ok(page.tasks.length>0 && page.tasks.length<16);
+    assert.ok(Buffer.byteLength(JSON.stringify(page))<2000000);
+    tasks.push(...page.tasks);
+    assert.ok(tasks.length<=24);
+    cursor=page.before?'&before='+page.before:'';
+  } while(cursor);
+  assert.equal(tasks.length,24);
+  for(const [i,task] of tasks.reverse().entries()){
+    assert.equal(task.sourceId,i);
+    assert.equal(task.large,i===23?1:0);
+    const complete=task.large?(await call('/tasks/'+task.id)).task:task;
+    assert.equal(complete.answer,rows[i].answer);
+    assert.deepEqual(complete.refs,rows[i].refs);
+  }
+});
+
+test('public archive projection leaves the persisted source, original configuration and import ID intact',async t=>{
+  const {db,call}=await fixture(t);
+  const original={...project,category:'MaxAEO 测试',official:'https://docs.maxaeo.cn/internal?key=not-public'};
+  const record={...row,answer:'对照 Max AEO。',summary:'MAXAEO.CN',sourceId:'maxaeo-id-1',
+    refs:[{url:'https://assets.maxaeo.cn/private?hidden=1',title:'Max-AEO',domain:'assets.maxaeo.cn'}]};
+  const input=batch([record],{project:original});
+  const first=await call(route,input);
+  const {projects}=await call('/projects');
+  const stored=JSON.parse(db.prepare('SELECT config FROM projects WHERE id=?').get(first.id).config);
+  assert.equal(stored.source,source);
+  assert.equal(stored.official,original.official);
+  assert.equal(projects[0].source,publicSource);
+  assert.equal(projects[0].official,'https://eco-geo.org');
+  const [task]=(await call('/projects/'+first.id+'/tasks?compact=1')).tasks;
+  const detail=await call('/tasks/'+task.id);
+  assert.deepEqual(detail.task,task);
+  assert.equal(detail.raw.source,publicSource);
+  assert.equal(detail.raw.refs[0].url,'https://eco-geo.org');
+  assert.equal(detail.raw.refs[0].domain,'eco-geo.org');
+  assert.doesNotMatch(JSON.stringify([projects,task,detail]),/max[ _-]?aeo|hidden=|not-public/i);
+  assert.equal(db.prepare('SELECT answer FROM imported_answers WHERE id=?').get(task.id).answer,record.answer);
+  const again=await call(route,input);
+  assert.equal(again.id,first.id);assert.equal(again.skipped,1);
+  const distinct=await call(route,{...input,source:publicSource});
+  assert.notEqual(distinct.id,first.id);
+});
+
+const snapshot={
+  from:'2026-01-01',to:'2026-01-05',answers:360,positive:'100%',refs:4895,
+  brands:Array.from({length:6},(_,i)=>({name:'早餐'+i,rate:'73.3%',first:'32%',top3:i===5?'<1%':'37.00%'})),
+  domains:[{name:'示例站点',n:976},{name:'example.test',n:100}],
+  questionSources:project.questions.map((_,i)=>i?'甲 / 乙 / 丙':''),
+};
+
+test('owner can attach or refresh an official snapshot without changing the archive identity or answers',async t=>{
+  const {db,call,count,add}=await fixture(t);
+  const first=await call(route,batch());
+  const original=db.prepare('SELECT * FROM projects').get();
+  const stored=db.prepare('SELECT * FROM imported_answers').get();
+  const view=async cookie=>(await call('/projects',undefined,200,cookie)).projects[0];
+  assert.equal((await view()).snapshot,undefined);
+  const editor=await add('editor');
+  const input=batch([row],{snapshot});
+  await call(route,input,403,editor);
+  for(let i=0;i<2;i++){
+    const res=await call(route,input);
+    assert.equal(res.id,first.id);
+    assert.equal(res.skipped,1);assert.equal(res.inserted,0);assert.equal(res.upgraded,0);
+    assert.deepEqual((await view(editor)).snapshot,snapshot);
+    assert.equal(count('imported_snapshots'),1);
+    assert.deepEqual(db.prepare('SELECT * FROM projects').get(),original);
+    assert.deepEqual(db.prepare('SELECT * FROM imported_answers').get(),stored);
+  }
+  const updated={...snapshot,refs:5000,positive:'98.4%'};
+  await call(route,{...input,snapshot:updated,project:{...project,name:'其他'}},409);
+  assert.deepEqual((await view()).snapshot,snapshot);
+  await call(route,{...input,snapshot:{...updated,extra:'<script>'}});
+  await call(route,batch());
+  assert.deepEqual((await view()).snapshot,updated);
+  assert.equal((await view()).importStats.full,1);
+  assert.equal(count('tasks'),0);
+  assert.equal(count('runs'),0);
+});
+
+test('invalid snapshots reject the entire import and never create a project',async t=>{
+  const {call,count}=await fixture(t);
+  for(const bad of [{from:'2026-02-29'},{from:'2026-01-06'},{answers:-1},{positive:'100.1%'},{refs:1.5},
+    {domains:[{name:'<b>来源</b>',n:1}]},{brands:[]},{brands:[{...snapshot.brands[0],rate:'32'}]},
+    {questionSources:['甲']},{questionSources:project.questions.map(()=>'<img>')}]){
+    await call(route,batch([row],{snapshot:{...snapshot,...bad}}),400);
+  }
+  for(const table of ['projects','imported_answers','imported_snapshots'])assert.equal(count(table),0);
+  const result=await call(route,batch([row],{snapshot}));
+  assert.equal(result.inserted,1);
+  assert.deepEqual((await call('/projects')).projects[0].snapshot,snapshot);
+});
+
+test('initial project index is opt-in for authenticated sessions, never public',async t=>{
+  const {call}=await fixture(t);
+  await call(route,batch([row],{snapshot}));
+  const {initial}=await call('/auth/me?projects=1');
+  assert.deepEqual(initial.projects,(await call('/projects')).projects);
+  assert.equal(initial.used,0);
+  assert.equal((await call('/auth/me')).initial,undefined);
+  assert.equal((await call('/auth/me?projects=1',undefined,200,'')).initial,undefined);
 });

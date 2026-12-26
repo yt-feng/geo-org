@@ -1,6 +1,7 @@
 /** Database-only archive. No provider token, run, task, charge or scheduler is involved. */
 import {check, now, validate} from './engine.mjs';
 import {catalog} from '../monitor/platforms.js';
+import {readPage} from './pages.mjs';
 
 const visible = /[^\s\p{Cf}\p{Cc}]/u;
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -9,6 +10,41 @@ const columns = `COUNT(*) AS total,
   SUM(answer='' AND summary='') AS missing, MIN(day) AS first_day, MAX(day) AS last_day`;
 const stats = row => ({total:row.total, full:row.full, summary:row.summary, missing:row.missing,
   from:row.first_day, to:row.last_day});
+const validDay = day => typeof day==='string' && /^\d{4}-\d\d-\d\d$/.test(day) &&
+  Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10)===day;
+
+function normalizeSnapshot(value, project) {
+  check(object(value) && validDay(value.from) && validDay(value.to) && value.from<=value.to,
+    '请检查历史汇总日期');
+  const count = n => {
+    check(Number.isSafeInteger(n) && n>=0,'汇总数量须为非负整数');
+    return n;
+  };
+  const percent = text => {
+    check(typeof text==='string' && /^(?:<1|100(?:\.0{1,6})?|\d{1,2}(?:\.\d{1,6})?)%$/.test(text),
+      '汇总占比须为 0% 到 100%');
+    return text;
+  };
+  const label = (text,optional=false) => {
+    check(typeof text==='string' && (optional || visible.test(text)) && text.length<=(optional?1000:256) &&
+      !/[<>\p{Cc}\p{Cf}]/u.test(text),'汇总字段仅支持纯文本');
+    return text.trim();
+  };
+  check(Array.isArray(value.brands) && value.brands.length>0 && value.brands.length<=41 &&
+    Array.isArray(value.domains) && value.domains.length<=100 &&
+    Array.isArray(value.questionSources) && value.questionSources.length===project.questions.length,
+    '请检查汇总品牌、来源和问题数量');
+  const brands = value.brands.map(brand=>{
+    check(object(brand),'请检查汇总品牌');
+    return {name:label(brand.name),rate:percent(brand.rate),first:percent(brand.first),top3:percent(brand.top3)};
+  });
+  const domains = value.domains.map(domain=>{
+    check(object(domain),'请检查汇总来源');
+    return {name:label(domain.name),n:count(domain.n)};
+  });
+  return {from:value.from,to:value.to,answers:count(value.answers),brands,positive:percent(value.positive),
+    refs:count(value.refs),domains,questionSources:value.questionSources.map(text=>label(text,true))};
+}
 
 async function projectId(ws, source) {
   const bytes = new TextEncoder().encode(JSON.stringify([ws,source]));
@@ -20,8 +56,7 @@ function normalize(row, project) {
   check(object(row),'历史记录须为对象');
   const {day,platform} = row;
   const query = typeof row.query === 'string' && row.query.trim();
-  check(typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day)) &&
-    new Date(day).toISOString().slice(0,10) === day,'请检查历史日期');
+  check(validDay(day),'请检查历史日期');
   check(project.platforms.includes(platform) && project.questions.includes(query),'平台或问题不属于当前历史项目');
   const sourceId = row.sourceId === '' ? null : row.sourceId ?? null;
   check(sourceId === null || Number.isSafeInteger(sourceId) ||
@@ -49,6 +84,7 @@ export async function importHistory(db, user, input) {
   check(Array.isArray(input.rows) && input.rows.length >= 1 && input.rows.length <= 20,'每批可导入 1 至 20 条历史记录');
   const project = validate({priority:2,thinking:false,...input.project,frequency:'once'});
   const rows = input.rows.map(row => normalize(row, project));
+  const snapshot = input.snapshot===undefined ? null : normalizeSnapshot(input.snapshot,project);
   const ws = user.workspace_id, id = await projectId(ws,source), time = now();
   const config = JSON.stringify({...project, imported:true, source});
   const batch = [db.prepare(`INSERT INTO projects(id,workspace,config,revision,notice,created)
@@ -80,12 +116,19 @@ export async function importHistory(db, user, input) {
       .bind(r.answer,r.summary,hasAnswer,hasRefs,r.refs,r.sourceId,r.mentioned,r.rank,user.id,time,
         id,r.day,r.platform,r.query,hasAnswer,hasSummary,hasRefs,r.sourceId,r.mentioned,r.rank,id,ws,config));
   }
+  if (snapshot) {
+    batch.push(db.prepare(`INSERT INTO imported_snapshots(project,snapshot)
+       SELECT id,? FROM projects WHERE id=? AND workspace=? AND config=?
+       ON CONFLICT(project) DO UPDATE SET snapshot=excluded.snapshot
+       WHERE imported_snapshots.snapshot!=excluded.snapshot`)
+      .bind(JSON.stringify(snapshot),id,ws,config));
+  }
   const result = await db.batch(batch);
   const totals = await db.prepare(`SELECT ${columns} FROM imported_answers a JOIN projects p ON p.id=a.project
     WHERE p.id=? AND p.workspace=? AND p.config=?`).bind(id,ws,config).first();
   check(totals.total > 0,'同一来源已有不同配置，请使用原项目配置或另选来源标识',409);
   let inserted = 0, upgraded = 0;
-  for (let i = 1; i < result.length; i += 2) {
+  for (let i = 1; i <= rows.length*2; i += 2) {
     inserted += result[i].meta.changes;
     upgraded += result[i+1].meta.changes;
   }
@@ -94,10 +137,17 @@ export async function importHistory(db, user, input) {
 
 export async function attachHistoryStats(db, workspace, projects) {
   if (!projects.some(p => p.imported)) return;
-  const {results} = await db.prepare(`SELECT project,${columns} FROM imported_answers a
-    JOIN projects p ON p.id=a.project WHERE p.workspace=? GROUP BY project`).bind(workspace).all();
-  const byId = new Map(results.map(row => [row.project,stats(row)]));
-  for (const p of projects) if (p.imported) p.importStats = byId.get(p.id);
+  const {results} = await db.prepare(`SELECT totals.*,s.snapshot FROM (
+    SELECT project,${columns} FROM imported_answers a
+    JOIN projects p ON p.id=a.project WHERE p.workspace=? GROUP BY project
+  ) totals LEFT JOIN imported_snapshots s ON s.project=totals.project`).bind(workspace).all();
+  const byId = new Map(results.map(row => [row.project,row]));
+  for (const p of projects) if (p.imported) {
+    const row = byId.get(p.id);
+    if (!row) continue;
+    p.importStats = stats(row);
+    if (row.snapshot) p.snapshot = JSON.parse(row.snapshot);
+  }
 }
 
 function observation(row, preview) {
@@ -116,11 +166,9 @@ function observation(row, preview) {
     note:full ? '历史导入 · 回答原文' : summary ? '历史导入 · 仅摘要，无原文' : '历史导入 · 未提供原文或摘要'};
 }
 
-export async function historyPage(db, project, before, from, to) {
-  const {results} = await db.prepare(`SELECT * FROM imported_answers
-    WHERE project=? AND seq<? AND day BETWEEN ? AND ? ORDER BY seq DESC LIMIT 20`)
-    .bind(project,before,from,to).all();
-  return {tasks:results.map(row=>observation(row,true)),before:results.length===20 ? results.at(-1).seq : null};
+export async function historyPage(db, project, before, from, to, compact=false) {
+  const page = await readPage(db,project,before,from,to,compact,true);
+  return {tasks:page.rows.map(row=>observation(row,true)),before:page.before};
 }
 
 export async function historyDetail(db, workspace, id) {

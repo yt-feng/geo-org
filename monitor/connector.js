@@ -1,6 +1,5 @@
 import {platformName} from './platforms.js';
 
-const docs = 'https://maxaeo.cn/docs/developers/';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => (
   {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]
 ));
@@ -77,7 +76,6 @@ const fmt = new Intl.DateTimeFormat('zh-CN', {timeZone:'Asia/Shanghai', year:'nu
 const time = value => value > 0 && Number.isFinite(new Date(value * 1000).getTime()) ? fmt.format(value * 1000) : '—';
 const percent = n => typeof n === 'number' && Number.isFinite(n) ? Number((n * 100).toFixed(2)) + '%' : '—';
 const asList = value => Array.isArray(value) ? value : [];
-const link = (path, title) => `<a href="${docs}${path}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`;
 const button = (id, label, disabled = false, cls = '') =>
   `<button type="button" data-mx="${id}" class="btn ${cls}" ${disabled ? 'disabled' : ''}>${label}</button>`;
 const table = (columns, body) => `<div class="table-wrap"><table><thead><tr>${columns.map(s => `<th scope="col">${esc(s)}</th>`).join('')}</tr></thead>
@@ -192,33 +190,33 @@ export function mountConnector(root, {api, platforms = [], ready, brandReady, to
   let active = 'list_brands', version = 0, pages = [], page = 0, filters = {};
   host.innerHTML = `<section class="card mx-platforms"></section>
     <section class="card mx-explorer">
-      <header class="mx-line"><h2>品牌数据 · 9 个只读接口</h2>${link('api/brand-data/', '品牌授权说明')}</header>
+      <header class="mx-line"><h2>品牌数据 · 9 个只读接口</h2></header>
       <div class="mx-auth"></div>
       <div class="mx-tabs">${Object.entries(resources).map(([name, r]) =>
         `<button data-mx="tab:${name}" type="button">${r.title}</button>`).join('')}</div>
       <div class="mx-console"></div>
     </section>
     <section class="card mx-mapping">
-      <header class="mx-line"><h2>问答接口 · 6 项</h2>${link('api/', '开发者文档')}</header>
-      <p class="muted">工作台通过服务端调用问答接口。提交会预占点数，仅成功结算。下表链接到对应接口文档。</p>
+      <header class="mx-line"><h2>问答接口 · 6 项</h2></header>
+      <p class="muted">工作台通过服务端调用问答接口。提交会预占点数，仅成功结算。各操作的用途和结算方式见下表。</p>
       ${table(['接口','POST 路径','站内用途'], taskRoutes.map(([title, path, use, slug]) =>
-        `<tr>${cell(link('api/' + slug + '/', title))}${cell('<code>' + path + '</code>')}${cell(use)}</tr>`).join(''))}
-      <p class="muted">公开接口未提供全账户余额及额度明细。可在 <a href="https://maxaeo.cn/developers/usage" target="_blank" rel="noopener noreferrer">开发者用量统计 ↗</a> 核对。</p>
+        `<tr>${cell(esc(title))}${cell('<code>' + path + '</code>')}${cell(use)}</tr>`).join(''))}
+      <p class="muted">项目内的任务数量、结算点数和额度可在「用量统计」中查看。</p>
     </section>`;
 
   function connection() {
-    find('.mx-platforms').innerHTML = `<header class="mx-line"><h2>MaxAEO 数据连接</h2>
+    find('.mx-platforms').innerHTML = `<header class="mx-line"><h2>eco-geo.org 数据连接</h2>
       ${button('refresh', '刷新平台清单')}</header>
       <div class="mx-line"><div class="mx-badges">
         ${pill(ready ? '问答接口已连接' : '问答接口待连接', ready)}
         ${pill(brandReady ? '品牌读取凭据已配置' : '品牌读取待授权', brandReady)}
-      </div>${link('guides/rate-limits/', '调用限制')}</div>
+      </div></div>
       <details><summary>平台状态与单价 · ${platforms.length} 个平台</summary>
         <p class="muted">${ready ? '成功率与中位耗时来自上游近 24 小时的平台样本，样本不足时留空。' : '当前展示内置平台清单，价格和服务状态需成功连接问答接口后获取。'}</p>
         ${platformTable(platforms,ready)}</details>`;
     find('.mx-auth').innerHTML = brandReady
       ? '<p class="muted">使用已授权账户的品牌看板数据，每分钟合计最多 60 次查询，不消耗问答点数。授权状态以查询结果为准。</p>'
-      : `<div class="mx-callout">当前可查看接口与字段。读取数据需要有效套餐和含 <code>brand:read</code> 范围的 OAuth 访问令牌。请通过${link('authentication/', '官方授权流程')}取得令牌，并由站长在服务端配置 <code>MAXAEO_BRAND_TOKEN</code>。普通问答 Key 仅能使用问答接口。</div>`;
+      : `<div class="mx-callout">当前可查看接口与字段。读取数据需要有效套餐和含 <code>brand:read</code> 范围的 OAuth 访问令牌。请联系站长在服务端完成授权。普通问答 Key 仅能使用问答接口。</div>`;
   }
 
   function field(key) {
@@ -260,7 +258,7 @@ export function mountConnector(root, {api, platforms = [], ready, brandReady, to
         <h4>可用参数</h4><div>${describe(r.fields)}</div>
         <h4>${paged ? '返回值及 items 列表' : '返回值'}</h4><div>${describe(topFields)}</div>
         ${r.nested ? `<h4>${name === 'list_optimization_actions' ? '详情附加字段' : '子项字段'}</h4><div>${describe(r.nested)}</div>` : ''}
-        ${link('mcp/tools/#' + name,'官方字段定义')}</details>
+        </details>
       <form method="post" class="mx-form" autocomplete="off">
         <div class="mx-inputs">${r.fields.filter(k => k !== 'cursor').map(field).join('')}</div>
         ${dated ? '<p class="muted">按北京时间查询，日期留空取最近 7 天，含首尾最多 90 天。</p>' : ''}
@@ -401,7 +399,7 @@ export function mountConnector(root, {api, platforms = [], ready, brandReady, to
       const url = URL.createObjectURL(new Blob([JSON.stringify(pages[page],null,2)], {type:'application/json'}));
       const a = root.ownerDocument.createElement('a');
       a.href = url;
-      a.download = 'maxaeo-' + active + '-' + (page+1) + '.json';
+      a.download = 'eco-geo.org-' + active + '-' + (page+1) + '.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
