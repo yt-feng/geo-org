@@ -1,7 +1,7 @@
 {
   "name": "eco-geo-publishing",
   "private": true,
-  "engines": {"node": ">=22"},
+  "engines": {"node": "24.x"},
   "scripts": { "test:charts": "node --test tests/chart-*.test.mjs" },
   "dependencies": {
     "@napi-rs/canvas": "0.1.80",

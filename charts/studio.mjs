@@ -156,7 +156,8 @@ function analyze(rows,example,changes={},restore=null){
     if(['16:9','9:16','1:1'].includes(restore.aspect))$('#aspect').value=restore.aspect
   }
   $('#duration').value=restore?.duration||report.choices[0]?.project.duration||8
-  progress=.654
+  const steps=report.summary.timeCount-1
+  progress=steps>0 ? .035+.895*Math.round(.7*steps)/steps : .70
   choose(0)
   if(!request)status('')
 }

@@ -123,7 +123,9 @@ export function createRenderer(project) {
         return {k,rank:mix(x??n,y??n,t),opacity:mix(+(x!=null),+(y!=null),t),v:current(k,'value')}
       })
       const grow=last?1:ease(clamp(phase*1.8))
-      const [lo,hi]=extent(list.map(d=>d.v),true)
+      const bounds=rows=>extent(rows.map(d=>d.value),true)
+      const before=bounds(a), after=bounds(b)
+      const [lo,hi]=before.map((v,k)=>mix(v,after[k],t))
       const left=L+W*.18+(lo<0?70:0), right=R-98
       const pos=v=>mix(vertical?B:left,vertical?T+38:right,(v-lo)/(hi-lo))
       const zero=pos(0),step=(vertical?W-72:H)/n
@@ -135,14 +137,16 @@ export function createRenderer(project) {
       for(const {k,v,rank,opacity} of list.sort((a,b)=>a.v-b.v)){
         const c=color(k), r=rank+.5
         const z=pos(v*grow),length=Math.abs(z-zero)
-        ctx.globalAlpha=opacity
+        const distance=Math.min(1,...list.filter(d=>d.k!==k && d.v>=v && d.opacity>=opacity &&
+          (d.v>v || names.indexOf(d.k)<names.indexOf(k))).map(d=>Math.abs(d.rank-rank)))
+        ctx.globalAlpha=opacity*ease(clamp((distance-.08)/.56))
         if(vertical){
           const x=L+72+r*step, bw=Math.min(145,step*.66)
           if(length)box(x-bw/2,z,bw,length,c,6)
           text(num(v*grow),x,z-25,28,ink,'center',700,step*.95)
           text(k,x,B+31,26,muted,'center',400,step*.95)
         }else{
-          const y=T+r*step,bh=Math.min(103,step*.62)
+          const y=T+r*step,bh=Math.min(103,step*.62,step*Math.max(.22,distance-.10))
           if(length)box(Math.min(z,zero),y-bh/2,length,bh,c,6)
           text(k,left-(lo<0?86:22),y,32,ink,'right',700,W*.17)
           text(num(v*grow),z+(v<0?-13:13),y,30,ink,v<0?'right':'left',700,v<0?62:90)
