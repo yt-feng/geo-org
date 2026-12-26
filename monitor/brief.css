@@ -1,0 +1,21 @@
+.br-cover{padding:clamp(20px,4vw,48px);color:#f2fff9;background:linear-gradient(110deg,#103c32,#126453);border-radius:18px;overflow-wrap:anywhere}
+.br-cover div{font:600 12px/1.4 system-ui;letter-spacing:.14em;color:#a0ddc9}
+.br-cover h1{margin:18px 0 12px;font-size:clamp(24px,3vw,38px)}
+.br-cover p{margin-top:5px;color:#d5f0e8}
+.br-cover p:last-child{font-size:13px;margin-top:20px}
+.br-nav{display:flex;flex-wrap:wrap;gap:12px 22px;padding:20px 4px;font-size:13px}
+.br-nav a{font-weight:550;text-decoration:none}.br-nav a:hover{text-decoration:underline}
+.br-question,.br-action{border-top:1px solid #dbe9e4;padding:16px 0;margin:6px 0}
+.br-question:first-of-type{margin-top:20px}
+.br-question summary{overflow-wrap:anywhere}
+.br-question summary span,.br-action span{color:#08765c;font-size:13px;font-weight:640;margin-right:14px;white-space:nowrap}
+.br-question summary small{margin-left:10px}
+.br-record{display:grid;gap:6px;background:#f6f9f7;padding:18px;margin:12px 0;border-radius:12px}
+.br-record blockquote{padding-left:14px;border-left:3px solid #81c8ad;margin:8px 0}
+.br-record details{padding-top:8px}.br-record li{margin-bottom:8px}
+.br-answer{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:10px;margin-top:12px}
+.br-action{display:flex;gap:10px;padding-top:22px}.br-action h3{margin-bottom:6px!important}
+.br-action small{display:block;margin-top:8px;color:#11654f}
+#brief{max-width:1250px;margin:auto}
+@media print{.br-cover{background:white;color:#133a32;border:1px solid #b6d2c7}.br-cover div,.br-cover p{color:inherit}
+.br-action,.br-question:not([open]),.br-cover{break-inside:avoid}.br-nav{display:none}.br-cover{margin-bottom:18px}.br-record{background:white}#brief{font-size:11pt}.br-answer{font-size:10pt}}

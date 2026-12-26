@@ -37,7 +37,7 @@ class BuildTests(unittest.TestCase):
   self.assertEqual(len(urls),len(set(urls)))
   self.assertEqual(len(urls),self.report['indexable_pages'])
   for url in urls:
-   self.assertNotRegex(url,r'/(observatory|jianong|package-advisor)/|404\.html')
+   self.assertNotRegex(url,r'/(observatory|monitor|jianong|package-advisor)/|404\.html')
    rel=urlsplit(url).path.lstrip('/')+'index.html'
    self.assertTrue((OUT/rel).is_file(),url)
    self.assertNotIn('noindex',self.pages[rel].select_one('meta[name=robots]')['content'])
@@ -51,13 +51,18 @@ class BuildTests(unittest.TestCase):
     self.assertGreater(len(page.select('a[href*="/blog/articles/"]')),0)
  def test_tracker_coverage_and_source_exclusion(self):
   for path,s in self.pages.items():
-   expected=0 if path.startswith('observatory/') else 1
+   expected=0 if path.startswith(('observatory/','monitor/')) else 1
    self.assertEqual(len(s.select('script[src="/assets/analytics.js"]')),expected,path)
-  for name in ['scripts','tests','analytics-service','advisor-service','contact-service','.github','ARCHITECTURE.md','requirements.txt','vercel.json','site-build-report.json']:
+  for name in ['scripts','tests','analytics-service','monitor-service','advisor-service','contact-service','.github','ARCHITECTURE.md','requirements.txt','vercel.json','site-build-report.json']:
    self.assertFalse((OUT/name).exists(),name)
   for prefix in ['', 'en/','ar/']:
    for p in json.loads((OUT/prefix/'blog/posts.json').read_text()):
     self.assertNotIn('quality',p);self.assertNotIn('sources',p)
+ def test_monitor_is_linked_but_private(self):
+  self.assertIn('noindex',self.pages['monitor/index.html'].select_one('meta[name=robots]')['content'])
+  for prefix in ('','en/','ar/'):
+   self.assertTrue(self.pages[prefix+'index.html'].select_one('a[href="/monitor/"]'))
+  self.assertFalse((OUT/'monitor-service').exists())
  def test_hidden_dashboard_contains_no_password_or_client_auth(self):
   s=self.pages['observatory/index.html'];self.assertIn('noindex',s.select_one('meta[name=robots]')['content'])
   self.assertTrue(s.select_one('#dashboard').has_attr('hidden'))

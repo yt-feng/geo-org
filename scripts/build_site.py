@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://eco-geo.org'
 API = 'https://metrics.eco-geo.org'
 LOCALES = {'zh-CN': '', 'en': 'en/', 'ar': 'ar/'}
-DIRS = {'assets','blog','en','ar','about','editorial-policy','privacy','terms','contact','resources','brand-audit','package-advisor','jianong','observatory'}
+DIRS = {'assets','blog','en','ar','about','editorial-policy','privacy','terms','contact','resources','brand-audit','package-advisor','jianong','observatory','monitor'}
 EXTS = {'.html','.css','.js','.mjs','.json','.png','.svg','.jpg','.jpeg','.webp','.ico','.pdf','.woff','.woff2','.txt','.xml'}
-HIDDEN = {'jianong','package-advisor','observatory'}
+HIDDEN = {'jianong','package-advisor','observatory','monitor'}
 POST_FIELDS = {'order','row','slug','title','excerpt','category','tags','author','date','dateModified','image','url','reviewed_by'}
 LABELS = {
  'zh-CN': {'home':'首页','blog':'前沿观点','page':'第 {n} 页','summary':'本文摘要','related':'继续阅读','toc':'文章目录','topics':'相关主题','all':'浏览全部文章','privacy':'访问统计与隐私选择'},
@@ -269,11 +269,29 @@ def optimize(root, rel, posts, title_counts, paths):
             a['href']=target_path+('?' + target.query if target.query else '')+('#'+target.fragment if target.fragment else '')
     # Stable IDs are assigned from source elements; never from entered text.
     for i,el in enumerate(s.select('a,button,form,select,section')):el['data-eco-id']=el.get('id') or f'{el.name}-{i}'
-    if 'observatory' not in rel.parts:
+    if rel.as_posix() in {prefix+'index.html',prefix+'brand-audit/index.html'}:
+        title_monitor={'zh-CN':'品牌监控','en':'Brand monitor','ar':'متابعة العلامة'}[lang]
+        links=s.select_one('.site-links')
+        if links and not links.select_one('[href="/monitor/"]'):
+            link=s.new_tag('a',href='/monitor/',attrs={'class':'nav-monitor'})
+            link.string=title_monitor
+            links.insert(3,link)
+        actions=s.select_one('main .actions')
+        if actions and not actions.select_one('[href="/monitor/"]'):
+            link=s.new_tag('a',href='/monitor/',attrs={'class':'btn'})
+            link.string=title_monitor
+            actions.insert(1,link)
+    if 'observatory' not in rel.parts and 'monitor' not in rel.parts:
         for t in s.select('script[src="/assets/analytics.js"],link[href="/assets/analytics.css"]'):t.decompose()
         s.head.append(s.new_tag('link',rel='stylesheet',href='/assets/analytics.css'))
         s.head.append(s.new_tag('script',src='/assets/analytics.js',defer='',attrs={'data-endpoint':API}))
     if rel.as_posix()==prefix+'privacy/index.html':
+        account_info={
+            'zh-CN':'品牌监控仅向受邀成员开放。我们在 Cloudflare 存储账号邮箱、组织权限、项目、问题及回答证据。启动监控时，问题、所选平台和采集参数会提交给 MaxAEO。请勿填写个人敏感信息。工作台使用必要的登录 Cookie，不加载访问统计。如需删除账号或项目，请联系 info@eco-geo.com。',
+            'en':'The invitation-only monitor stores emails, roles, projects, prompts and results on Cloudflare. Starting a run submits prompts and collection settings to MaxAEO. Avoid sensitive information. Only necessary session cookies are used. For deletion, contact info@eco-geo.com.',
+            'ar':'تُحفظ بيانات الحسابات والمشاريع والأسئلة والنتائج على Cloudflare. تُرسل الأسئلة وإعدادات الرصد إلى MaxAEO عند التشغيل. تستخدم اللوحة ملفات تعريف الارتباط اللازمة للجلسة فقط. لطلب الحذف تواصل مع info@eco-geo.com.'
+        }[lang]
+        append_fragment(s.main or s.body,f'<section><h2>Eco GEO Monitor</h2><p>{account_info}</p></section>')
         lead=s.select_one('.lead')
         if lead:lead.string={'zh-CN':'本页说明主动提交的信息、可选访问统计，以及你的隐私选择。','en':'How we handle submitted information, optional analytics and your privacy choices.','ar':'كيفية معالجة المعلومات المقدمة والتحليلات الاختيارية وخيارات الخصوصية.'}[lang]
         append_fragment(s.main or s.body,f'<section><h2>{labels["privacy"]}</h2><p>{PRIVACY[lang]}</p><button type="button" data-eco-consent-settings>Privacy settings / 隐私设置</button></section>')
