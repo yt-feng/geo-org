@@ -271,7 +271,10 @@ async function handle(target){
     drawer.replaceChildren();return boot();
   }
   if(d.action==='csv')return csv(p);
-  if(d.action==='refresh')return load();
+  if(d.action==='refresh'){
+    if(p&&allowed()&&(p.active||state.tasks.some(t=>t.project===p.id&&t.due)))await api('/projects/'+p.id+'/sync',{});
+    return load();
+  }
   if(d.action==='copy')return render('create',p);
   if(d.action==='pause'&&confirm('确认暂停后续周期？已提交的任务会继续执行。')){
     await api('/projects/'+p.id+'/pause',{revision:p.revision});return load();

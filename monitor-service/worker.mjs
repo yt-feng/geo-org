@@ -1,6 +1,6 @@
 import {handleAuth,requireUser} from './auth.mjs';
 import {MaxAEOError} from './maxaeo.mjs';
-import {now,check,client,configRow,validate,platforms,used,getProject,launch,drain,tick,payload,action} from './engine.mjs';
+import {now,check,client,configRow,validate,platforms,used,getProject,launch,drain,tick,payload,action,refreshResults} from './engine.mjs';
 
 const origins=['https://eco-geo.org','https://www.eco-geo.org'];
 async function parse(request){
@@ -43,9 +43,10 @@ async function route(request,env,ctx) {
     await db.prepare('INSERT INTO projects(id,workspace,config,created) VALUES(?,?,?,?)').bind(id,ws,JSON.stringify(c),now()).run();
     return Response.json({id,revision:0});
   }
-  const match=path.match(/^\/projects\/([a-z0-9-]+)\/(run|pause|tasks)$/);
+  const match=path.match(/^\/projects\/([a-z0-9-]+)\/(run|pause|tasks|sync)$/);
   if(match){
     const p=await getProject(db,ws,match[1]);
+    if(match[2]==='sync'&&post)return Response.json({checked:await refreshResults(env,p.id)});
     if(match[2]==='run'&&post){
       const result=await launch(env,user,p,b);
       ctx.waitUntil(drain(env,result.run));
