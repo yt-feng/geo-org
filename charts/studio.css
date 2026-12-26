@@ -54,7 +54,7 @@ select{padding-right:3px}
 [data-theme=forest]{background:#196157}
 [data-theme=paper]{background:#f5e8cb}
 #palette button[aria-pressed=true]{outline:1.5px solid var(--green);outline-offset:3px}
-#mat{display:grid;place-items:center;min-height:240px;margin:17px 0 9px;background-color:#f3f6f5;background-image:radial-gradient(#d7e0dd 1px, transparent 1.3px);background-size:14px 14px;border-radius:10px;padding:15px}
+#mat{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:240px;margin:17px 0 9px;background-color:#f3f6f5;background-image:radial-gradient(#d7e0dd 1px, transparent 1.3px);background-size:14px 14px;border-radius:10px;padding:15px}
 canvas{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(395px,calc(100vh - 335px),620px);border-radius:3px;box-shadow:0 3px 12px #13223616}
 #player{padding:6px 0 15px;gap:13px}
 .round{height:36px;width:36px;color:white;background:var(--ink);border-radius:50%;flex-shrink:0}

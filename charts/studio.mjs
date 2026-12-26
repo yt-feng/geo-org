@@ -143,7 +143,11 @@ function analyze(rows,example,changes={},restore=null){
     if(k===0)heading.append(node('em',restore?'已保存':'首选'))
     body.append(heading,node('small',reason))
     btn.append(icon(node('i'),id),body)
-    btn.onclick=()=>{choose(k);if(matchMedia('(max-width:820px)').matches)$('#stage').scrollIntoView()}
+    btn.onclick=()=>{
+      choose(k)
+      if(matchMedia('(max-width:820px)').matches)$('#stage').scrollIntoView()
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){progress=0;play()}
+    }
     $('#choices').append(btn)
   })
   if(!report.choices.length)$('#choices').append(node('p','请点「字段」调整对应列后重试。'))

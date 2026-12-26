@@ -101,7 +101,16 @@ export function createRenderer(project) {
     ctx.lineCap='round';ctx.lineJoin='round'
     box(0,0,w,h,bg)
     const top=h*.098
-    text(project.title,L,top,w>1200?57:49,ink,'left',700,W*(stamp?.length ? .684:1))
+    const titleWidth=W*(stamp?.length ? .684:1)
+    const fontMax=w>1200?57:49
+    ctx.font='700 '+fontMax+'px "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",Arial,sans-serif'
+    const titleSize=Math.min(fontMax,Math.max(31,fontMax*titleWidth/Math.max(1,ctx.measureText(project.title).width)))
+    if(titleSize===31&&ctx.measureText(project.title).width*31/fontMax>titleWidth*1.2){
+      const chars=Array.from(project.title)
+      const mid=Math.ceil(chars.length/2)
+      text(chars.slice(0,mid).join(''),L,top-23,31,ink,'left',700,titleWidth)
+      text(chars.slice(mid).join(''),L,top+13,31,ink,'left',700,titleWidth)
+    }else text(project.title,L,top,titleSize,ink,'left',700,titleWidth)
     text(project.subtitle||'',L,top+61,28,muted,'left',400,W*(stamp?.length ? .7:1))
     if(stamp)text(stamp,R,top+21,stamp.length<=4?95:62,palette[0],'right',700,W*.285)
     box(L,h*.91,W,2,grid)
