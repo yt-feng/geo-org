@@ -14,6 +14,12 @@ test('complete standalone report retains 10 questions and never embeds provider 
   assert.match(doc,/&lt;script&gt;/);
   assert.doesNotMatch(doc,/<script|href="javascript:|NaN|Infinity|undefined/i);
 });
+test('the evidence and question sections share the contextual excerpt and keep the raw answer intact',()=>{
+  const answer='### 甲品牌\n主打全麦早餐，门店早上开门。\n### 乙品牌\n主营咖啡。';
+  const doc=standalone(brief({...input,tasks:[{...task,answer}]}),'',project.name);
+  assert.equal(doc.split('<blockquote>甲品牌\n主打全麦早餐，门店早上开门。</blockquote>').length-1,2);
+  assert.ok(doc.includes(answer));
+});
 test('empty, mixed and partial runs retain evidence and discrete layers',()=>{
   assert.match(brief(input),/暂无可分析/);
   const tasks=project.questions.map((query,i)=>({...task,kind:'manual',query,answer:'第'+i+'条回答，乙品牌值得推荐。'}));
