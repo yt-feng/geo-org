@@ -1,5 +1,7 @@
 // Editorial sequences. A snapshot is explored, never treated as an invented time series.
 // Every pose is a function of the source rows and a normalized clock (including seeks).
+import {planLabels} from './label-layout.mjs'
+
 const sum = xs => xs.reduce((s, v) => s + v, 0)
 const biggest = (xs, fn) => xs.reduce((a, b) => fn(a) >= fn(b) ? a : b)
 const sign = (g, v) => (v > 0 ? '+' : '') + g.f(v)
@@ -335,6 +337,7 @@ function combo(g, pareto) {
 // Quadrants
 // Begin on the x distribution, separate by y, then measure area and isolate
 // the low-x/high-y quadrant. The coordinates themselves are never jittered.
+const labelPlans = new WeakMap()
 function quadrants(g,sized) {
   const rows = numeric(g), n = rows.length
   const l=92, r=1072, t=57, b=488
@@ -347,36 +350,42 @@ function quadrants(g,sized) {
     return {mean,lo,hi,pos,split:pos(mean)}
   }
   const X=scale(1,l+61,r-61), Y=scale(2,b-61,t+61)
+  const xFmt=format(g,1), yFmt=format(g,2), areaFmt=sized?format(g,3):null
   const maxSize=sized?Math.max(...(g.series?g.bounds[3]:rows.map(d=>d[3]))):1
+  const size=v=>sized?46*Math.sqrt(v/maxSize):11
   const contour=at(g,.25,.52), area=at(g,.32,.55)
   const dots=rows.map(([name,a,z,v=1],i)=>{
     const rise=at(g,.015+.05*i/n,.28+.15*i/n)
     const q=(a<X.mean?1:0)+(z<Y.mean?2:0)
-    const radius=sized?46*Math.sqrt(v/maxSize):11
-    return {name,a,z,v,q,col:g.c[q],x:X.pos(a),y:g.mix(Y.split,Y.pos(z),rise),r:g.mix(9,radius,area),radius}
+    const radius=size(v)
+    // A changing quadrant is context, not a new identity.
+    const col=g.c[g.series?i%g.c.length:q]
+    return {name,a,z,v,q,col,x:X.pos(a),y:g.mix(Y.split,Y.pos(z),rise),r:g.mix(9,radius,area),radius}
   })
   // End on the most actionable group if one exists; visit each occupied group first.
   const order=[2,3,0,1].filter(q=>dots.some(d=>d.q===q))
-  const walk=g.series?order.length-1:g.clamp((g.t-.42)/.50)*(order.length-1)
+  const subject=g.series?dots[g.storyFocus]:null
+  const walk=g.series?(subject?order.indexOf(subject.q):order.length-1):g.clamp((g.t-.42)/.50)*(order.length-1)
   const selected=order[Math.round(walk)]
   const pool=dots.filter(d=>d.q===selected)
   const end=at(g,.84,1)
-  const hero=sized ? biggest(pool,d=>-d.v) : biggest(pool,d=>d.z)
+  const hero=subject||(sized ? biggest(pool,d=>-d.v) : biggest(pool,d=>d.z))
   const phase=at(g,.35,.55)
   g.text('↑ '+g.head[2],l,21,21,g.ink,'start',600,259)
-  mid(g,'横轴均值 '+g.f(X.mean)+'   /   纵轴均值 '+g.f(Y.mean),544,21,376,g.muted,18)
+  mid(g,'横轴均值 '+xFmt(X.mean)+'   /   纵轴均值 '+yFmt(Y.mean),544,21,376,g.muted,18)
   if (sized) g.alpha(area,()=>right(g,'圆面积 = '+g.head[3],r,21,303,g.muted,19))
   right(g,g.head[1]+' →',r,545,289,g.ink,21,600)
-  for(const v of new Set([X.lo,X.hi]))mid(g,g.f(v),X.pos(v),512,113,g.muted,19)
-  for(const v of new Set([Y.lo,Y.hi]))right(g,g.f(v),l-14,Y.pos(v),74,g.muted,19)
+  for(const v of new Set([X.lo,X.hi]))mid(g,xFmt(v),X.pos(v),512,113,g.muted,19)
+  for(const v of new Set([Y.lo,Y.hi]))right(g,yFmt(v),l-14,Y.pos(v),74,g.muted,19)
   g.line(l,b,r,b,g.grid,1.8)
   g.line(l,t,l,b,g.grid,1.8)
   for(const [i,q] of order.entries()) {
     const x0=q%2?l:X.split, x1=q%2?X.split:r
     const y0=q<2?t:Y.split, y1=q<2?Y.split:b
     const light=near(g,i,walk)*phase
-    g.alpha(.09*light,()=>g.rect(x0,y0,x1-x0,y1-y0,g.c[q]))
-    g.alpha(.86*light,()=>g.line(x0,y1,x0+light*(x1-x0),y1,g.c[q],2))
+    const tint=g.series?hero.col:g.c[q]
+    g.alpha(.075*light,()=>g.rect(x0,y0,x1-x0,y1-y0,tint))
+    g.alpha(.86*light,()=>g.line(x0,y1,x0+light*(x1-x0),y1,tint,2))
   }
   g.line(X.split,t,X.split,t+(b-t)*contour,g.muted,1.5,'5 6')
   g.line(l,Y.split,r,Y.split,g.muted,1.5,'5 6')
@@ -384,64 +393,67 @@ function quadrants(g,sized) {
   if(g.series){
     const cursor=g.t*(g.frames.length-1)
     const start=Math.max(0,Math.floor(cursor)-4)
-    dots.forEach((d,i)=>{
+    const trails=dots.map((d,i)=>({d,i})).sort((a,b)=>Number(a.d===hero)-Number(b.d===hero))
+    for(const {d,i} of trails){
       let x=d.x,y=d.y
+      const active=d===hero
       for(let j=Math.floor(cursor);j>=start;j--){
         const row=g.frames[j].rows[i]
         const u=X.pos(g.num(row[1])),v=Y.pos(g.num(row[2]))
-        g.alpha(.76*Math.max(0,1-(cursor-j)/5),()=>{
-          g.line(x,y,u,v,d.col,3)
-          g.circle(u,v,4,d.col)
+        g.alpha((active?1:.44)*Math.max(0,1-(cursor-j)/5),()=>{
+          if(active)g.line(x,y,u,v,g.bg,7)
+          g.line(x,y,u,v,d.col,active?4:2)
+          g.circle(u,v,active?5:3,active?g.bg:d.col,d.col,active?2.5:0)
         })
         x=u;y=v
       }
-    })
+    }
   }
+  // Key by immutable prepared data, never by the previous seek or frame index.
+  if(!labelPlans.has(g.frames)){
+    const history=g.frames.map(frame=>frame.rows.map(([name,x,y,v])=>({
+      name,x:X.pos(g.num(x)),y:Y.pos(g.num(y)),r:sized?size(g.num(v)):11
+    })))
+    labelPlans.set(g.frames,planLabels(history,{l,r,t,b}))
+  }
+  const labels=labelPlans.get(g.frames)(dots,g.storyFocus)
+  const reveal=at(g,.34,.45)
+  for(const {cx,cy,d,opacity} of labels)g.alpha(reveal*opacity*.78,()=>{
+    const distance=Math.hypot(cx-d.x,cy-d.y)
+    const f=(d.r+(g.series&&d===hero?7:2))/distance
+    g.line(g.mix(d.x,cx,f),g.mix(d.y,cy,f),cx,cy,d.col,d===hero?2:1.3)
+  })
   const emphasized = d=>near(g,order.indexOf(d.q),walk)
-  const labels=[]
   const sorted=[...dots].sort((a,b)=>b.radius-a.radius)
   for(const d of sorted) {
-    const brightness=.9 - .54 * phase * (1-emphasized(d))
+    const brightness=g.series?(d===hero ? .9 : .49):.9-.54*phase*(1-emphasized(d))
     const x=d.x, y=d.y
     g.alpha(brightness,()=>g.circle(x,y,d.r,d.col,g.bg,1.6))
+    if(g.series)g.circle(x,y,d.r,'none',d.col,1.5)
     g.alpha(.67*contour,()=>g.line(x,b,x,b-6,d.col,2))
     if(!g.series&&d===hero&&end) {
       g.line(x,y,x,b,d.col,1,'3 4')
       g.line(l,y,x,y,d.col,1,'3 4')
     }
-    halo(g,x,y,d.r,d.col,phase*emphasized(d)*(d===hero?1:.44))
-    const w=Math.min(150,13+Array.from(String(d.name)).reduce((s,c)=>s+(c.charCodeAt(0)<128?13:20),0))
-    const clear=(cx,cy)=>{
-      if(cx-w/2<l||cx+w/2>r||cy<t+16||cy>b-16)return false
-      if(labels.some(v=>Math.abs(v.cx-cx)<(v.w+w)/2+3&&Math.abs(v.cy-cy)<31))return false
-      return !dots.some(p=>Math.hypot(Math.max(0,Math.abs(cx-p.x)-w/2),
-        Math.max(0,Math.abs(cy-Y.pos(p.z))-15)) < p.radius+5)
-    }
-    // Target labels reserve space for the final size, so they don't switch sides
-    // while values settle into place. Identical points get separate leader lines.
-    loop:for(let k=0;k<14;k++)for(const dir of [1,-1])for(const side of [1,-1,0]){
-      const cx=x+side*(d.radius+w/2+10),cy=Y.pos(d.z)+dir*(k*32+(side?0:d.radius+20))
-      if(clear(cx,cy)){
-        labels.push({cx,cy,w,d})
-        break loop
-      }
-    }
+    if(!g.series)halo(g,x,y,d.r,d.col,phase*emphasized(d)*(d===hero?1:.44))
   }
-  const opacity=at(g,.34,.45)
-  g.alpha(opacity,()=>{
-    for(const {cx,cy,w,d} of labels){
-      if(Math.hypot(cx-d.x,cy-d.y)>d.r+w/2+13)g.line(d.x,d.y,cx,cy,d.col,1.4)
-    }
-    for(const {cx,cy,w,d} of labels){
-      g.rect(cx-w/2,cy-14,w,28,g.bg,3)
-      mid(g,d.name,cx,cy,w-6,d.q===selected?g.ink:g.muted,19,d.q===selected?650:500)
-    }
+  if(g.series){
+    // Keep the focal ring visible even as a smaller bubble passes in front.
+    g.circle(hero.x,hero.y,hero.r+6,'none',g.bg,5)
+    g.circle(hero.x,hero.y,hero.r+6,'none',hero.col,2.5)
+    g.circle(hero.x,hero.y,3,g.bg,hero.col,1.5)
+  }
+  for(const {cx,cy,w,d,opacity} of labels)g.alpha(reveal*opacity,()=>{
+    const highlight=g.series?d===hero:d.q===selected
+    g.rect(cx-w/2,cy-14,w,28,g.bg,3)
+    mid(g,d.name,cx,cy,w-6,highlight?g.ink:g.muted,20,highlight?650:500)
   })
   const group='横轴'+(selected%2?'低于':'不低于')+'均值，纵轴'+(selected<2?'不低于':'低于')+'均值'
   if (phase<.4)g.focus('样本',n+' 项',g.head[1]+' × '+g.head[2])
   else if (end<.3)g.focus('分区内',pool.length+' 项',group)
-  else if(sized)g.focus(hero.name,g.f(hero.v),'本区'+g.head[3]+'最低 · '+g.head[2]+' '+g.f(hero.z))
-  else g.focus(hero.name,g.f(hero.z),'本区'+g.head[2]+'最高 · '+g.head[1]+' '+g.f(hero.a))
+  else if(subject)g.focus(hero.name,yFmt(hero.z),g.head[2]+' · '+g.head[1]+' '+xFmt(hero.a)+(sized?' · '+g.head[3]+' '+areaFmt(hero.v):''))
+  else if(sized)g.focus(hero.name,areaFmt(hero.v),'本区'+g.head[3]+'最低 · '+g.head[2]+' '+yFmt(hero.z))
+  else g.focus(hero.name,yFmt(hero.z),'本区'+g.head[2]+'最高 · '+g.head[1]+' '+xFmt(hero.a))
 }
 
 // Stable binary splits. Both the split index and orientation depend on the

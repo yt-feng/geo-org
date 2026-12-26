@@ -500,7 +500,8 @@ function meanLine(g){
   const data=nums(g),mean=sum(data.flat())/(2*data.length),n=data.length
   const {x,y}=plane(g,data.flat())
   keys(g,[g.head[1],g.head[2],'共同均值 '+g.f(mean)],[g.c[0],g.c[1],g.muted])
-  const t=g.series?1:g.t,tick=t*(n-1),i=Math.floor(tick),j=Math.ceil(tick)
+  const t=g.series?1:g.t,u=t*(n-1)
+  const tick=Math.abs(u-Math.round(u))<1e-8?Math.round(u):u,i=Math.floor(tick),j=Math.ceil(tick)
   const cur=data[i].map((v,s)=>g.mix(v,data[j][s],tick-i))
   g.line(105,y(mean),1062,y(mean),g.muted,2,'8 8')
   // Split the area exactly where the lead changes sign; each side takes

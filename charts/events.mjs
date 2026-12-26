@@ -1,3 +1,5 @@
+import {editionStory} from './prints/story.mjs'
+
 // Events are derived only from adjacent observations, never an interpolated frame.
 export function timeline(data){
   const groups=new Map()
@@ -66,7 +68,7 @@ function populationMilestones(rows,times){
 }
 export function events(project){
   const {data,templateId:id,options:o={}}=project
-  if(id?.startsWith('film-'))return []
+  if(id?.startsWith('film-'))return editionStory(project).list
   if(o.narrate===false||['activity-swarm','population-pyramid','flow-network','force-clusters','rate-paths'].includes(id))return []
   const {rows,times}=timeline(data), result=[]
   if(times.length<2)return []

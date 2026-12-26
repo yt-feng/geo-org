@@ -46,10 +46,10 @@ export function validate(project) {
   check(Array.isArray(data) && data.length, "请先导入数据。");
   if (data.length > 5000) throw new Invalid(413, "绘图数据最多 5000 条。");
   if(editions.has(templateId)){
-    check(Object.keys(options).length===0)
+    check(Object.keys(options).every(key=>key==='narrate'))
     try{
       const clean=prepare(editions.get(templateId),data)
-      return {version,templateId,title,subtitle,source,duration,fps,aspect,theme,options:{},data:clean.data}
+      return {version,templateId,title,subtitle,source,duration,fps,aspect,theme,options:{...options},data:clean.data}
     }catch(error){throw new Invalid(400,error.message)}
   }
 
