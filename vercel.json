@@ -16,6 +16,6 @@
   "framework":null,
   "functions":{"api/chart-render.mjs":{"maxDuration":300,"includeFiles":"node_modules/{@ffmpeg-installer/linux-x64/ffmpeg,@expo-google-fonts/noto-sans-sc/{400Regular,700Bold}/*.ttf,@napi-rs/canvas-linux-x64-gnu/*.node}"}},
   "installCommand":"pip3 install --disable-pip-version-check --target .build-deps -r build-requirements.txt && npm ci --no-audit --no-fund",
-  "buildCommand":"PYTHONPATH=.build-deps python3 scripts/build_site.py && node scripts/monitor_pdf_assets.mjs && PYTHONPATH=.build-deps python3 scripts/monitor_report_font.py _site/monitor/pdf-assets && node scripts/monitor_bundle.mjs",
+  "buildCommand":"PYTHONPATH=.build-deps python3 scripts/build_site.py && node monitor-tools/pdf_assets.mjs && PYTHONPATH=.build-deps python3 monitor-tools/report_font.py _site/monitor/pdf-assets && node monitor-tools/bundle.mjs",
   "outputDirectory":"_site"
 }

@@ -22,9 +22,9 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          node scripts/monitor_pdf_assets.mjs
-          python scripts/monitor_report_font.py _site/monitor/pdf-assets
-          node scripts/monitor_bundle.mjs
+          node monitor-tools/pdf_assets.mjs
+          python monitor-tools/report_font.py _site/monitor/pdf-assets
+          node monitor-tools/bundle.mjs
           node --test tests/check-monitor-bundle.mjs tests/test-transport.mjs
       - run: python -m unittest discover -s tests -p 'test_site_build.py'
       - run: node --test tests/test-analytics-worker.mjs

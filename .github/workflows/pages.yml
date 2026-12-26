@@ -29,9 +29,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test tests/test-brief.mjs tests/test-story.mjs tests/test-library.mjs tests/test-records.mjs tests/test-transport.mjs tests/monitor-pdf.test.mjs tests/test-diagnosis.mjs tests/test-evidence.mjs tests/test-reports.mjs
       - run: python scripts/build_site.py
-      - run: node scripts/monitor_pdf_assets.mjs
-      - run: python scripts/monitor_report_font.py _site/monitor/pdf-assets
-      - run: node scripts/monitor_bundle.mjs
+      - run: node monitor-tools/pdf_assets.mjs
+      - run: python monitor-tools/report_font.py _site/monitor/pdf-assets
+      - run: node monitor-tools/bundle.mjs
       - run: node --test tests/check-monitor-bundle.mjs
       - run: python -m unittest discover -s tests -p 'test_site_build.py'
       - uses: actions/configure-pages@v5

@@ -58,6 +58,6 @@
 
 ## 工作台首屏与导出验证
 
-生产构建将工作台入口和样式各打成一个带内容哈希的静态文件。公开字体和静态资源可以缓存，账号与报告内容保持私有。打包时按发布流程依次执行 `scripts/monitor_pdf_assets.mjs`、`scripts/monitor_report_font.py` 和 `scripts/monitor_bundle.mjs`，再运行 `node --test tests/check-monitor-bundle.mjs` 校验入口、常用字和完整字体回退。
+生产构建将工作台入口和样式各打成一个带内容哈希的静态文件。公开字体和静态资源可以缓存，账号与报告内容保持私有。打包时按发布流程依次执行 `monitor-tools/pdf_assets.mjs`、`monitor-tools/report_font.py` 和 `monitor-tools/bundle.mjs`，再运行 `node --test tests/check-monitor-bundle.mjs` 校验入口、常用字和完整字体回退。
 
 登录时可传 `projects: true` 复用同一会话的项目列表。历史读取按当前组织校验 `workspace`，单次最多返回两批各 200 条导入记录，超长内容按体积提前分页。只对初始会话查询和记录读取的短暂连接失败重试一次。登录、启动、重试、取消等写操作不自动重发。

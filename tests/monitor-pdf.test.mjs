@@ -10,7 +10,10 @@ test('both deployments publish the lazy PDF resources after recreating the stati
   const pages=readFileSync('.github/workflows/pages.yml','utf8');
   for(const command of [vercel.buildCommand,pages]){
     const build=command.indexOf('scripts/build_site.py');
-    assert.ok(build>=0 && command.indexOf('node scripts/monitor_pdf_assets.mjs')>build);
+    const assets=command.indexOf('node monitor-tools/pdf_assets.mjs');
+    const font=command.indexOf('monitor-tools/report_font.py');
+    const bundle=command.indexOf('node monitor-tools/bundle.mjs');
+    assert.ok(build>=0 && assets>build && font>assets && bundle>font);
   }
   const page=readFileSync('monitor/index.html','utf8');
   const preload=[...page.matchAll(/rel="modulepreload" href="\/monitor\/([^"]+)"/g)].map(m=>m[1]);
