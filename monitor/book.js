@@ -129,10 +129,10 @@ export function reportBook(input){
     snapshot&&box('逐条回收与原始看板对照','看板合计 '+number(snapshot.refs)+' 条，明细可辨认 '+number(sources.total)+' 条。差额 '+number(Math.abs(snapshot.refs-sources.total))+' 条。按正文编号匹配的来源仍需逐句核对。'),
     nameExamples.length&&table(['查看原答','来源标题或正文节选','核对提示'],nameExamples,[26,42,32]),
     title('按层级查看引用构成'),
-    table(['问题层级','引用','官网','公共与研究等','电商与社区','未标注'],evidence.groups.map(g=>{
-      const x=g.summary;return [g.code+' '+layerLabel[g.code],x.cited,x.counts.own,x.authority,x.commercial,x.unknown];
-    }),[24,12,12,20,18,14]),
-    note('按域名归类。公共与研究等包括公共机构、研究机构及新闻媒体。来源列示不代表每一句描述都获得支持。'));
+    table(['问题层级','已引用','官网','公共与研究等','电商与社区','其他引用','仅检索','未标注'],evidence.groups.map(g=>{
+      const x=g.summary;return [g.code+' '+layerLabel[g.code],x.cited,x.counts.own,x.authority,x.commercial,x.counts.self+x.counts.other,x.search,x.unknown];
+    }),[19,10,8,16,14,12,10,11]),
+    note('已引用按域名分为四类。公共与研究等包括公共机构、研究机构及新闻媒体。其他引用包括平台自身和未能归类的域名。仅检索和未标注另计。'));
   const domains=snapshot?.domains||sources.domains;
   const sourceTotal=snapshot?.refs??sources.total;
   const original=page(7,'引用来源与全部原题',domains.length?'出现最多的来源为 '+domains[0].name+'，共 '+number(domains[0].n)+' 条。来源数按条目累计，包含重复文章。':'没有足够的来源明细。下表保留每道原题及可用记录。',
