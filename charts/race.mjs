@@ -44,6 +44,14 @@ function intervals(lo,hi,count){
   return Array.from({length:count+2},(_,k)=>(Math.ceil(lo/unit)+k)*unit)
     .filter(v=>v<=hi*1.00001)
 }
+// Labels use the displayed precision, while bars still follow continuous values.
+// A rounded tie must not announce a winner.
+export function clearPosition(rows, subject, format){
+  if(!subject||subject.opacity<.9)return false
+  return !rows.some(row=>row!==subject && row.opacity>.4 &&
+    (Math.abs(subject.rank-row.rank)<.61 || format(row.value)===format(subject.value)))
+}
+
 export function editorialRace(project){
   const {options:o={},data,templateId,theme='midnight'}=project
   const clock=raceClock(project)
@@ -177,6 +185,7 @@ export function editorialRace(project){
       rule(x0,limit,x0,base,true);rule(x0,base,R,base,true)
       ctx.save()
       ctx.beginPath();ctx.rect(x0,sub+16,R-x0+6,base-sub+50);ctx.clip()
+      const secondary=[]
       renderRows((row,focus,behind)=>{
         const {entity,value,rank}=row
         const center=x0+dx*(rank+.5)
@@ -184,7 +193,9 @@ export function editorialRace(project){
         const py=y(v)
         fillBar(center-bw/2,py,bw,base-py,focus)
         const short=Array.from(entity).length<=4
-        if(short&&base-py>84){
+        if(behind>.32){
+          secondary.push({entity,center,alpha:clamp(behind*2)})
+        }else if(short&&base-py>84){
           const fs=Math.min(36,bw*.34,(base-py-23)/Math.max(1,Array.from(entity).length))
           const chars=Array.from(entity)
           chars.forEach((ch,k)=>text(ch,center,base-23-fs*.45-(chars.length-k-1)*fs*1.14,fs,focus?dark:'#ffffff','center',700,bw*.9))
@@ -200,6 +211,10 @@ export function editorialRace(project){
         text(label(v),center,py-carHeight-23-raise,Math.min(33,dx*.31),
           focus?accent:ink,'center',focus?700:400,dx*.89)
       })
+      for(const {center,entity,alpha} of secondary){
+        ctx.globalAlpha=alpha
+        text(entity,center,base+24,23,soft,'center',700,dx*.95)
+      }
       ctx.restore()
     }else{
       const upper=sub+(tall?136:94)
@@ -218,17 +233,28 @@ export function editorialRace(project){
       }
       rule(zero,upper,zero,base,true)
       ctx.save();ctx.beginPath();ctx.rect(L-6,upper-1,W+13,base-upper+3);ctx.clip()
+      // Keep a separate label rail above and below the crossing. Only the
+      // bars overlap: neither a number nor an identity vanishes behind a bar.
+      const anchors=new Map()
+      const ordered=[...rows].sort((a,b)=>a.rank-b.rank)
+      for(const [k,row] of ordered.entries()){
+        const prev=ordered[k-1],next=ordered[k+1]
+        const crowdAbove=prev?Math.max(0,.57-(row.rank-prev.rank)):0
+        const crowdBelow=next?Math.max(0,.57-(next.rank-row.rank)):0
+        anchors.set(row,row.rank+.5*(crowdAbove-crowdBelow))
+      }
       renderRows((row,focus,behind)=>{
         const {entity,rank}=row
         const value=row.value*reveal
         const py=upper+step*(rank+.5)
+        const labelY=upper+step*(anchors.get(row)+.5)
         const height=Math.min(tall?111:79,step*.64)
         const x=pos(value)
         fillBar(Math.min(zero,x),py-height/2,Math.abs(x-zero),height,focus)
-        if(vehicleMode)vehicle(ctx,index.get(entity),L+carWidth*.5,py+carWidth*.16,carWidth,focus)
-        ctx.globalAlpha*=1-clamp((behind-.26)*1.65)
-        text(entity,L+carWidth+nameRoom-17,py,Math.min(34,step*.5),focus?accent:ink,'right',focus?700:400,nameRoom-24)
-        text(label(value),x+(value<0?-12:12),py,Math.min(33,step*.49),focus?accent:ink,value<0?'right':'left',focus?700:400,valueRoom-12)
+        ctx.globalAlpha=row.opacity
+        if(vehicleMode)vehicle(ctx,index.get(entity),L+carWidth*.5,labelY+carWidth*.16,carWidth,focus)
+        text(entity,L+carWidth+nameRoom-17,labelY,Math.min(34,step*.5),focus?accent:ink,'right',focus?700:400,nameRoom-24)
+        text(label(value),x+(value<0?-12:12),labelY,Math.min(33,step*.49),focus?accent:ink,value<0?'right':'left',focus?700:400,valueRoom-12)
       })
       ctx.restore()
     }
@@ -237,8 +263,9 @@ export function editorialRace(project){
     const rank=current&&Math.round(current.rank)+1
     let note=titles[i]
     if(between&&facts[i]&&facts[j]&&facts[i].rank!==facts[j].rank){
-      if(facts[j].rank===rank&&j!==facts.length-1)note=titles[j]
-      else if(facts[i].rank!==rank)note=hero+'   '+num(facts[i].value)+tag+'  →  '+num(facts[j].value)+tag
+      const clear=clearPosition(rows,current,label)
+      if(clear&&facts[j].rank===rank&&j!==facts.length-1)note=titles[j]
+      else if(!clear||facts[i].rank!==rank)note=hero+'   '+num(facts[i].value)+tag+'  →  '+num(facts[j].value)+tag
     }
     if(p>.06&&p<.90&&times.length>project.duration*2)note=''
     const foot=tall?h-163:h-83

@@ -3,7 +3,16 @@ import assert from 'node:assert/strict'
 import {recommend} from '../charts/recommend.mjs'
 import {samples} from '../charts/samples.mjs'
 import {validate} from '../charts/project.mjs'
-import {raceStory} from '../charts/race.mjs'
+import {raceStory,clearPosition} from '../charts/race.mjs'
+import {raceClock} from '../charts/race-clock.mjs'
+
+test('wait for the numbers to separate before announcing a new leader',()=>{
+  const clock=raceClock(recommend(samples[0].rows).choices[0].project)
+  for(const [seconds,ready] of [[11.2,false],[11.33,true]]){
+    const {rows}=clock.at(seconds/16)
+    assert.equal(clearPosition(rows,rows.find(d=>d.entity==='凌澜'),Math.round),ready)
+  }
+})
 
 test('vehicle films infer units, anchor to a single entrant and restore edited focus',()=>{
   const races=recommend(samples[0].rows).choices.filter(d=>d.id.endsWith('-bars'))
