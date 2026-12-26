@@ -87,3 +87,9 @@ Revert the implementation commit to return to previous static deployment. To pau
 - Cloudflare D1 API: https://developers.cloudflare.com/d1/worker-api/d1-database/
 
 `llms.txt` is an optional navigation aid. Google does not require a special AI file or AI-only schema for AI Overviews / AI Mode; crawlability, visible useful content and accurate structured data remain the fundamentals.
+
+### AI search visibility guide
+
+The existing Chinese, English and Arabic visibility guides now answer one working question for brand teams. When an AI answer names a product, does its cited source support that product claim? The guide uses a guest-commenting scenario to separate open prompts from brand-specific checks. The question is a hypothesis drawn from the assessment workflow. It carries no claim of measured search demand. It is a manual calculator. No platform query, generated score or sponsored placement is involved.
+
+Compare the visibility guide paths by language over complete 7-day and 28-day windows. Use the first deployment serving the calculator as the change boundary. Record search and AI referrals separately when observable. After consent, valid output triggers one existing audit_complete event per document on the guide path. Filter by the guide path to exclude the sample demo. A section_view of answer-rates records the result entering view. The interaction list is capped, so absent rows are unknown. Consult clicks on answer-consult and server-confirmed contact_success on the contact page remain separate. Aggregate totals alone cannot establish attribution. No input, ratio or answer text is attached to the completion.

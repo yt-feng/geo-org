@@ -41,6 +41,20 @@ class BuildTests(unittest.TestCase):
    rel=urlsplit(url).path.lstrip('/')+'index.html'
    self.assertTrue((OUT/rel).is_file(),url)
    self.assertNotIn('noindex',self.pages[rel].select_one('meta[name=robots]')['content'])
+ def test_answer_audit(self):
+  for prefix in ('','en/','ar/'):
+   page=prefix+'resources/ai-search-visibility/'
+   s=self.pages[page+'index.html']
+   self.assertEqual(len(s.select('#answer-form input[required]')),3)
+   self.assertFalse(s.select('#answer-form input[name]'))
+   self.assertEqual(len(s.select('#answer-rates bdi')),3)
+   self.assertIn('Eco GEO',s.title.text)
+   self.assertNotIn('Eco GEO framework',s.main.get_text())
+   self.assertEqual(s.select_one('#answer-consult')['href'],'/'+prefix+'contact/#inquiry')
+   for source in ('','brand-audit/','resources/aibe/'):
+    self.assertEqual(self.pages[prefix+source+'index.html'].select_one('#visibility-guide')['href'],'/'+page)
+   for suffix in ('js','css'):
+    self.assertTrue((OUT/'assets'/('answer-audit.'+suffix)).is_file())
  def test_static_lists_without_javascript(self):
   for prefix,count in self.report['languages'].items():
    p='' if prefix=='zh-CN' else prefix+'/'

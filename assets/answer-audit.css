@@ -1,0 +1,11 @@
+#answer-audit { border-block: 1px solid var(--line); margin-block: 2rem; padding-bottom: 1.5rem; }
+#answer-audit .answer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+#answer-audit label { display: flex; flex-direction: column; justify-content: end; gap: .5rem; }
+#answer-audit input { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: .65rem; font: inherit; padding: .65rem; min-width: 0; }
+#answer-audit button { background: var(--green); color: var(--bg); border: none; border-radius: 2rem; padding: .7rem 1.25rem; margin-top: 1rem; cursor: pointer; font: inherit; font-weight: 700; }
+#answer-audit dd { margin: 0; font-size: 1.7rem; font-variant-numeric: tabular-nums; color: var(--green); overflow-wrap: anywhere; }
+#answer-audit #answer-error { color: var(--gold); }
+#answer-rates { scroll-margin-block: 7rem; }
+.prose ol { padding-inline-start: 1.4rem; }
+.prose ol li + li { margin-top: .8rem; }
+@media (max-width: 680px) { #answer-audit .answer-grid { grid-template-columns: 1fr; } }

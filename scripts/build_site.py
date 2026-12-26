@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 from bs4 import BeautifulSoup, NavigableString
+from visibility_audit import publish as publish_visibility_audit
 from insight_styles import ARABIC_TABLE_MATH_CSS
 from translation_integrity import TECHNICAL_EXPRESSION, is_technical_expression
 
@@ -135,6 +136,7 @@ def optimize(root, rel, posts, title_counts, paths):
     if not s.head or not s.body: return None
     lang=language(rel);prefix=LOCALES[lang];labels=LABELS[lang];hidden=unlisted(rel,s);url=canonical(rel)
     if rel.parts[0] == 'jianong': return None  # Separate checkout domain and security boundary.
+    visibility = publish_visibility_audit(s, lang, prefix, rel.as_posix()[len(prefix):])
     if lang == 'ar':isolate_arabic_table_math(s)
     if rel.parts[:3] == ('ar', 'blog', 'articles'):isolate_arabic_inline_math(s)
     is_article='articles' in rel.parts
@@ -181,6 +183,8 @@ def optimize(root, rel, posts, title_counts, paths):
         nodes=data.get('@graph',[data]) if isinstance(data,dict) else data if isinstance(data,list) else []
         for n in nodes:
             if not isinstance(n,dict):continue
+            if visibility and n.get('@type') == 'WebPage':
+                n.update(name=visibility['title'], description=visibility['summary'])
             if n.get('@type') in {'Article','BlogPosting','NewsArticle'}:
                 n['@id']=url+'#article';n['mainEntityOfPage']={'@id':url+'#webpage'};n['inLanguage']=lang
                 if not n.get('image'):n['image']=image
