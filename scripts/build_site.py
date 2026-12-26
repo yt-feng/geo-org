@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://eco-geo.org'
 API = 'https://metrics.eco-geo.org'
 LOCALES = {'zh-CN': '', 'en': 'en/', 'ar': 'ar/'}
-DIRS = {'assets','blog','en','ar','about','editorial-policy','privacy','terms','contact','resources','brand-audit','package-advisor','jianong','observatory'}
+DIRS = {'assets','blog','en','ar','about','editorial-policy','privacy','terms','contact','resources','brand-audit','package-advisor','jianong','observatory','charts'}
 EXTS = {'.html','.css','.js','.mjs','.json','.png','.svg','.jpg','.jpeg','.webp','.ico','.pdf','.woff','.woff2','.txt','.xml'}
-HIDDEN = {'jianong','package-advisor','observatory'}
+HIDDEN = {'jianong','package-advisor','observatory','charts'}
 POST_FIELDS = {'order','row','slug','title','excerpt','category','tags','author','date','dateModified','image','url','reviewed_by'}
 LABELS = {
  'zh-CN': {'home':'首页','blog':'前沿观点','page':'第 {n} 页','summary':'本文摘要','related':'继续阅读','toc':'文章目录','topics':'相关主题','all':'浏览全部文章','privacy':'访问统计与隐私选择'},
@@ -269,7 +269,7 @@ def optimize(root, rel, posts, title_counts, paths):
             a['href']=target_path+('?' + target.query if target.query else '')+('#'+target.fragment if target.fragment else '')
     # Stable IDs are assigned from source elements; never from entered text.
     for i,el in enumerate(s.select('a,button,form,select,section')):el['data-eco-id']=el.get('id') or f'{el.name}-{i}'
-    if 'observatory' not in rel.parts:
+    if not {'observatory', 'charts'}.intersection(rel.parts):
         for t in s.select('script[src="/assets/analytics.js"],link[href="/assets/analytics.css"]'):t.decompose()
         s.head.append(s.new_tag('link',rel='stylesheet',href='/assets/analytics.css'))
         s.head.append(s.new_tag('script',src='/assets/analytics.js',defer='',attrs={'data-endpoint':API}))
