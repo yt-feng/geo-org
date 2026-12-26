@@ -7,12 +7,18 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'_site'
+VERIFICATION = ('google7c4728949c87e799.html', 'google0372d3354fb95bff.html')
 class BuildTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   if not OUT.exists():raise RuntimeError('Run python scripts/build_site.py first')
-  cls.pages={str(p.relative_to(OUT)):BeautifulSoup(p.read_text(),'html.parser') for p in OUT.rglob('*.html') if 'jianong' not in p.relative_to(OUT).parts}
+  cls.pages={str(p.relative_to(OUT)):BeautifulSoup(p.read_text(),'html.parser') for p in OUT.rglob('*.html') if 'jianong' not in p.relative_to(OUT).parts and str(p.relative_to(OUT)) not in VERIFICATION}
   cls.report=json.loads((ROOT/'site-build-report.json').read_text())
+ def test_public_site_verification_is_plain_text(self):
+  for name in VERIFICATION:
+   self.assertEqual((OUT/name).read_bytes(), ('google-site-verification: '+name).encode('ascii'))
+   self.assertNotIn(name,(OUT/'sitemap.xml').read_text())
+   self.assertNotIn(name,(OUT/'llms.txt').read_text())
  def test_all_page_metadata(self):
   for path,s in self.pages.items():
    with self.subTest(page=path):
