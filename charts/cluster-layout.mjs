@@ -61,7 +61,6 @@ function pack(nodes,aspect){
     put(d,px,py)
   }
   for(const d of nodes){d.x-=(left+right)/2;d.y-=(top+bottom)/2}
-  return {width:right-left,height:bottom-top}
 }
 
 // Large tables: keep contact queries local with an x-sorted sweep.
@@ -140,6 +139,18 @@ function arrange(group,frames,area,ratio){
 
 export function clusterLayout(project,width,height){
   const {times,rows}=timeline(project.data),clock=bubbleClock(times)
+  // Give recent decades more screen time on long historical panels. Warp
+  // the camera clock, never the data or the spacing of interpolation knots.
+  const century=clock.years&&Number(times.at(-1))-Number(times[0])>=120
+  function camera(p){
+    if(!century)return p
+    const t=bound((p-.02)/.92,0,1)
+    return .02+.92*t*(1.84-.84*t)
+  }
+  function progress(i){
+    if(!century)return clock.progress(i)
+    return .02+.92*2*clock.knots[i]/(1.84+Math.sqrt(1.84**2-3.36*clock.knots[i]))
+  }
   const area=Math.max(...project.data.map(d=>d.value))||1
   const names=new Map(),index=new Map()
   for(const d of project.data){
@@ -167,9 +178,34 @@ export function clusterLayout(project,width,height){
   for(const g of groups)g.weight=.42+.58*Math.sqrt(g.peak/mean)
   const sorted=[...groups].sort((a,b)=>b.weight-a.weight)
   partition(sorted,0,0,width,height)
+  // Reserve each header as a no-fly zone. Choose the least obstructed arc
+  // once for each transfer, so a mid-transition seek follows the same route.
+  function arc(a,b){
+    const dx=b.x-a.x,dy=b.y-a.y
+    let best=Infinity,route=.14
+    for(const bend of [.14,-.14,.26,-.26,.38,-.38,0]){
+      let score=0
+      for(let i=1;i<15;i++){
+        const t=i/15,c=Math.sin(Math.PI*t)*bend
+        const x=a.x+t*dx-dy*c,y=a.y+t*dy+dx*c
+        const r=Math.sqrt(blend(a.r*a.r,b.r*b.r,t))
+        score+=Math.max(0,r-x,x+r-width,r-y,y+r-height)
+        for(const g of groups){
+          const gapX=Math.max(0,Math.abs(x-g.x)-g.titleWidth/2)
+          const gapY=Math.max(0,Math.abs(y-g.titleY)-g.head*.32)
+          score+=Math.max(0,r+8-Math.hypot(gapX,gapY))
+        }
+      }
+      if(score<best){best=score;route=bend}
+      if(!best)break
+    }
+    return route
+  }
   let scale=Infinity
   for(const g of groups){
     g.head=bound(g.h*.19,Math.min(43,g.h*.30),66)
+    g.titleWidth=Math.min(g.w*.91,(4.8+[...g.name].length)*g.head*.51)
+    g.titleY=g.y+g.head*.39
     g.innerW=g.w*.95
     g.innerH=(g.h-g.head)*.944
     g.cy=g.y+g.head+g.innerH/2
@@ -191,6 +227,7 @@ export function clusterLayout(project,width,height){
       const from=before?.g===start.g&&before.r?before:null,to=after?.g===target.g&&after.r?after:null
       const h0=knots[i]-knots[i-1]||h,h1=knots[i+2]-knots[i+1]||h
       const move=start.g!==target.g
+      const curve=move?arc(u,v):0
       return t=>{
         const f=move?smooth(t):t
         const value=move||!a||!b?blend(a?.value||0,b?.value||0,f):
@@ -200,14 +237,14 @@ export function clusterLayout(project,width,height){
         const pos=key=>move||!a?.r||!b?.r?blend(u[key],v[key],f):
           shape(from?.[key],u[key],v[key],to?.[key],h0,h,h1,f)
         const dx=v.x-u.x,dy=v.y-u.y
-        const bend=move?Math.sin(Math.PI*f)*.16:0
+        const bend=move?Math.sin(Math.PI*f)*curve:0
         return {g,name,r,value,id:u.id,x:pos('x')-dy*bend,y:pos('y')+dx*bend,
           mix:move?f:0,from:start.g,to:target.g}
       }
     })
   })
-  return {groups,scale,area,clock,at(p){
-    const {time,i,t}=clock.at(p)
+  return {groups,scale,area,clock:{...clock,progress,at:p=>clock.at(camera(p))},at(p){
+    const {time,i,t}=clock.at(camera(p))
     const nodes=panels[i].map(fn=>fn(t)).filter(d=>d.r>0)
     const sums=groups.map(()=>0),counts=frames[i].counts
     for(const d of nodes){
