@@ -4,6 +4,7 @@ import {matrix,num,check,render,limits} from './ink.mjs'
 export const editions=new Map(catalog.map(t=>['film-'+t.id,t]))
 const timeName=/^(日期|年份|时间|年度|月份|时期|季度|年份标签|期次|期数|年|月|快照|time|month|period|quarter|year|date|snapshot)$/i
 const dualKey=new Set(['treemap','sunburst','profile','splitPie','scatter'])
+export const dimensionsFor=id=>dualKey.has(id)?2:1
 const cues={
   mirror:'两侧同尺展开，逐项对比差距',waterfall:'逐笔追踪增减，核对期末合计',funnel:'沿流程核对各环节留存与转化',
   profile:'在相反特征间跟踪评分偏向',dual:'同步比较左右轴的两项指标',priority:'用两条均值线定位重点，面积表示难度',
@@ -56,7 +57,7 @@ function groupByPeriod(data){
 }
 function snapshots(t,periods){
   const {groups,head}=periods
-  const dimensions=dualKey.has(t.id)?2:1
+  const dimensions=dimensionsFor(t.id)
   const key=r=>JSON.stringify(r.slice(0,dimensions))
   const keys=groups[0][1].map(key)
   return groups.map(([time,items])=>{
@@ -83,10 +84,11 @@ export function prepare(t,input){
 }
 export function interpolate(t,frames,progress){
   const at=progress*(frames.length-1),i=Math.floor(at)
+  if(Math.abs(at-Math.round(at))<1e-9)return frames[Math.round(at)]
   const a=frames[i],b=frames[Math.min(i+1,frames.length-1)]
   if(a===b||at===i)return a
   const q=at-i,u=q*q*(3-2*q)
-  const n=dualKey.has(t.id)?2:1
+  const n=dimensionsFor(t.id)
   const rows=a.rows.map((row,k)=>row.map((v,j)=>{
     const next=b.rows[k][j]
     if(j<n||v===next)return v

@@ -1,8 +1,5 @@
-import {excel} from './move-excel.mjs'
-import {book} from './move-book.mjs'
-import {deck} from './move-deck.mjs'
-import {excel as sheetTypes} from './excel.mjs'
-import {book as storyTypes} from './book.mjs'
+import {editionArtist} from './readings.mjs'
+import {editionStory} from './story.mjs'
 import {editions,prepare,interpolate,filmReason} from './edition.mjs'
 import {check,num,f} from './ink.mjs'
 
@@ -113,19 +110,20 @@ function ledger(g,head,rows,t){
     })
   })
 }
-function score(g,wide,tall,[name,value,detail]){
+function score(g,wide,tall,[name,value,detail],color=g.c[0]){
   if(wide){
     g.line(933,140,933,567,g.grid,1)
     g.text(name,965,245,23,g.ink,'start',600,193)
-    g.text(value,965,312,52,g.c[0],'start',700,196)
-    const chunks=String(detail).match(/.{1,10}/gu)||[]
+    g.text(value,965,312,52,color,'start',700,196)
+    const chunks=String(detail).includes('，变化 ')?String(detail).split('，'):
+      String(detail).match(/.{1,10}/gu)||[]
     chunks.slice(0,5).forEach((part,i)=>g.text(part,965,376+i*30,19,g.muted,'start',400,193))
   }else{
     const y=tall?1190:965
     g.line(60,y-91,1140,y-91,g.grid,1.6)
     g.text(name,60,y-10,32,g.ink,'start',650,650)
     g.text(detail,60,y+51,26,g.muted,'start',400,677)
-    g.text(value,1140,y+12,72,g.c[0],'end',700,370)
+    g.text(value,1140,y+12,72,color,'end',700,370)
   }
 }
 function drawTitle(g,title,x,y,width,font){
@@ -154,15 +152,15 @@ function plate(g,project,t,frame,wide,tall){
 export function editionRenderer(project){
   const template=editions.get(project.templateId)
   const {head,frames}=prepare(template,project.data)
-  const artist=sheetTypes.some(t=>t.id===template.id)?excel:
-    storyTypes.some(t=>t.id===template.id)?book:deck
+  const artist=editionArtist(template.id)
+  const story=editionStory(project,{head,frames})
   const series=frames.length>1
   const bounds=series&&['priority','matrix'].includes(template.id)?head.map((_,j)=>{
     if(!j)return null
     const vs=frames.flatMap(frame=>frame.rows.map(r=>num(r[j])))
     return [Math.min(...vs),Math.max(...vs)]
   }):null
-  return (ctx,progress)=>{
+  const draw=(ctx,progress)=>{
     ctx.save()
     const W=ctx.canvas.width,H=ctx.canvas.height
     const h=H*1200/W,wide=h<900,tall=h>1500,pad=wide?44:60
@@ -170,7 +168,7 @@ export function editionRenderer(project){
     const g=pen(ctx,project.theme)
     ctx.fillStyle=g.bg;ctx.fillRect(0,0,1200,h)
     ctx.lineJoin='round'
-    const t=clamp((progress-.025)/.91)
+    const {t,event,alpha,focus:storyFocus,next}=story.at(progress)
     const frame=interpolate(template,frames,t)
     plate(g,project,template,frame,wide,tall)
     let info
@@ -178,21 +176,33 @@ export function editionRenderer(project){
     ctx.save()
     ctx.translate(pad,wide?127:tall?500:260)
     if(wide)ctx.scale(860/1080,860/1080)
-    artist({...g,t,series,frames,bounds,head,rows:frame.rows,id:template.id,w:1080,h:560,focus})
+    artist({...g,t,series,frames,bounds,head,rows:frame.rows,id:template.id,w:1080,h:560,focus,storyFocus})
     ctx.restore()
-    if(info)score(g,wide,tall,info)
+    const hue=bounds&&storyFocus!=null?g.c[storyFocus%g.c.length]:g.c[0]
+    if(next&&bounds){
+      const v=frame.rows[next.row][next.col]
+      const value=/[%％]$/.test(v)?g.pct(num(v)):f(num(v))
+      score(g,wide,tall,[next.name+' · '+next.metric,value,frame.time.includes('→')?'两期之间的插值':'原始观测'],hue)
+    }else if(event){
+      const note=[event.name+' · '+event.metric+event.verb,event.current,event.detail]
+      g.alpha(.68+.32*alpha,()=>score(g,wide,tall,note,hue))
+    }else if(info)score(g,wide,tall,info)
     if(tall){
-      const point=Math.round(t*(frames.length-1))
+      const point=Math.floor(t*(frames.length-1)+1e-9)
       const actual=frames[point]
       if(series)g.text(actual.time+' · 原始观测',60,1340,25,g.c[0],'start',600,1050)
       ledger(g,head,actual.rows,t)
     }
     const track=h-(wide?60:101),end=1200-pad
     g.line(pad,track,end,track,g.grid,4)
-    g.line(pad,track,mix(pad,end,t),track,g.c[0],4)
+    g.line(pad,track,mix(pad,end,progress),track,g.c[0],4)
+    for(const {p} of story.list)
+      g.circle(mix(pad,end,p),track,wide?4:6,p<=progress?g.c[0]:g.muted,g.bg,2)
     const footer=track+(wide?29:48)
     g.text(project.source,pad,footer,wide?16:22,g.muted,'start',400,884)
     g.text('Eco GEO',end,footer,wide?19:26,g.ink,'end',700,146)
     ctx.restore()
   }
+  draw.story=story
+  return draw
 }

@@ -75,6 +75,18 @@ const atEvent=(id,ratio)=>id==='line-story' ? .035+.895*ratio+.000001 : .06+.84*
 function chapters(){
   const select=$('#events')
   $('#chapters').hidden=true
+  if(draw?.story){
+    const {list,series}=draw.story
+    if(!list.length)return
+    select.replaceChildren(new Option((series?'查看关键变化':'查看讲解步骤')+' · '+list.length+' 处',''))
+    for(const entry of list){
+      const stamp=(entry.p*project.duration).toFixed(1)+' 秒'
+      const text=[stamp,entry.time,entry.description].filter(Boolean).join('　')
+      select.add(new Option(text,String(entry.p)))
+    }
+    $('#chapters').hidden=false
+    return
+  }
   if(!project||!canMark(project.templateId))return
   const notes=narrator(project),{times}=timeline(project.data),last=times.length-1
   const clock=project.templateId==='scatter-trails'?bubbleClock(times):null
@@ -88,7 +100,7 @@ function chapters(){
 $('#events').onchange=e=>{
   if(!e.target.value)return
   stop();progress=Number(e.target.value);paint()
-  e.target.selectedIndex=0
+  if(!draw.story)e.target.selectedIndex=0
 }
 
 function status(msg,download=false){
@@ -108,6 +120,11 @@ function paint(){
   $('#elapsed').textContent=time(progress*project.duration)
   $('#end').textContent=time(project.duration)
   $('#seek').value=progress*1000
+  if(draw.story?.list.length){
+    const {list,series,at}=draw.story
+    const selected=series?list.indexOf(at(progress).event):list.findIndex(d=>Math.abs(progress-d.p)<.001)
+    if($('#events').selectedIndex!==selected+1)$('#events').selectedIndex=selected+1
+  }
 }
 function play(){
   if(!project)return
@@ -173,7 +190,7 @@ function choose(index){
 }
 function analyze(rows,example,changes={},restore=null,preferred=example?.film||example?.demo){
   const result=recommendVideo(rows,changes,restore?.templateId||preferred)
-  if(restore&&!editions.has(restore.templateId)){
+  if(restore){
     result.choices=[{id:restore.templateId,title:'保存的图表',reason:'使用保存时的字段与图型。',project:restore},
       ...result.choices.filter(x=>x.id!==restore.templateId)]
     result.warnings=[]
@@ -221,6 +238,11 @@ function analyze(rows,example,changes={},restore=null,preferred=example?.film||e
   if(report.choices[0]?.id==='scatter-trails')progress=.88
   if(report.choices[0]?.id==='force-clusters')progress=.94
   choose(0)
+  if(project&&draw.story?.series&&draw.story.list.length){
+    const beats=draw.story.list
+    progress=beats[Math.floor(beats.length*.6)].p
+    paint()
+  }
   if(!request)status('')
 }
 const sampleSelect=$('#sample')
@@ -325,7 +347,7 @@ $('#edit').onclick=()=>{
     focus.value=project.options.focusEntity||''
     $('#marker').value=project.options.marker||'none'
   }
-  $('#story-settings').hidden=!hasStory(id)
+  $('#story-settings').hidden=!(hasStory(id)||editions.has(id))
   $('#narrate').value=o.narrate===false?'no':'yes'
   $('#threshold-field').hidden=!canMark(id)
   $('#threshold').disabled=!canMark(id)
@@ -348,7 +370,7 @@ $('#copy form').onsubmit=e=>{
     Object.assign(project.options,raceOptions)
   }
   const {templateId:id,options:o}=project
-  if(hasStory(id)){
+  if(hasStory(id)||editions.has(id)){
     o.narrate=$('#narrate').value==='yes'
     if(canFocus(id)){
       if($('#focus').value)o.focusEntity=$('#focus').value
