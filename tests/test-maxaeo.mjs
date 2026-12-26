@@ -28,7 +28,7 @@ test('platforms: live status, prices, statistics and new fields survive text/pla
   assert.deepEqual(await api.platforms(), ent);
   assert.equal(request.url, base + '/platforms/get');
   assert.equal(request.init.method, 'POST');
-  assert.equal(request.init.redirect, 'error');
+  assert.equal(request.init.redirect, 'manual');
   assert.equal(request.init.body, '{}');
   assert.equal(request.init.headers.Authorization, 'Bearer ' + apiKey);
   assert.equal(request.init.headers['Content-Type'], 'application/json');
@@ -161,4 +161,15 @@ test('client timeout aborts in-flight fetch without assuming a submit failed', a
     signal.addEventListener('abort', () => reject(new Error('aborted')), {once: true});
   }), {timeoutMs: 5});
   await assert.rejects(api.submit(params), {ret: -1, uncertain: true, message: 'MaxAEO 请求超时'});
+});
+
+test('redirect is never followed or reported as a successful platform response', async () => {
+  let calls=0;
+  const api=client(async (_,init) => {
+    assert.equal(init.redirect,'manual');
+    calls++;
+    return Response.redirect('https://example.test/',307);
+  });
+  await assert.rejects(api.platforms(),{httpStatus:307,uncertain:false});
+  assert.equal(calls,1);
 });

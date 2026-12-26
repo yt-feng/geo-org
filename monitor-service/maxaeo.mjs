@@ -104,7 +104,9 @@ export function createMaxAEO({apiKey, brandToken, fetchImpl = fetch, timeoutMs =
     let traceId = '';
     try {
       const response = await fetchImpl(BASE + path, {
-        method: 'POST', redirect: 'error', signal: controller.signal, body,
+        // Workers compatibility dates before 2026-12-22 reject redirect: error.
+        // Never forward a credential. All 3xx responses fail the status check below.
+        method: 'POST', redirect: 'manual', signal: controller.signal, body,
         headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
       });
       httpStatus = response.status;
@@ -133,7 +135,7 @@ export function createMaxAEO({apiKey, brandToken, fetchImpl = fetch, timeoutMs =
     } catch (error) {
       if (error instanceof MaxAEOError) throw error;
       // Fetch and JSON exceptions can contain sensitive URLs, tokens or answer text.
-      throw new MaxAEOError(-1, controller.signal.aborted ? 'MaxAEO 请求超时' : 'MaxAEO 连接或响应异常',
+      throw new MaxAEOError(-1, controller.signal.aborted ? 'MaxAEO 请求超时' : (httpStatus ? 'MaxAEO 响应解析失败' : 'MaxAEO 连接失败'),
         {uncertain: submit, httpStatus, traceId});
     } finally {
       clearTimeout(timer);
