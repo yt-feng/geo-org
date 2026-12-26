@@ -1,6 +1,7 @@
 import {frame} from './frame.mjs'
 import {bees} from './bees.mjs'
 import {points} from './points.mjs'
+import {bubbles} from './bubbles.mjs'
 import {particles} from './particles.mjs'
 import {finance} from './finance.mjs'
 import {places} from './places.mjs'
@@ -42,7 +43,8 @@ export function createRenderer(project) {
   const {templateId:id,data,options:o={},theme='midnight'}=project
   if(id==='ranked-bars'||(id==='vertical-bars'&&!o.ordered))return editorialRace(project)
   if(['sector-swarm','single-swarm'].includes(id))return frame(project,bees(project))
-  if(['connected-scatter','scatter-trails'].includes(id))return frame(project,points(project))
+  if(id==='scatter-trails')return frame(project,bubbles(project))
+  if(id==='connected-scatter')return frame(project,points(project))
   if(['geo-bubbles','population-pyramid'].includes(id))return frame(project,places(project))
   if(['curve-trails','rate-paths','spread-area'].includes(id))return frame(project,finance(project))
   if(id==='activity-swarm')return frame(project,particles(project))

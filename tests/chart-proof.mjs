@@ -21,7 +21,7 @@ for (const face of ['400Regular', '700Bold']) {
   assert.ok(GlobalFonts.registerFromPath(font, 'Noto Sans CJK SC'), font)
 }
 
-const films = atlas ? [
+const films = atlas && process.env.ONLY_SCATTER==='1' ? ['scatter-trails'] : atlas ? [
   'sector-swarm', 'single-swarm', 'scatter-trails', 'connected-scatter', 'activity-swarm',
   'rate-paths', 'curve-trails', 'spread-area', 'geo-bubbles', 'population-pyramid'
 ] : ['ranked-bars', 'vertical-bars']
@@ -43,7 +43,7 @@ async function buildProject(id) {
   if (!atlas) return {...project, fps: 60}
 
   project.fps = 30
-  project.duration = durations[id] ?? 12
+  project.duration = sample.duration ?? durations[id] ?? 12
   const csv = csvFile(rows)
   const saved = JSON.stringify(project, null, 2) + '\n'
   const restored = validate(JSON.parse(saved))

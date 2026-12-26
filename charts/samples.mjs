@@ -1,7 +1,8 @@
+import {worldRows} from './world.mjs'
 import {beeSample} from './bees.mjs'
 import {peopleSample} from './particles.mjs'
 import {placeSamples} from './places.mjs'
-// Values are simulated. Samples go through the same
+// Values are simulated except for the credited historical panel. Samples go through the same
 // field inference and recommendation steps as an imported spreadsheet.
 const source = '模拟数据'
 function series(header, labels, snapshots) {
@@ -107,14 +108,10 @@ export const samples = [
   {demo:'sector-swarm',...beeSample},
   {demo:'single-swarm',name:'全市场涨跌',title:'上涨和下跌的股票各有多少？',subtitle:'每点一只股票 · 高度表示涨跌幅，面积表示市值',source:beeSample.source,
     rows:beeSample.rows.map(([date,name,,change,cap])=>[date,name,change,cap])},
-  {demo:'scatter-trails',name:'收入与寿命',title:'收入增长，寿命同步延长吗？',subtitle:'四个地区的 24 个经济体 · 面积表示人口',source,
-    rows:[['年份','国家','大洲','人均收入（美元）','预期寿命（岁）','人口（万人）'],
-      ...Array.from({length:11},(_,t)=>Array.from({length:24},(_,k)=>{
-        const continent=['北洲','西洲','南洲','东洲'][k%4]
-        const income=480*1.19**k*(1+t*(.065+(k*13%9)*.032))
-        const life=47+Math.log(income/480)*6.3+(k*7%11)-t*.15-((k%5===1&&t===7)?4:0)
-        return [1975+5*t,continent[0]+['陆','岛','港','岸','川','山'][Math.floor(k/4)],continent,Math.round(income),+life.toFixed(1),Math.round(160*(1+k*17%23)**1.79*(1+t*.016))]
-      })).flat()]},
+  {demo:'scatter-trails',name:'收入与寿命',title:'两个世纪，世界如何走向长寿？',
+    subtitle:'1800–2024 · 193 个经济体 · 25 个年份，含估算，年间插值',
+    source:'Based on free material from GAPMINDER.ORG, CC-BY LICENSE',duration:45,
+    rows:[['年份','国家','大洲','人均 GDP（2021 年不变价国际元，PPP）','预期寿命（岁）','人口'],...worldRows.slice(1)]},
   {demo:'connected-scatter',name:'经济周期路径',title:'失业率与通胀如何一起变化？',subtitle:'沿时间顺序连接两个经济体的年度观测',source,
     rows:[['年份','国家','失业率（%）','通胀率（%）'],
       ...[[5.3,3.1,7,2.8],[4.6,4.6,6.6,3.6],[4,6,6.3,4.6],[4.5,7,5.8,5.5],[5.2,6.5,6.2,5.9],[6,4.8,7,5.2],[6.3,3.3,7.7,4.1],[6.5,1.6,8.3,2.3],[5.9,1.3,8.1,1.5],[5.5,2,7.4,1.8]]

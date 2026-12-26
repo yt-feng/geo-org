@@ -3,7 +3,7 @@ import {parseText,readFile} from './import.mjs'
 import {recommend} from './recommend.mjs'
 import {createRenderer} from './draw.mjs'
 import {samples} from './samples.mjs'
-import {narrator,timeline} from './events.mjs'
+import {narrator,timeline,bubbleClock} from './events.mjs'
 
 const $ = query => document.querySelector(query)
 const all = query => [...document.querySelectorAll(query)]
@@ -73,11 +73,12 @@ function chapters(){
   const select=$('#events')
   $('#chapters').hidden=true
   if(!project||!canMark(project.templateId))return
-  const notes=narrator(project),last=timeline(project.data).times.length-1
+  const notes=narrator(project),{times}=timeline(project.data),last=times.length-1
+  const clock=project.templateId==='scatter-trails'?bubbleClock(times):null
   if(!notes.list.length)return
   select.replaceChildren(new Option('跳转到关键事件 · '+notes.captions.size+' 条',''))
   for(const [index,caption] of notes.captions){
-    select.add(new Option(caption,String(atEvent(project.templateId,index/last))))
+    select.add(new Option(caption,String(clock?clock.progress(index):atEvent(project.templateId,index/last))))
   }
   $('#chapters').hidden=false
 }
@@ -111,11 +112,13 @@ function play(){
   if(progress>=1)progress=0
   playing=true;icon($('#play i'),'pause');$('#play').ariaLabel='暂停'
   const start=performance.now()-progress*project.duration*1000
-  let prev=-100
+  let prev=-1
+  const period=1000/30
   function frame(now){
-    if(now-prev>=48){
+    const frameIndex=Math.floor((now-start)/period)
+    if(frameIndex!==prev||now-start>=project.duration*1000){
       progress=Math.max(0,Math.min(1,(now-start)/1000/project.duration))
-      paint();prev=now
+      paint();prev=frameIndex
     }
     if(progress===1)stop()
     else animation=requestAnimationFrame(frame)
@@ -208,10 +211,11 @@ function analyze(rows,example,changes={},restore=null){
     if(['midnight','paper','forest'].includes(restore.theme))theme=restore.theme
     if(['16:9','9:16','1:1'].includes(restore.aspect))$('#aspect').value=restore.aspect
   }
-  $('#duration').value=restore?.duration||report.choices[0]?.project.duration||8
+  $('#duration').value=restore?.duration||example?.duration||report.choices[0]?.project.duration||8
   const steps=report.summary.timeCount-1
   progress=steps>0 ? (racing(report.choices[0]?.project)||hasStory(report.choices[0]?.id) ? atEvent(report.choices[0]?.id,Math.round(.76*steps)/steps) :
     .035+.895*Math.round(.7*steps)/steps) : .70
+  if(report.choices[0]?.id==='scatter-trails')progress=.88
   choose(0)
   if(!request)status('')
 }
