@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {timeline,narrator,events} from '../charts/events.mjs'
 import {recommend} from '../charts/recommend.mjs'
-import {templates,validate} from '../charts/project.mjs'
+import {atlasTemplates as templates,validate} from '../charts/project.mjs'
 import {observationsAt} from '../charts/finance.mjs'
 import {samples} from '../charts/samples.mjs'
 const get=id=>recommend(samples.find(s=>s.demo===id).rows).choices[0].project

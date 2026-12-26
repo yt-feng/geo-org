@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
 import { recommend } from '../charts/recommend.mjs'
 import { createRenderer } from '../charts/draw.mjs'
-import { templates, validate } from '../charts/project.mjs'
+import { atlasTemplates as templates, validate } from '../charts/project.mjs'
 import { samples } from '../charts/samples.mjs'
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Generate the multi-format gallery on a GitHub-hosted runner')

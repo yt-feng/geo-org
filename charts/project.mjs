@@ -1,9 +1,11 @@
-export const templates = new Set([
+import {editions,prepare} from './prints/edition.mjs'
+export const atlasTemplates = new Set([
   "sector-swarm", "single-swarm", "connected-scatter", "activity-swarm", "geo-bubbles",
   "population-pyramid", "rate-paths", "spread-area",
   "ranked-bars", "vertical-bars", "line-story", "donut-race", "stacked-area",
   "area-overlap", "scatter-trails", "curve-trails", "force-clusters", "flow-network",
 ]);
+export const templates = new Set([...atlasTemplates,...editions.keys()])
 const object = x => !!x && typeof x === "object" && !Array.isArray(x);
 const string = (x, n = 256) => typeof x === "string" && x.length <= n;
 const label = x => string(x) && x.trim() !== "";
@@ -43,6 +45,13 @@ export function validate(project) {
     "图表设置无效，请重新选择推荐方案。");
   check(Array.isArray(data) && data.length, "请先导入数据。");
   if (data.length > 5000) throw new Invalid(413, "绘图数据最多 5000 条。");
+  if(editions.has(templateId)){
+    check(Object.keys(options).length===0)
+    try{
+      const clean=prepare(editions.get(templateId),data)
+      return {version,templateId,title,subtitle,source,duration,fps,aspect,theme,options:{},data:clean.data}
+    }catch(error){throw new Invalid(400,error.message)}
+  }
 
   const seen = new Set(), entities = new Set(), groups = new Set();
   const periods = new Map();

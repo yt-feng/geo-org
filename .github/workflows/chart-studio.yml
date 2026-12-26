@@ -76,6 +76,35 @@ jobs:
           path: .artifacts/print-proof/
           if-no-files-found: error
           retention-days: 7
+  editions-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify plot movement and render 12 animated editions
+        env:
+          PROOF_RUNNER: ${{ runner.environment }}
+          EDITION_SHARD: ${{ matrix.shard }}
+        run: node tests/chart-editions-proof.mjs
+      - name: Save films, showreel, editable datasets and motion proofs
+        uses: actions/upload-artifact@v4
+        with:
+          name: editions-proof-${{ matrix.shard }}
+          path: .artifacts/editions-proof/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
   atlas-proof:
     runs-on: ubuntu-latest
     timeout-minutes: 20

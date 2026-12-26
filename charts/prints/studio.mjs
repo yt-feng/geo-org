@@ -19,7 +19,7 @@ function tsv(data){
     return /["\t\n\r,;，；]|^[\[{]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
   }).join('\t')).join('\n')
 }
-export function createStudio(download){
+export function createStudio(download,toFilm){
   let current,theme='paper',sample=true,filter='全部',url='',fileRequest=0
   let choices=[],pending,svgFile,backup
   const input=$('printInput'),title=$('printTitle'),source=$('printSource')
@@ -31,7 +31,7 @@ export function createStudio(download){
     preview.hidden=true
     error.textContent=msg
     error.hidden=!msg
-    png.disabled=svg.disabled=true
+    $('filmPreview').disabled=png.disabled=svg.disabled=true
   }
   function draw(){
     clearTimeout(pending)
@@ -43,13 +43,20 @@ export function createStudio(download){
       preview.alt=title.value||current.name
       preview.src=url
       preview.hidden=false
-      svg.disabled=false
+      $('filmPreview').disabled=svg.disabled=false
     }catch(e){clear(e.message)}
   }
   preview.onload=()=>{if(url&&preview.naturalWidth)png.disabled=false}
   preview.onerror=()=>{if(url)clear('此图无法显示，请检查输入内容。')}
   function name(){return title.value.trim().replace(/[\\/:*?"<>|]/g,'-').slice(0,65)||current.name}
   svg.onclick=()=>download(svgFile,name()+'.svg')
+  $('filmPreview').onclick=()=>{
+    try{
+      const data=matrix(parseText(input.value))
+      toFilm(current,data,{title:title.value||current.name,source:source.value,
+        theme:'midnight'},sample)
+    }catch(e){clear(e.message)}
+  }
   png.onclick=()=>{
     const canvas=document.createElement('canvas'),file=name()+'.png'
     canvas.width=2400
@@ -175,7 +182,10 @@ export function createStudio(download){
     }
   })
   for(const t of catalog){
-    const b=button(t.name,()=>select(t)),img=document.createElement('img')
+    const b=button(t.name,()=>{
+      select(t)
+      $('printCanvas').scrollIntoView({block:'center'})
+    }),img=document.createElement('img')
     b.value=t.id
     img.alt=''
     b.prepend(img)
