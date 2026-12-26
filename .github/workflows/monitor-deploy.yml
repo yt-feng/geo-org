@@ -1,0 +1,29 @@
+name: Deploy Brand Monitor
+on:
+  push:
+    branches: [main]
+    paths: ['monitor-service/**', 'monitor/platforms.js', '.github/workflows/monitor-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: brand-monitor-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: node --test tests/test-monitor*.mjs tests/test-maxaeo.mjs
+      - name: Provision isolated database and publish monitor API
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MONITOR_AUTH_SECRET: ${{ secrets.MONITOR_AUTH_SECRET }}
+          OWNER_SETUP_TOKEN: ${{ secrets.OWNER_SETUP_TOKEN }}
+          MAXAEO_API_KEY: ${{ secrets.MAXAEO_API_KEY }}
+          MAXAEO_BRAND_TOKEN: ${{ secrets.MAXAEO_BRAND_TOKEN }}
+        run: node monitor-service/deploy.mjs
