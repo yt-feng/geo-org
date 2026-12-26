@@ -1,6 +1,9 @@
-// All values, cities, and brands here are fictional. Samples go through the same
+import {beeSample} from './bees.mjs'
+import {peopleSample} from './particles.mjs'
+import {placeSamples} from './places.mjs'
+// Values are simulated. Samples go through the same
 // field inference and recommendation steps as an imported spreadsheet.
-const source = 'Eco GEO · 模拟数据'
+const source = '模拟数据'
 function series(header, labels, snapshots) {
   return [header, ...snapshots.flatMap(([time, ...values]) =>
     values.map((value, i) => [time, labels[i], value]))]
@@ -8,7 +11,7 @@ function series(header, labels, snapshots) {
 
 export const samples = [
   {
-    name: '新能源车销量',
+    demo:'ranked-bars', name: '新能源车销量',
     title: '凌澜如何从第五名升至第一？',
     subtitle: '六个新能源车品牌的年销量（万辆）',
     source: '模拟数据，品牌均为虚构',
@@ -27,7 +30,7 @@ export const samples = [
     ])
   },
   {
-    name: '风光发电',
+    demo:'line-story', name: '风光发电',
     title: '风电与光伏的交汇点',
     subtitle: '区域月度发电量 · 亿千瓦时',
     source,
@@ -40,7 +43,7 @@ export const samples = [
     ]
   },
   {
-    name: '音乐消费',
+    demo:'donut-race', name: '音乐消费',
     title: '从唱片到流媒体',
     subtitle: '各音乐载体占全年消费金额的比例',
     source,
@@ -56,7 +59,7 @@ export const samples = [
     ])
   },
   {
-    name: '城市通勤',
+    demo:'commute', name: '城市通勤',
     title: '轨道交通与日常通勤',
     subtitle: '横轴为轨道里程，纵轴为单程通勤时间，面积代表人口',
     source,
@@ -72,7 +75,7 @@ export const samples = [
     ]
   },
   {
-    name: '资金流向',
+    demo:'flow-network', name: '资金流向',
     title: '绿色投资流向了哪里？',
     subtitle: '各类资金投入绿色产业的金额 · 亿元',
     source,
@@ -86,7 +89,7 @@ export const samples = [
     ]
   },
   {
-    name: '收益率曲线',
+    demo:'curve-trails', name: '收益率曲线',
     title: '长短期利差如何转向？',
     subtitle: '不同期限的债券年化收益率 · %',
     source,
@@ -100,5 +103,32 @@ export const samples = [
       ['2025-09', 2.66, 2.72, 2.88, 3.01, 3.32, 3.69, 4.06, 4.48, 4.56],
       ['2025-12', 2.34, 2.48, 2.75, 2.94, 3.29, 3.58, 3.94, 4.37, 4.51]
     ])
-  }
+  },
+  {demo:'sector-swarm',...beeSample},
+  {demo:'single-swarm',name:'全市场涨跌',title:'上涨和下跌的股票各有多少？',subtitle:'每点一只股票 · 高度表示涨跌幅，面积表示市值',source:beeSample.source,
+    rows:beeSample.rows.map(([date,name,,change,cap])=>[date,name,change,cap])},
+  {demo:'scatter-trails',name:'收入与寿命',title:'收入增长，寿命同步延长吗？',subtitle:'四个地区的 24 个经济体 · 面积表示人口',source,
+    rows:[['年份','国家','大洲','人均收入（美元）','预期寿命（岁）','人口（万人）'],
+      ...Array.from({length:11},(_,t)=>Array.from({length:24},(_,k)=>{
+        const continent=['北洲','西洲','南洲','东洲'][k%4]
+        const income=480*1.19**k*(1+t*(.065+(k*13%9)*.032))
+        const life=47+Math.log(income/480)*6.3+(k*7%11)-t*.15-((k%5===1&&t===7)?4:0)
+        return [1975+5*t,continent[0]+['陆','岛','港','岸','川','山'][Math.floor(k/4)],continent,Math.round(income),+life.toFixed(1),Math.round(160*(1+k*17%23)**1.79*(1+t*.016))]
+      })).flat()]},
+  {demo:'connected-scatter',name:'经济周期路径',title:'失业率与通胀如何一起变化？',subtitle:'沿时间顺序连接两个经济体的年度观测',source,
+    rows:[['年份','国家','失业率（%）','通胀率（%）'],
+      ...[[5.3,3.1,7,2.8],[4.6,4.6,6.6,3.6],[4,6,6.3,4.6],[4.5,7,5.8,5.5],[5.2,6.5,6.2,5.9],[6,4.8,7,5.2],[6.3,3.3,7.7,4.1],[6.5,1.6,8.3,2.3],[5.9,1.3,8.1,1.5],[5.5,2,7.4,1.8]]
+        .flatMap(([a,b,c,d],i)=>[[2016+i,'海岚',a,b],[2016+i,'山屿',c,d]])]},
+  {demo:'activity-swarm',...peopleSample},
+  {demo:'rate-paths',name:'利率预期与实际',title:'降息预期是怎样改变的？',subtitle:'逐季度发布的未来一年利率路径 · %',source,
+    rows:[['发布日','目标日','预期利率（%）','实际利率（%）'],
+      ...[5.25,5.25,5.25,5,4.75,4.5,4.25,4.25,4,3.75,3.5,3.5,3.25].flatMap((r,i,all)=>{
+        const date=n=>(2023+Math.floor(n/4))+'-'+['01','04','07','10'][n%4]
+        return i>=9?[]:Array.from({length:5},(_,k)=>[date(i),date(i+k),+(r-k*[.37,.24,.16,.26,.42,.32,.16,.1,.19][i]).toFixed(2),all[i+k]])
+      })]},
+  {demo:'spread-area',name:'原油近远月价差',title:'原油近月合约何时转为升水？',subtitle:'近月减远月 · 美元／桶',source,
+    rows:[['日期','原油价差（美元）'],...[-1,-1.7,-2.4,-1.8,-.4,.5,.8,.3,-.1,-.65,-.23,.32,1.5,2.7,2.35,2.2,1.2,1.7,1.2,.4,-.3,-1.5,-.52,.7]
+      .map((v,i)=>[(2024+Math.floor(i/12))+'-'+String(i%12+1).padStart(2,'0'),v])]},
+  {demo:'geo-bubbles',...placeSamples[0]},
+  {demo:'population-pyramid',...placeSamples[1]}
 ]

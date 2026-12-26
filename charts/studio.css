@@ -34,6 +34,13 @@ input:not([type=range]),select,textarea{min-width:0;border:1px solid #d6e0dd;bor
 select{padding-right:3px}
 :focus-visible{outline:3px solid #60c8ae;outline-offset:2px}
 #sample{flex:1;min-width:0}
+#sampleCSV{font-size:12px;flex:none;margin-top:8px;gap:4px;padding:3px}
+#sampleCSV svg{width:15px}
+#chapters{margin:0 0 14px;font-size:13px;color:var(--dim)}
+#events{flex:1;min-width:0;color:var(--ink);text-overflow:ellipsis}
+#story-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+#story-settings label,#story-settings select{min-width:0}
+#story-settings select{width:100%}
 #fields{padding:7px}
 #summary{margin-top:9px;letter-spacing:.25px}
 #choices{display:grid;gap:10px;margin-top:16px}

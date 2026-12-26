@@ -23,7 +23,7 @@
   <input id="file" type="file" accept=".xlsx,.csv,.tsv,.json" hidden>
   <button id="drop"><i data-icon="upload"></i><span><b>点击上传</b> 或将文件拖到此处<small>XLSX、CSV、TSV、JSON · 最大 5 MB</small></span></button>
   <div class="line"><select id="sample" aria-label="选择示例数据"></select><button class="plain" id="fields"><i data-icon="sliders"></i>字段</button></div>
-  <div id="summary"></div>
+  <div class="line"><div id="summary"></div><button class="link" id="sampleCSV"><i data-icon="down"></i>示例 CSV</button></div>
   <p class="alert" id="warning" hidden></p>
 </section>
 <section id="formats">
@@ -52,6 +52,7 @@
     <output id="end">00:18</output>
     <button id="replay" class="plain" aria-label="从头播放" title="从头播放"><i data-icon="replay"></i></button>
   </div>
+  <label id="chapters" hidden>关键事件<select id="events" aria-label="跳转到关键事件"></select></label>
   <div id="config" class="line">
     <label>画幅<select id="aspect"><option>1:1</option><option>16:9</option><option>9:16</option></select></label>
     <label>时长<input id="duration" type="number" min="4" max="45" value="18">秒</label>
@@ -80,7 +81,12 @@
   <h2>编辑画面</h2>
   <div id="race-settings" hidden>
     <label>重点对象<select id="focus"></select></label>
-    <label>跟随图形<select id="marker"><option value="none">仅名称</option><option value="car">汽车</option></select></label>
+    <label id="car">跟随图形<select id="marker"><option value="none">仅名称</option><option value="car">汽车</option></select></label>
+  </div>
+  <div id="story-settings" hidden>
+    <label>画面注释<select id="narrate"><option value="yes">自动标注</option><option value="no">关闭</option></select></label>
+    <label id="threshold-field">突破阈值<input id="threshold" type="number" step="any" placeholder="选填，单位同原表"></label>
+    <label id="scale-field">横轴刻度<select id="scale"><option value="linear">线性</option><option value="log">对数（横轴须为正）</option></select></label>
   </div>
   <label>主标题<input id="title" required maxlength="100"></label><label>副标题与单位<input id="subtitle" maxlength="200"></label><label>数据来源<input id="source" maxlength="200"></label>
   <footer><button class="plain close" type="button">取消</button><button class="primary">应用</button></footer>
@@ -94,6 +100,8 @@
   <h2>从表格到视频</h2>
   <p><b>1　导入</b>　上传表格或粘贴数据。Excel 使用首张有数据的可见工作表。也可导入之前保存的项目 JSON。</p>
   <p><b>2　选择</b>　默认使用第一项推荐。日期、对象、指标可用于排名和趋势，来源、去向、金额可用于流向图。点「字段」检查识别结果。</p>
+  <p>选一个示例，下载「示例 CSV」，保留列名替换数据。涨跌幅填 3.5 或 3.5% 均表示 3.5%。个体迁移只需匿名 ID、时刻和状态变更。预测表每批至少两个目标日，实际值选填。</p>
+  <p>在「编辑画面」里设置重点对象和阈值。气泡散点按纵轴、地图按气泡规模检测事件；自动字幕只使用已观测到的数值。点「关键事件」可定位到对应时刻。</p>
   <p><b>3　导出</b>　可选配色、画幅和 4–45 秒时长。导入与预览留在浏览器内。点击导出后，当前项目在云端编码为短边 1080 像素、30 帧/秒的无声 MP4，最多 5,000 条绘图记录、800 KB。</p>
   <p>除非保存项目，刷新页面会清空编辑。保存的 JSON 包含所选图型的绘图数据，请妥善保管。</p>
   <footer><button id="logout" class="plain" hidden>退出导出授权</button><button class="primary close">知道了</button></footer>

@@ -3,6 +3,7 @@ import {parseText,readFile} from './import.mjs'
 import {recommend} from './recommend.mjs'
 import {createRenderer} from './draw.mjs'
 import {samples} from './samples.mjs'
+import {narrator,timeline} from './events.mjs'
 
 const $ = query => document.querySelector(query)
 const all = query => [...document.querySelectorAll(query)]
@@ -12,6 +13,14 @@ const node = (tag,value='') => {
   return el
 }
 const paths={
+  'sector-swarm':'M3 4v16m6-16v16m6-16v16M1 12h4M7 8h4m2 7h4M21 4v16m-2-10h4',
+  'single-swarm':'M12 2v20M8 6h8M5 10h14M3 14h18M8 18h8',
+  'connected-scatter':'M4 15l5-9 11 4-6 10-6-5M9 4a2 2 0 1 0 0 .01M20 8a2 2 0 1 0 0 .01',
+  'activity-swarm':'M2 7a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 17a5 5 0 1 0 10 0 5 5 0 1 0-10 0M6 15v4h4M18 9V5h-4',
+  'geo-bubbles':'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 2c-6 5-6 15 0 20m0-20c6 5 6 15 0 20M2 12h20M15 10a3 3 0 1 0 0-.01',
+  'population-pyramid':'M12 3v18M9 5h6M6 9h12M3 13h18M5 17h14M6 21h12',
+  'spread-area':'M2 12h20M2 12l5-8 6 8 5 8 4-8',
+  'rate-paths':'M2 6h6v4h6v6h8M8 6l11 3M14 10l8 3M2 6l9 14',
   help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01',
   down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   upload:'M12 16V3m-6 6 6-6 6 6M3 14v6h18v-6',
@@ -54,7 +63,29 @@ let theme='midnight',authorized=false,request,custom={},savedURL,raceOptions={}
 const racing=p=>p && !p.options?.ordered && ['ranked-bars','vertical-bars'].includes(p.templateId)
 const fields=['title','subtitle','source']
 const time=f=>'00:'+String(Math.floor(f)).padStart(2,'0')
-const roleNames={time:'时间',entity:'对象',value:'指标',x:'横轴',y:'纵轴',size:'气泡大小',group:'分组',source:'来源',target:'去向'}
+const roleNames={time:'时间 / 发布日',entity:'对象',value:'指标 / 预期',x:'横轴 / 经度',y:'纵轴 / 纬度',size:'气泡面积',group:'分组',source:'来源',target:'去向',horizon:'目标日',actual:'实际值'}
+const scatter=id=>['scatter-trails','connected-scatter'].includes(id)
+const canFocus=id=>scatter(id)||['sector-swarm','single-swarm','geo-bubbles'].includes(id)
+const canMark=id=>canFocus(id)||['line-story','spread-area','curve-trails'].includes(id)
+const hasStory=id=>canMark(id)||['rate-paths','population-pyramid','activity-swarm'].includes(id)
+const atEvent=(id,ratio)=>id==='line-story' ? .035+.895*ratio+.000001 : .06+.84*ratio+.000001
+function chapters(){
+  const select=$('#events')
+  $('#chapters').hidden=true
+  if(!project||!canMark(project.templateId))return
+  const notes=narrator(project),last=timeline(project.data).times.length-1
+  if(!notes.list.length)return
+  select.replaceChildren(new Option('跳转到关键事件 · '+notes.captions.size+' 条',''))
+  for(const [index,caption] of notes.captions){
+    select.add(new Option(caption,String(atEvent(project.templateId,index/last))))
+  }
+  $('#chapters').hidden=false
+}
+$('#events').onchange=e=>{
+  if(!e.target.value)return
+  stop();progress=Number(e.target.value);paint()
+  e.target.selectedIndex=0
+}
 
 function status(msg,download=false){
   $('#status').hidden=!msg
@@ -95,9 +126,12 @@ canvas.onclick=$('#play').onclick=()=>playing?stop():play()
 $('#replay').onclick=()=>{progress=0;play()}
 $('#seek').oninput=e=>{stop();progress=e.target.value/1000;paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+reducedMotion.addEventListener('change',e=>{if(e.matches)stop()})
 
 function refresh(){
   const disabled=!project
+  $('#chapters').hidden=true
   $('#empty').hidden=!disabled;canvas.hidden=disabled
   $('#export').disabled=disabled||!!request
   all('#stage button,#stage input,#stage select').forEach(el=>el.disabled=disabled)
@@ -111,6 +145,7 @@ function refresh(){
   canvas.width=wide?1280:720;canvas.height=tall?1280:720
   $('#spec').textContent=(wide?1920:1080)+' × '+(tall?1920:1080)+' · 30 fps'
   draw=createRenderer(project)
+  chapters()
   paint()
 }
 all('[data-theme]').forEach(btn=>btn.onclick=()=>{theme=btn.dataset.theme;refresh()})
@@ -120,7 +155,12 @@ $('#duration').onchange=()=>{stop();refresh()}
 function choose(index){
   stop()
   const choice=report.choices[index]
-  project=choice?{...choice.project}:null
+  project=choice?{...choice.project,options:{...choice.project.options}}:null
+  if(sample&&project&&index!==0&&custom.title===sample.title){
+    custom={source:sample.source}
+  }
+  if(sample&&index===0&&!custom.title&&!Object.keys(overrides).length)
+    custom={title:sample.title,subtitle:sample.subtitle,source:sample.source}
   if(racing(project))project.options={...project.options,...raceOptions}
   all('.choice').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===index))
   refresh()
@@ -148,12 +188,17 @@ function analyze(rows,example,changes={},restore=null){
     btn.onclick=()=>{
       choose(k)
       if(matchMedia('(max-width:820px)').matches)$('#stage').scrollIntoView()
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){progress=0;play()}
+      if(!reducedMotion.matches){progress=0;play()}
     }
     $('#choices').append(btn)
   })
   if(!report.choices.length)$('#choices').append(node('p','请点「字段」调整对应列后重试。'))
   $('#sample').value=String(samples.indexOf(example))
+  $('#sampleCSV').hidden=!example
+  const address=new URL(location.href)
+  if(example)address.searchParams.set('demo',example.demo)
+  else address.searchParams.delete('demo')
+  if(location.href!==address.href)history.replaceState(null,'',address)
   custom={}
   raceOptions=racing(restore)?{marker:restore.options.marker||'none'}:{}
   if(racing(restore)&&restore.options.focusEntity)raceOptions.focusEntity=restore.options.focusEntity
@@ -165,7 +210,7 @@ function analyze(rows,example,changes={},restore=null){
   }
   $('#duration').value=restore?.duration||report.choices[0]?.project.duration||8
   const steps=report.summary.timeCount-1
-  progress=steps>0 ? (racing(report.choices[0]?.project) ? .06+.84*Math.round(.8*steps)/steps :
+  progress=steps>0 ? (racing(report.choices[0]?.project)||hasStory(report.choices[0]?.id) ? atEvent(report.choices[0]?.id,Math.round(.76*steps)/steps) :
     .035+.895*Math.round(.7*steps)/steps) : .70
   choose(0)
   if(!request)status('')
@@ -174,6 +219,11 @@ const sampleSelect=$('#sample')
 sampleSelect.add(new Option('我的数据','-1'));sampleSelect.options[0].disabled=true
 samples.forEach((example,k)=>sampleSelect.add(new Option('示例 · '+example.name,String(k))))
 sampleSelect.onchange=()=>{const s=samples[+sampleSelect.value];analyze(s.rows,s)}
+$('#sampleCSV').onclick=()=>{
+  if(!sample)return
+  const csv=sample.rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+  download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),sample.demo+'.csv')
+}
 function loadProject(input){
   const saved=JSON.parse(input)
   if(saved?.version!==1||!Array.isArray(saved.data)||!saved.data.length||saved.data.length>5000)
@@ -250,14 +300,27 @@ $('#mapping form').onsubmit=e=>{
   $('#mapping').close()
 }
 $('#edit').onclick=()=>{
-  $('#race-settings').hidden=!racing(project)
-  if(racing(project)){
+  const {templateId:id,options:o}=project
+  $('#race-settings').hidden=!(racing(project)||canFocus(id))
+  $('#car').hidden=!racing(project)
+  if(!$('#race-settings').hidden){
     const focus=$('#focus')
-    focus.replaceChildren(new Option('自动跟踪最后一期的第一名',''))
+    focus.replaceChildren(new Option(racing(project)?'自动跟踪最后一期的第一名':'自动选择',''))
     for(const name of new Set(project.data.map(d=>d.entity)))focus.add(new Option(name,name))
     focus.value=project.options.focusEntity||''
     $('#marker').value=project.options.marker||'none'
   }
+  $('#story-settings').hidden=!hasStory(id)
+  $('#narrate').value=o.narrate===false?'no':'yes'
+  $('#threshold-field').hidden=!canMark(id)
+  $('#threshold').disabled=!canMark(id)
+  $('#threshold').value=o.threshold??''
+  $('#threshold').min=id==='geo-bubbles'?'0':'-1e100'
+  $('#threshold').max='1e100'
+  $('#threshold').placeholder=scatter(id)?'选填，按纵轴':id==='geo-bubbles'?'选填，按面积指标':id==='spread-area'?'默认 0':'选填，单位同原表'
+  $('#scale-field').hidden=!scatter(id)
+  $('#scale').options[1].disabled=project.data.some(d=>d.x<=0)
+  $('#scale').value=o.xScale||'linear'
   fields.forEach(k=>$('#'+k).value=project[k])
   show('#copy')
 }
@@ -268,6 +331,20 @@ $('#copy form').onsubmit=e=>{
     if($('#focus').value)raceOptions.focusEntity=$('#focus').value
     delete project.options.focusEntity
     Object.assign(project.options,raceOptions)
+  }
+  const {templateId:id,options:o}=project
+  if(hasStory(id)){
+    o.narrate=$('#narrate').value==='yes'
+    if(canFocus(id)){
+      if($('#focus').value)o.focusEntity=$('#focus').value
+      else delete o.focusEntity
+    }
+    if(canMark(id)){
+      if($('#threshold').value!=='')o.threshold=$('#threshold').valueAsNumber
+      else delete o.threshold
+    }
+    if(scatter(id))o.xScale=$('#scale').value
+    report.choices.find(c=>c.id===id).project.options={...o}
   }
   refresh();$('#copy').close()
 }
@@ -336,5 +413,7 @@ $('#auth form').onsubmit=e=>{
   if(key)encode(key)
 }
 $('#auth').onclose=()=>{$('#key').value=''}
-analyze(samples[0].rows,samples[0])
+const demo=new URLSearchParams(location.search).get('demo')
+const initial=samples.find(s=>s.demo===demo)||samples.find(s=>s.demo==='sector-swarm')
+analyze(initial.rows,initial)
 fetch(url,{cache:'no-store'}).then(r=>r.json()).then(s=>{authorized=s.authorized===true}).catch(()=>{})
