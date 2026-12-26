@@ -38,10 +38,15 @@ export function points(project){
     text(o.yLabel||'Y',L,T+18,24,ink,'left',600,W*.49)
     text((o.xLabel||'X')+(log?' · 对数轴':''),R,T+18,24,ink,'right',600,W*.49)
     if(legend)groups.forEach((g,k)=>{
-      const step=Math.min(W/groups.length,186)
+      const step=Math.min(W*(sized ? .65 : 1)/groups.length,174)
       dot(L+9+k*step,T+61,8,palette[k])
       text(g,L+28+k*step,T+61,21,soft,'left',500,step-34)
     })
+    if(sized){
+      const v=10**Math.floor(Math.log10(peak*.17)),r=maxRadius*Math.sqrt(v/peak)
+      dot(R-W*.27,T+60,r,bg,soft,1.5)
+      text(compact(v)+' · '+(o.sizeLabel||'规模'),R,T+60,21,soft,'right',500,W*.235)
+    }
     for(const v of x.ticks){
       line(X(v),top,X(v),bottom,grid,1.4)
       text(compact(v),X(v),bottom+34,22,soft,'center',400,(right-left)/6)

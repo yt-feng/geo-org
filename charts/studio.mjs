@@ -75,10 +75,9 @@ function chapters(){
   if(!project||!canMark(project.templateId))return
   const notes=narrator(project),last=timeline(project.data).times.length-1
   if(!notes.list.length)return
-  select.replaceChildren(new Option('跳转到关键事件 · '+notes.list.length+' 条',''))
-  for(const event of notes.list){
-    const {index,description,time}=event
-    select.add(new Option(time+'　'+description,String(atEvent(project.templateId,index/last))))
+  select.replaceChildren(new Option('跳转到关键事件 · '+notes.captions.size+' 条',''))
+  for(const [index,caption] of notes.captions){
+    select.add(new Option(caption,String(atEvent(project.templateId,index/last))))
   }
   $('#chapters').hidden=false
 }
@@ -127,6 +126,8 @@ canvas.onclick=$('#play').onclick=()=>playing?stop():play()
 $('#replay').onclick=()=>{progress=0;play()}
 $('#seek').oninput=e=>{stop();progress=e.target.value/1000;paint()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+reducedMotion.addEventListener('change',e=>{if(e.matches)stop()})
 
 function refresh(){
   const disabled=!project
@@ -155,6 +156,11 @@ function choose(index){
   stop()
   const choice=report.choices[index]
   project=choice?{...choice.project,options:{...choice.project.options}}:null
+  if(sample&&project&&index!==0&&custom.title===sample.title){
+    custom={source:sample.source}
+  }
+  if(sample&&index===0&&!custom.title&&!Object.keys(overrides).length)
+    custom={title:sample.title,subtitle:sample.subtitle,source:sample.source}
   if(racing(project))project.options={...project.options,...raceOptions}
   all('.choice').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===index))
   refresh()
@@ -182,7 +188,7 @@ function analyze(rows,example,changes={},restore=null){
     btn.onclick=()=>{
       choose(k)
       if(matchMedia('(max-width:820px)').matches)$('#stage').scrollIntoView()
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){progress=0;play()}
+      if(!reducedMotion.matches){progress=0;play()}
     }
     $('#choices').append(btn)
   })

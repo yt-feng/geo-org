@@ -16,13 +16,39 @@ export function events(project){
   if(o.narrate===false||['activity-swarm','population-pyramid','flow-network','force-clusters','rate-paths'].includes(id))return []
   const {rows,times}=timeline(data), result=[]
   if(times.length<2)return []
+  // In a sector film the subject is the sector, not a random ticker. Use
+  // cross-sectional medians until a security or an individual limit is set.
+  if(id==='sector-swarm'&&!o.focusEntity&&o.threshold==null){
+    const medians=rows.flatMap((batch,i)=>{
+      const bins=new Map()
+      for(const {group,value} of batch){
+        if(!bins.has(group))bins.set(group,[])
+        bins.get(group).push(value)
+      }
+      return [...bins].map(([entity,values])=>{
+        values.sort((a,b)=>a-b)
+        const k=values.length>>1
+        return {time:times[i],entity,value:values.length%2?values[k]:(values[k]+values[k-1])/2}
+      })
+    })
+    const series=events({...project,templateId:'line-story',data:medians})
+      .map(e=>({...e,description:'中位数 · '+e.description}))
+    const end=medians.filter(d=>d.time===times.at(-1)).sort((a,b)=>b.value-a.value)
+    if(end.length>1&&end[0].value>end.at(-1).value)series.push({index:times.length-1,time:times.at(-1),kind:'close',score:5,
+      description:'中位数 · '+end[0].entity+' '+fmt(end[0].value,o)+'，'+end.at(-1).entity+' '+fmt(end.at(-1).value,o)})
+    return series
+  }
+  if(id==='single-swarm'&&!o.focusEntity&&o.threshold==null){
+    const breadth=rows.map((batch,i)=>({time:times[i],entity:'上涨占比',value:100*batch.filter(d=>d.value>0).length/batch.length}))
+    return events({...project,templateId:'line-story',data:breadth,options:{threshold:50,valueSuffix:'%'}})
+  }
   const slope=id==='curve-trails'
   const val=d=>slope?d.y:id==='geo-bubbles'?d.size:d.y??d.value
   const key=d=>slope?d.x:d.entity
   const frames=rows.map(g=>new Map(g.map(d=>[key(d),val(d)])))
   const focus=o.focusEntity
   const threshold=o.threshold??(id==='spread-area'?0:undefined)
-  const label=e=>slope?e+' 年期':String(e)
+  const label=e=>slope?(e<1?compact(e*12)+' 个月期':e+' 年期'):String(e)
   const num=n=>fmt(n,o)
   const metric=['scatter-trails','connected-scatter'].includes(id)?o.yLabel:id==='geo-bubbles'?o.sizeLabel:''
   for(let i=1;i<frames.length;i++){
@@ -67,13 +93,16 @@ export function events(project){
 export function narrator(project){
   const list=events(project), captions=new Map()
   const last=timeline(project.data).times.length-1
-  const spacing=Math.max(1,Math.ceil(last*1.25/(project.duration*.84)))
-  let next=1
-  for(const event of list){
-    if(event.index<next)continue
-    captions.set(event.index,event.time+'   '+event.description)
-    next=event.index+spacing
+  const spacing=Math.max(1,Math.ceil(last*1.48/(project.duration*.84)))
+  // Reserve space for boundary crossings before spending it on minor turns.
+  const chosen=[],blocked=new Set()
+  for(const event of [...list].sort((a,b)=>b.score-a.score)){
+    if(blocked.has(event.index))continue
+    chosen.push(event)
+    for(let k=1-spacing;k<spacing;k++)blocked.add(event.index+k)
   }
+  for(const event of chosen.sort((a,b)=>a.index-b.index))
+    captions.set(event.index,event.time+'   '+event.description)
   return {list,captions,at(index){
     if(!last)return ''
     const start=Math.max(1,index-Math.min(spacing,Math.ceil(last*2/project.duration))+1)

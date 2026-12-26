@@ -49,6 +49,16 @@ test('forecast vintages expose actuals only once the target has been reached',()
   r.data[5].actual=99
   assert.throws(()=>validate(r),/不一致/)
 })
+test('sector and market chapters report their own unit of comparison',()=>{
+  const p=get('sector-swarm'),s=narrator(p)
+  assert.match(s.at(timeline(p.data).times.length-1),/中位数.*科技.*能源/)
+  for(const [i,chapter] of s.captions)assert.equal(s.at(i),chapter)
+  assert.ok(events(get('single-swarm')).every(e=>e.description.includes('上涨占比')))
+  const q=get('spread-area')
+  q.duration=12
+  const notes=narrator(q)
+  assert.ok([...notes.captions.values()].some(t=>t.includes('突破 0')))
+})
 test('no invalid coordinates, log scales, duplicates or negative sizes',()=>{
   for(const [id,patch] of [['geo-bubbles',{x:181}],['scatter-trails',{x:0}],['single-swarm',{size:-1}]]){
     const p=get(id)

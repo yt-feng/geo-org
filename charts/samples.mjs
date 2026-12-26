@@ -3,7 +3,7 @@ import {peopleSample} from './particles.mjs'
 import {placeSamples} from './places.mjs'
 // Values are simulated. Samples go through the same
 // field inference and recommendation steps as an imported spreadsheet.
-const source = 'Eco GEO · 模拟数据'
+const source = '模拟数据'
 function series(header, labels, snapshots) {
   return [header, ...snapshots.flatMap(([time, ...values]) =>
     values.map((value, i) => [time, labels[i], value]))]

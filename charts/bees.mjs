@@ -188,60 +188,31 @@ export const beeSample={
   source:'模拟行情，证券代码均为虚构',rows:sampleRows()
 }
 
-// Keep the number of labels small. Prefer a representative from each
-// sector, not the noisiest return. Never mask a neighboring point with text.
-function tagLeaders(dots,stage,layout,box,focus,circle){
-  const {R,text,line,ink,accent,bg}=stage
-  const {left,top,bottom}=box
-  const order=dots.filter(d=>d.opacity>.75&&d.r>0).sort((a,b)=>b.r-a.r)
-  const focusDot=order.find(d=>d.entity===focus)
-  const selected=new Set()
-  const labels=[]
-  for(const d of focusDot?[focusDot,...order]:order){
-    const chosen=d===focusDot
-    if(!chosen&&((focusDot&&d.entity===focus)||labels.length>=(layout.single?7:layout.groups.length)))continue
-    if(!layout.single&&selected.has(d.group))continue
-    const short=Array.from(d.entity).length<=6
-    if(!chosen&&!short)continue
-    const width=Math.max(30,Math.min(chosen?146:100,Array.from(d.entity).reduce((s,c)=>s+(/^[A-Za-z0-9]$/.test(c)?16:23),0)))
-    const r=d.r
-    if(chosen){
-      circle(d.x,d.y,r+3,accent)
-      circle(d.x,d.y,r,bg)
-      circle(d.x,d.y,Math.max(.25,r-2),accent)
-    }
-    const places=[[0,-1],[0,1],[1,0],[-1,0]]
-    let target
-    for(const [dx,dy] of places){
-      const x=d.x+dx*(r+width/2+7),y=d.y+dy*(r+19)
-      const l=x-width/2-3,h=x+width/2+3,t=y-13,b=y+13
-      if(t<top||b>bottom||l<left||h>R)continue
-      if(labels.some(a=>a.l<h&&a.h>l&&a.t<b&&a.b>t))continue
-      if(dots.some(a=>a!==d&&a.x+a.r>l&&a.x-a.r<h&&a.y+a.r>t&&a.y-a.r<b))continue
-      target={x,y,l,h,t,b}
-      break
-    }
-    if(!target&&chosen){
-      const x=Math.min(R-width/2-3,Math.max(left+width/2+3,d.x))
-      const y=d.y>(top+bottom)/2?bottom-14:top+14
-      target={x,y,l:x-width/2-3,h:x+width/2+3,t:y-13,b:y+13}
-      line(d.x,d.y,x,y,accent,1.6,[3,4])
-    }
-    if(!target)continue
-    selected.add(d.group)
-    labels.push(target)
-    text(d.entity,target.x,target.y,chosen?24:21,chosen?accent:ink,'center',700,width)
+// Fix the annotation subject for the entire film. A white rim connects
+// every label to one representative, even inside a dense swarm.
+function representatives(data,single,focus){
+  const byLane=new Map()
+  for(const d of data){
+    const name=single?'':d.group
+    if(!byLane.has(name))byLane.set(name,new Map())
+    const weights=byLane.get(name)
+    weights.set(d.entity,Math.max(weights.get(d.entity)??0,d.size??1))
   }
+  return [...byLane.values()].map(weights=>{
+    const names=[...weights].sort((a,b)=>b[1]-a[1])
+    return weights.has(focus)?focus:names[0][0]
+  })
 }
 
 export function bees(project){
   const o=project.options??{}
   const {rows}=timeline(project.data)
+  const reps=representatives(project.data,project.templateId==='single-swarm',o.focusEntity)
   let layout,lastWidth,lastHeight
   const yFormat=v=>(o.valuePrefix||'')+compact(v)+(o.valueSuffix||'')
   return (ctx,p,stage)=>{
     const {L,T,R,B,W,H,wide,ink,soft,grid,accent,palette,text,line,u}=stage
-    const top=T+84,left=L+(wide?122:94),bottom=B-55
+    const top=T+113,left=L+(wide?122:94),bottom=B-55
     if(!layout||W!==lastWidth||H!==lastHeight){
       layout=swarmLayout(project,{left,top,right:R,bottom})
       lastWidth=W;lastHeight=H
@@ -253,9 +224,12 @@ export function bees(project){
       ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()
     }
     const actual=rows[Math.floor(u*(rows.length-1)+1e-9)]
-    const positive=actual.filter(d=>d.value>0).length
-    const negative=actual.filter(d=>d.value<0).length
-    const breadth=actual.length-positive-negative
+    // Counts follow the marks during a tween. At observation times they
+    // exactly recover the cross-section, including entrants and exits.
+    const visible=dots.filter(d=>d.opacity>=.5)
+    const positive=visible.filter(d=>d.value>0).length
+    const negative=visible.filter(d=>d.value<0).length
+    const breadth=visible.length-positive-negative
     const step=Math.min(W*.133,181)
     for(const [k,label] of ['上涨 '+positive,'下跌 '+negative,'持平 '+breadth].entries()){
       text(label,L+k*step,T+32,wide?29:25,single?[palette[0],palette[1],soft][k]:ink,'left',700,step-8)
@@ -280,21 +254,34 @@ export function bees(project){
       line(left,y(threshold),R,y(threshold),accent,2,[9,6])
     }
     if(single){
-      text('全部 '+actual.length+' 个对象',center(0),B-15,26,soft,'center',500)
+      text('全部 '+visible.length+' 个对象',center(0),B-15,26,soft,'center',500)
     }else groups.forEach((group,i)=>{
       line(center(i)-band*.4,bottom+9,center(i)+band*.4,bottom+9,palette[i],3)
       text(group,center(i),B-15,wide?29:25,ink,'center',500,band*.95)
     })
+    const marked=dots.filter(d=>d.entity===reps[d.group]&&d.opacity>0&&d.r>0)
+    for(const d of marked){
+      const x=center(d.group),ty=top-22,chosen=d.entity===o.focusEntity
+      ctx.globalAlpha=d.opacity
+      const c=chosen?accent:ink
+      text(d.entity+(single?'  '+yFormat(d.value):''),x,ty,23,c,'center',700,band*.95)
+      line(x,ty+18,d.x,d.y,chosen?accent:soft,1.3,[4,6])
+    }
     for(const d of dots){
       if(!d.r)continue
       ctx.globalAlpha=d.opacity*.91
       circle(d.x,d.y,d.r,color(d))
     }
+    for(const d of marked){
+      ctx.globalAlpha=d.opacity
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r+.6,0,Math.PI*2)
+      ctx.strokeStyle=d.entity===o.focusEntity?accent:ink;ctx.lineWidth=2.4;ctx.stroke()
+    }
     ctx.globalAlpha=1
-    tagLeaders(dots,stage,layout,{top,left,bottom},o.focusEntity,circle)
     const focused=actual.find(d=>d.entity===o.focusEntity)
     return focused
       ?o.focusEntity+'  '+yFormat(focused.value)
-      :'共 '+actual.length+' 个对象，'+positive+' 个高于零线，'+negative+' 个低于零线'
+      :single?'上涨占比   '+compact(positive*100/Math.max(1,visible.length))+'%'
+        :'白圈标示各行业代表股'+(sized?'，按全期最高市值选取':'')
   }
 }
