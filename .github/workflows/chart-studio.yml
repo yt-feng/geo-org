@@ -1,0 +1,41 @@
+name: Chart studio
+on:
+  pull_request:
+    paths:
+      - 'charts/**'
+      - 'api/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/chart*'
+      - '.github/workflows/chart-studio.yml'
+      - 'vercel.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chart-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Test file import, recommendation and export API
+        run: node --test tests/chart-*.test.mjs
+      - name: Draw and verify all recommendations in three aspect ratios
+        run: node tests/chart-cloud.mjs
+      - name: Upload gallery contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: chart-studio-preview
+          path: .artifacts/chart-preview.png
+          if-no-files-found: error
+          retention-days: 7

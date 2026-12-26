@@ -51,7 +51,7 @@ class BuildTests(unittest.TestCase):
     self.assertGreater(len(page.select('a[href*="/blog/articles/"]')),0)
  def test_tracker_coverage_and_source_exclusion(self):
   for path,s in self.pages.items():
-   expected=0 if path.startswith(('observatory/','monitor/')) else 1
+   expected=0 if path.startswith(('observatory/', 'charts/', 'monitor/')) else 1
    self.assertEqual(len(s.select('script[src="/assets/analytics.js"]')),expected,path)
   for name in ['scripts','tests','analytics-service','monitor-service','advisor-service','contact-service','.github','ARCHITECTURE.md','requirements.txt','vercel.json','site-build-report.json']:
    self.assertFalse((OUT/name).exists(),name)
