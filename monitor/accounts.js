@@ -190,9 +190,13 @@ async function save(form, submitter, {api, user, token, setupToken}) {
   }
   const result = {message:''};
   switch (action) {
-    case 'login':
-      await api('/auth/login', {email,password});
+    case 'login': {
+      const session = await api('/auth/login', {email,password,projects:true});
+      if (session?.user && Array.isArray(session.initial?.projects)) {
+        result.initialSession = {user:session.user, initial:session.initial};
+      }
       break;
+    }
     case 'setup':
       await api('/auth/setup', {token:setupToken,email,password,workspace_name:name,monthly_limit});
       break;
@@ -327,6 +331,6 @@ export function bindAccounts(root, {user, api, done, token, setupToken, toast}) 
     if (!user && (token || setupToken)) history.replaceState(null, '', location.pathname + location.search);
     form.reset();
     if (result.message) toast(result.message);
-    await done();
+    await done(result.initialSession);
   });
 }

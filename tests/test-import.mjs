@@ -22,6 +22,7 @@ const batch = (rows=[row],extra={}) => ({source,project,rows,...extra});
 
 async function fixture(t) {
   const db = new DatabaseSync(':memory:');
+  const reads=[];
   db.exec(schema);
   db.exec(schema);
   const forbidden = t.mock.fn(() => { throw Error('Unexpected external call or scheduled work'); });
@@ -34,7 +35,11 @@ async function fixture(t) {
       return {
         bind(...v) {args=v; return this;},
         first() {return stmt.get(...args) ?? null;},
-        all() {return {results:stmt.all(...args)};},
+        all() {
+          const results=stmt.all(...args);
+          reads.push(results.length);
+          return {results};
+        },
         run() {return {meta:{changes:stmt.run(...args).changes}};},
       };
     },
@@ -73,7 +78,7 @@ async function fixture(t) {
     return (await call('/auth/accept',{token,password:crypto.randomUUID()})).cookie;
   }
   function count(table) {return db.prepare('SELECT count(*) AS n FROM '+table).get().n;}
-  return {db,env,owner,call,add,count,workspace:setup.user.workspace_id};
+  return {db,env,owner,call,add,count,reads,workspace:setup.user.workspace_id};
 }
 
 test('80 historical cells import in small batches without any provider secret, job or quota', async t=>{
@@ -267,8 +272,8 @@ test('overlapping submissions converge on one project and one record per day, qu
   assert.equal(count('imported_answers'),10);
 });
 
-test('compact archive reads 400 cells in three requests, with stable cursors and exact content', async t=>{
-  const {call}=await fixture(t);
+test('compact archive returns 400 exact cells in one request using two bounded reads', async t=>{
+  const {call,reads}=await fixture(t);
   const rows=Array.from({length:400},(_,i)=>({
     day:'2026-01-0'+(1+Math.floor(i/80)),platform:project.platforms[i%8],
     query:project.questions[Math.floor(i/8)%10],sourceId:i,
@@ -282,19 +287,11 @@ test('compact archive reads 400 cells in three requests, with stable cursors and
   let id;
   for(let i=0;i<400;i+=20)({id}=await call(route,batch(rows.slice(i,i+20))));
   const url='/projects/'+id+'/tasks?compact=1';
-  const all=[],sizes=[];
-  let cursor='';
-  do {
-    const page=await call(url+cursor);
-    sizes.push(page.tasks.length);
-    assert.ok(sizes.length<=3);
-    assert.ok(page.tasks.every((r,i)=>!i||r.seq<page.tasks[i-1].seq));
-    all.push(...page.tasks);
-    if(page.before!==null)assert.equal(page.before,all.at(-1).seq);
-    cursor=page.before?'&before='+page.before:'';
-    if(sizes.length===1)await call(route,batch([{...row,day:'2026-01-06',sourceId:400}]));
-  } while(cursor);
-  assert.deepEqual(sizes,[150,150,100]);
+  const {tasks:all,before}=await call(url);
+  assert.deepEqual(reads.splice(0),[200,200]);
+  assert.equal(before,null);
+  assert.equal(all.length,400);
+  assert.ok(all.every((r,i)=>!i||r.seq<all[i-1].seq));
   assert.equal(new Set(all.map(t=>t.id)).size,400);
   assert.equal(all.filter(r=>r.contentKind==='full').length,360);
   assert.equal(all.filter(r=>r.contentKind==='summary').length,20);
@@ -303,18 +300,51 @@ test('compact archive reads 400 cells in three requests, with stable cursors and
     assert.equal(task.large,0);
     assert.deepEqual(Object.fromEntries(Object.keys(rows[i]).map(key=>[key,task[key]])),rows[i]);
   }
-  const filtered=await call(url+'&from=2026-01-02&to=2026-01-02');
+  for(const n of [199,200,201]){
+    const last=await call(url+'&before='+all[n].seq);
+    assert.deepEqual(reads.splice(0),n<=200?[n]:[200,n-200]);
+    assert.equal(last.before,null);
+    assert.deepEqual(last.tasks,all.slice(0,n).reverse());
+  }
+  const filtered=await call(url+'&from=2026-01-02&to=2026-01-04');
   assert.equal(filtered.before,null);
-  assert.deepEqual(filtered.tasks,all.slice(80,160).reverse());
-  const last=await call(url+'&before='+all[150].seq);
-  assert.equal(last.tasks.length,150);
-  assert.equal(last.before,null);
-  assert.deepEqual(last.tasks,all.slice(0,150).reverse());
+  assert.deepEqual(filtered.tasks,all.slice(80,320).reverse());
   assert.deepEqual((await call(url+'&before='+all[0].seq)).tasks,[]);
+  const legacy=await call('/projects/'+id+'/tasks');
+  assert.deepEqual(legacy.tasks,all.slice(-20).reverse());
+  assert.equal(legacy.before,legacy.tasks.at(-1).seq);
+});
+
+test('compact archive stops at 400, excludes later inserts and keeps the last sequence as cursor',async t=>{
+  const {call,reads}=await fixture(t);
+  const rows=Array.from({length:403},(_,i)=>({...row,day:'2026-01-0'+(1+Math.floor(i/80)),
+    platform:project.platforms[i%8],query:project.questions[Math.floor(i/8)%10],sourceId:i}));
+  let id;
+  for(let i=0;i<400;i+=20)({id}=await call(route,batch(rows.slice(i,i+20))));
+  await call(route,batch([rows[400]]));
+  const url='/projects/'+id+'/tasks?compact=1';
+  const page=await call(url);
+  assert.deepEqual(reads.splice(0),[200,200]);
+  assert.deepEqual(page.tasks.map(t=>t.sourceId),Array.from({length:400},(_,i)=>400-i));
+  assert.equal(page.before,page.tasks.at(-1).seq);
+  await call(route,batch([rows[401]]));
+  const tail=await call(url+'&before='+page.before);
+  assert.deepEqual(tail.tasks.map(t=>t.sourceId),[0]);
+  assert.equal(tail.before,null);
+  assert.deepEqual(reads.splice(0),[1]);
+  await call(route,batch([{...rows[402],answer:'x'.repeat(50001)}]));
+  const preview=await call(url);
+  assert.deepEqual(reads.splice(0),[200]);
+  assert.equal(preview.tasks[0].large,1);
+  assert.equal(preview.before,preview.tasks.at(-1).seq);
+  const rest=await call(url+'&before='+preview.before);
+  assert.deepEqual(reads.splice(0),[200,3]);
+  assert.equal(rest.before,null);
+  assert.deepEqual([...preview.tasks,...rest.tasks].map(t=>t.sourceId),rows.map(t=>t.sourceId).reverse());
 });
 
 test('compact paging budgets actual UTF-8 bytes, preserving previews and full detail on large rows', async t=>{
-  const {call}=await fixture(t);
+  const {call,reads}=await fixture(t);
   const rows=Array.from({length:24},(_,i)=>({...row,query:project.questions[i%10],
     platform:project.platforms[Math.floor(i/10)],sourceId:i,
     answer:i===23?'🍵'.repeat(90000):'汉'.repeat(35000),
@@ -341,6 +371,19 @@ test('compact paging budgets actual UTF-8 bytes, preserving previews and full de
     assert.equal(complete.answer,rows[i].answer);
     assert.deepEqual(complete.refs,rows[i].refs);
   }
+  // Put a full batch of small cells ahead of the byte-limited batch. Its
+  // abbreviated second read must advance exactly to the last delivered cell.
+  const firstSize=reads[0];
+  const small=Array.from({length:200},(_,i)=>({...row,day:'2026-01-0'+(6+Math.floor(i/80)),
+    platform:project.platforms[i%8],query:project.questions[Math.floor(i/8)%10],sourceId:i+24}));
+  for(let i=0;i<200;i+=20)await call(route,batch(small.slice(i,i+20)));
+  reads.length=0;
+  const joined=await call(path);
+  assert.deepEqual(reads,[200,firstSize]);
+  assert.equal(joined.before,joined.tasks.at(-1).seq);
+  assert.deepEqual(joined.tasks.slice(200),tasks.slice(-firstSize).reverse());
+  const next=await call(path+'&before='+joined.before);
+  assert.equal(next.tasks[0].sourceId,23-firstSize);
 });
 
 test('public archive projection leaves the persisted source, original configuration and import ID intact',async t=>{

@@ -76,7 +76,7 @@ export async function standalone(markup,styles,name){
 }
 export async function exportBrief(article,p){
   const styles=await Promise.all(['base','diagnosis','evidence','brief','library'].map(async name=>{
-    const res=await fetch(new URL(name+'.css',import.meta.url));
+    const res=await fetch(new URL('/monitor/'+name+'.css',import.meta.url));
     if(!res.ok)throw Error('下载样式失败，请稍后重试');
     return res.text();
   }));

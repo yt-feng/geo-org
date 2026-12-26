@@ -1,7 +1,8 @@
-// Bound the database result before transferring it. Do not load a page of 150
+// Bound the database result before transferring it. Do not load hundreds of
 // one-megabyte records into the Worker just to discard most of them there.
 const PAGE_BYTES = 1750000;
 const PAGE_ROWS = 150;
+export const ARCHIVE_ROWS = 200;
 
 function pageSQL(archive) {
   // These identifiers are fixed, never supplied by the request. json_quote
@@ -29,7 +30,7 @@ const archiveSQL = pageSQL(true);
 const taskSQL = pageSQL(false);
 
 export async function readPage(db,project,before,from,to,compact,archive=false) {
-  const limit = compact ? PAGE_ROWS : 20;
+  const limit = !compact ? 20 : archive ? ARCHIVE_ROWS : PAGE_ROWS;
   // One lookahead key avoids a final empty request in compact mode. The first
   // row is always admitted so an oversized item cannot strand the cursor.
   const {results} = await db.prepare(archive ? archiveSQL : taskSQL)

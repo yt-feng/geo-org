@@ -1,37 +1,58 @@
-// Client-side, vector PDF. The renderer and font are fetched only on download.
+// Client-side vector PDF. Prepare the common font only for an open report.
 // No prompts, article text or account information leave the browser.
 const ink='#173A37',teal='#14695D',muted='#4C6761',warm='#B15121',rule='#D3E2DB',tint='#EFF6F2';
 const two=n=>String(n).padStart(2,'0');
-let resources;
-function assets(){
-  if(resources)return resources;
-  const engine=new Promise((resolve,reject)=>{
-    if(globalThis.jspdf?.jsPDF)return resolve(globalThis.jspdf.jsPDF);
+const asset=name=>new URL('/monitor/pdf-assets/'+name,import.meta.url);
+class NeedsFullFont extends Error {}
+let engine;
+const fonts=new Map();
+function loadEngine(){
+  if(globalThis.jspdf?.jsPDF)return Promise.resolve(globalThis.jspdf.jsPDF);
+  return engine??=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src=new URL('./pdf-assets/jspdf.umd.min.js',import.meta.url).href;
+    script.src=asset('jspdf.umd.min.js').href;
     script.onload=()=>globalThis.jspdf?.jsPDF?resolve(globalThis.jspdf.jsPDF):reject(Error('PDF 引擎未就绪'));
     script.onerror=()=>reject(Error('PDF 引擎未加载，请重试'));
     document.head.append(script);
-  });
-  const font=fetch(new URL('./pdf-assets/NotoSansSC.ttf',import.meta.url)).then(async res=>{
+  }).catch(error=>{engine=null;throw error;});
+}
+function loadFont(name){
+  if(!fonts.has(name))fonts.set(name,fetch(asset(name)).then(async res=>{
     if(!res.ok)throw Error('下载中文字体失败，请重试');
     const bytes=new Uint8Array(await res.arrayBuffer());
     if(bytes.length<1000||bytes[0]||bytes[1]!==1)throw Error('中文字体未就绪，请重试');
     let binary='';
     for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return binary;
-  });
-  return resources=Promise.all([engine,font]).catch(error=>{resources=null;throw error;});
+  }).catch(error=>{fonts.delete(name);throw error;}));
+  return fonts.get(name);
+}
+const compactFont='report-sc-v1.ttf';
+const fullFont='NotoSansSC.ttf';
+export function preparePdf(){
+  const conn=navigator.connection;
+  if(conn?.saveData||/2g/.test(conn?.effectiveType))return;
+  // Speculation never blocks online reading. A click shares in-flight loads.
+  Promise.all([loadEngine(),loadFont(compactFont)]).catch(()=>{});
 }
 export async function downloadPdf(book,isCurrent=()=>true){
-  const [engine,font]=await assets();
+  const [Engine,compact]=await Promise.all([loadEngine(),loadFont(compactFont).catch(()=>null)]);
   if(!isCurrent())return;
-  const doc=makePdf(book,engine,font);
+  let doc;
+  if(compact){
+    try{doc=makePdf(book,Engine,compact,true);}
+    catch(e){if(!(e instanceof NeedsFullFont))throw e;}
+  }
+  if(!doc){
+    const font=await loadFont(fullFont);
+    if(!isCurrent())return;
+    doc=makePdf(book,Engine,font);
+  }
   const file=[book.name,'eco-geo.org',book.from,book.to].filter(Boolean).join('-').replace(/[^\p{N}\p{L}.-]+/gu,'_').slice(0,136);
   doc.save(file+'.pdf');
 }
 
-export function makePdf(book,Engine,font){
+export function makePdf(book,Engine,font,compact=false){
   const doc=new Engine({unit:'pt',format:'a4',compress:true,putOnlyUsedFonts:true,precision:3});
   doc.addFileToVFS('NotoSansSC.ttf',font);
   doc.addFont('NotoSansSC.ttf','NotoSansSC','normal');
@@ -47,6 +68,7 @@ export function makePdf(book,Engine,font){
   function glyph(c){
     if(!widths.has(c)){
       const valid=face.characterToGlyph(c.codePointAt(0));
+      if(!valid&&compact&&c.length===1)throw new NeedsFullFont();
       const char=valid&&c.length===1?c:'□';
       widths.set(c,{char,w:doc.getStringUnitWidth(char)});
     }
