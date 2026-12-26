@@ -1,0 +1,11 @@
+{
+  "name": "eco-geo-publishing",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": { "test:charts": "node --test tests/chart-*.test.mjs" },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.80",
+    "@expo-google-fonts/noto-sans-sc": "0.4.4"
+  },
+  "optionalDependencies": { "@ffmpeg-installer/linux-x64": "4.1.0" }
+}

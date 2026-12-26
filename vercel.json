@@ -1,5 +1,6 @@
 {
   "headers": [
+    {"source":"/charts/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"}]},
     {"source":"/jianong/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive, nosnippet"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://brain-api.eco-geo.org; connect-src 'self' https://brain-api.eco-geo.org; frame-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"}]},
     {"source":"/package-advisor/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive, nosnippet"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://recommend.eco-geo.org https://metrics.eco-geo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' mailto:"}]},
     {"source":"/package-advisor/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive, nosnippet"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://recommend.eco-geo.org https://metrics.eco-geo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' mailto:"}]},
@@ -10,7 +11,8 @@
   "redirects":[{"source":"/jianong","destination":"https://jianong.eco-geo.org/","permanent":false},{"source":"/jianong/:path*","destination":"https://jianong.eco-geo.org/:path*","permanent":false}],
   "$schema":"https://openapi.vercel.sh/vercel.json",
   "framework":null,
-  "installCommand":"pip3 install --disable-pip-version-check --target .build-deps -r build-requirements.txt",
+  "functions":{"api/chart-render.mjs":{"maxDuration":300,"includeFiles":"node_modules/{@ffmpeg-installer/linux-x64/ffmpeg,@expo-google-fonts/noto-sans-sc/{400Regular,700Bold}/*.ttf,@napi-rs/canvas-linux-x64-gnu/*.node}"}},
+  "installCommand":"pip3 install --disable-pip-version-check --target .build-deps -r build-requirements.txt && npm ci --no-audit --no-fund",
   "buildCommand":"PYTHONPATH=.build-deps python3 scripts/build_site.py",
   "outputDirectory":"_site"
 }

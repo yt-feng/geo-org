@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动态图表工作室 · Eco GEO</title>
+  <meta name="description" content="导入表格，按数据特征推荐动态呈现方式，预览并云端导出 MP4 视频。">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/charts/studio.css">
+  <script type="module" src="/charts/studio.mjs"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/" aria-label="Eco GEO 首页"><img src="/logo.svg" alt="">Eco GEO</a>
+  <h1>动态图表工作室</h1>
+  <button id="help" class="plain" aria-label="使用说明"><i data-icon="help"></i><span>使用说明</span></button>
+  <button id="export" class="primary" disabled><i data-icon="down"></i><span>导出 MP4</span></button>
+</nav></header>
+<main>
+<section id="data">
+  <div class="line"><h2>数据集</h2><button id="paste" class="link"><i data-icon="paste"></i>粘贴数据</button></div>
+  <input id="file" type="file" accept=".xlsx,.csv,.tsv,.json" hidden>
+  <button id="drop"><i data-icon="upload"></i><span><b>点击上传</b> 或将文件拖到此处<small>XLSX、CSV、TSV、JSON · 最大 5 MB</small></span></button>
+  <div class="line"><select id="sample" aria-label="选择示例数据"></select><button class="plain" id="fields"><i data-icon="sliders"></i>字段</button></div>
+  <div id="summary"></div>
+  <p class="alert" id="warning" hidden></p>
+</section>
+<section id="formats">
+  <div class="line"><h2>推荐呈现方式</h2><span id="count"></span></div>
+  <div id="choices"></div>
+</section>
+<section id="stage">
+  <div class="line">
+    <h2>动画预览</h2>
+    <div class="spacer"></div>
+    <div id="palette" aria-label="配色">
+      <button aria-label="午夜蓝" data-theme="midnight" title="午夜蓝"></button>
+      <button aria-label="松石绿" data-theme="forest" title="松石绿"></button>
+      <button aria-label="米白纸" data-theme="paper" title="米白纸"></button>
+    </div>
+    <button id="edit" class="plain"><i data-icon="edit"></i>编辑文案</button>
+  </div>
+  <div id="mat">
+    <canvas id="preview" aria-label="动态图表，点击播放或暂停"></canvas>
+    <p id="empty" hidden>请先调整字段，选择要展示的数值。</p>
+  </div>
+  <div class="line" id="player">
+    <button id="play" class="round" aria-label="播放"><i data-icon="play"></i></button>
+    <output id="elapsed">00:00</output>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="进度">
+    <output id="end">00:18</output>
+    <button id="replay" class="plain" aria-label="从头播放" title="从头播放"><i data-icon="replay"></i></button>
+  </div>
+  <div id="config" class="line">
+    <label>画幅<select id="aspect"><option>1:1</option><option>16:9</option><option>9:16</option></select></label>
+    <label>时长<input id="duration" type="number" min="4" max="45" value="18">秒</label>
+    <span id="spec"></span>
+    <div class="spacer"></div>
+    <button class="plain" id="save"><i data-icon="save"></i>保存项目</button>
+  </div>
+</section>
+</main>
+<div id="status" hidden role="status"><span></span><a id="again" hidden>再次下载</a><button class="plain" aria-label="关闭">×</button></div>
+<dialog id="mapping">
+  <form><div class="line"><h2>数据与字段</h2><button type="button" class="plain close">关闭</button></div>
+  <p>预览前 5 行。如识别有误，调整对应列后重新推荐。</p>
+  <div class="scroll"><table id="table"></table></div>
+  <p id="series"></p>
+  <div id="roles"></div>
+  <footer><button type="button" id="reset" class="plain">恢复自动识别</button><button class="primary">重新推荐</button></footer>
+  </form>
+</dialog>
+<dialog id="pasteBox"><form>
+  <h2>粘贴数据</h2><p>直接复制表格，首行保留列名。也可以粘贴 CSV 或 JSON 数组。</p>
+  <textarea autofocus required rows="9" placeholder="年份,品牌,销量&#10;2024,星屿,45&#10;2025,星屿,72"></textarea>
+  <p class="alert" hidden></p><footer><button class="plain close" type="button">取消</button><button class="primary">分析数据</button></footer>
+</form></dialog>
+<dialog id="copy"><form>
+  <h2>编辑文案</h2>
+  <label>主标题<input id="title" required maxlength="100"></label><label>副标题与单位<input id="subtitle" maxlength="200"></label><label>数据来源<input id="source" maxlength="200"></label>
+  <footer><button class="plain close" type="button">取消</button><button class="primary">应用</button></footer>
+</form></dialog>
+<dialog id="auth"><form>
+  <h2>授权云端导出</h2><p>首次使用需输入导出密钥，本浏览器将保留 30 天授权。仅提交当前图表字段和设置，视频生成后自动下载。</p>
+  <label>导出密钥<input id="key" type="password" autocomplete="off" required autofocus></label>
+  <p class="alert" hidden></p><footer><button type="button" class="plain close">取消</button><button class="primary">生成 MP4</button></footer>
+</form></dialog>
+<dialog id="guide">
+  <h2>从表格到视频</h2>
+  <p><b>1　导入</b>　上传表格或粘贴数据。Excel 使用首张有数据的可见工作表。也可导入之前保存的项目 JSON。</p>
+  <p><b>2　选择</b>　默认使用第一项推荐。日期、对象、指标可用于排名和趋势，来源、去向、金额可用于流向图。点「字段」检查识别结果。</p>
+  <p><b>3　导出</b>　可选配色、画幅和 4–45 秒时长。导入与预览留在浏览器内。点击导出后，当前项目在云端编码为短边 1080 像素、30 帧/秒的无声 MP4，最多 5,000 条绘图记录、800 KB。</p>
+  <p>除非保存项目，刷新页面会清空编辑。保存的 JSON 包含所选图型的绘图数据，请妥善保管。</p>
+  <footer><button id="logout" class="plain" hidden>退出导出授权</button><button class="primary close">知道了</button></footer>
+</dialog>
+</body>
+</html>
