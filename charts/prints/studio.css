@@ -1,0 +1,48 @@
+#prints{grid-template-columns:minmax(315px,29%) minmax(0,1fr);grid-template-areas:"editor preview" "library library";grid-template-rows:auto auto}
+#printEditor{grid-area:editor;align-self:stretch}
+#printCanvas{grid-area:preview;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+#printLibrary{grid-area:library}
+#printDrop{width:100%;color:var(--green);background:var(--tint);padding:13px 3px;border:1px dashed #77afa2;margin:14px auto;font-size:13px}
+#printDrop:hover,#printDrop.over{background:#def5eb}
+#printInput{font:14px/1.65 "SFMono-Regular",Consolas,monospace;tab-size:10;margin:6px auto 2px;background:#fcfdfd}
+#printHint,#printCanvas .line:last-child,#printCount,#printState{font-size:13px;color:var(--dim);font-weight:400}
+#printEditor>label{margin-top:12px;white-space:nowrap;color:var(--dim)}
+#printEditor>label input{width:100%}
+#motionData{margin-top:8px}
+#printMat{position:relative;margin:16px auto;width:100%;background:#edf1f0;padding:8px;border-radius:6px}
+#printPreview{display:block;width:100%;height:auto;aspect-ratio:5/3;box-shadow:0 1px 6px #14292210}
+#printError{display:grid;place-content:center;aspect-ratio:5/3;overflow-wrap:anywhere;width:100%;background:#fdf9f4;color:#8a401c;padding:24px}
+#printGroups,#printThemes,#printChoices{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#printChoices:not(:empty){margin-top:8px}
+#printThemes i{width:10px;height:10px;border-radius:50%}
+#printGroups{gap:12px;margin:14px 0}
+#printThemes button,#printGroups button,#printChoices button{font-size:13px;font-weight:500;padding:6px 9px}
+#prints button[aria-pressed=true],#printChoices button{color:var(--green);background:var(--tint)}
+#prints button:hover{color:var(--green);background:#e7f4ee}
+#printFind{width:min(180px,47%)}
+#printList{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px}
+#printList button{display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);padding:10px 6px;font-weight:500;font-size:13px}
+#printList button[aria-pressed=true]{border-color:var(--green)}
+#printList img{display:block;width:100%;height:auto;aspect-ratio:5/3}
+@media(max-width:1050px){
+  #printCanvas{align-self:start}
+  #printThemes button{padding:5px}
+  #printCanvas .line{flex-wrap:wrap}
+}
+@media(max-width:820px){
+  #prints{display:grid;grid-template-columns:100%;grid-template-areas:"preview" "editor" "library"}
+  #printMat{margin:10px auto;padding:3px}
+  #printCanvas .line:last-child{font-size:11px}
+  #printThemes button{gap:4px}
+  #printInput{height:124px}
+  #printGroups{gap:3px}
+  #printList{gap:7px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
+@media(max-width:600px){
+  nav{gap:8px}
+  nav h1{display:none}
+  nav .brand{margin-right:auto}
+  #pngSave i{display:none}
+  #printCanvas .line:last-child span:last-child{display:none}
+}
+@media(max-width:360px){#still{margin-right:auto}}

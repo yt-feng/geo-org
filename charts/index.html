@@ -8,16 +8,20 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <link rel="icon" href="/logo.svg">
   <link rel="stylesheet" href="/charts/studio.css">
+  <link rel="stylesheet" href="/charts/prints/studio.css">
   <script type="module" src="/charts/studio.mjs"></script>
 </head>
 <body>
 <header><nav>
   <a class="brand" href="/" aria-label="Eco GEO 首页"><img src="/logo.svg" alt="">Eco GEO</a>
   <h1>动态图表工作室</h1>
+  <button id="still" class="link">一键出图</button>
+  <button id="svgSave" class="plain" hidden disabled>下载 SVG</button>
+  <button id="pngSave" class="primary" hidden disabled><i data-icon="down"></i>下载 PNG</button>
   <button id="help" class="plain" aria-label="使用说明"><i data-icon="help"></i><span>使用说明</span></button>
   <button id="export" class="primary" disabled><i data-icon="down"></i><span>导出 MP4</span></button>
 </nav></header>
-<main>
+<main id="motionStudio">
 <section id="data">
   <div class="line"><h2>数据集</h2><button id="paste" class="link"><i data-icon="paste"></i>粘贴数据</button></div>
   <input id="file" type="file" accept=".xlsx,.csv,.tsv,.json" hidden>
@@ -61,6 +65,35 @@
     <button class="plain" id="save"><i data-icon="save"></i>保存项目</button>
   </div>
 </section>
+</main>
+<main id="prints" hidden>
+  <section id="printEditor">
+    <div class="line"><h2>图表数据</h2><button id="loadExample" class="link">载入示例</button></div>
+    <button id="printDrop"><i data-icon="upload"></i>导入 XLSX、CSV、TSV 或 JSON</button>
+    <input id="printFile" type="file" accept=".xlsx,.csv,.tsv,.json" hidden>
+    <div class="line"><label for="printInput" id="printState">示例数据</label><button id="autoPrint" class="link">自动选图</button></div>
+    <textarea id="printInput" spellcheck="false" wrap="off" rows="7" placeholder="在这里粘贴表格，首行为列名" aria-describedby="printHint"></textarea>
+    <p id="printHint"></p>
+    <div id="printChoices" aria-label="可用图型"></div>
+    <label>标题<input id="printTitle" maxlength="66" placeholder="图表标题"></label>
+    <label>图注<input id="printSource" maxlength="120" placeholder="单位、数据来源或说明"></label>
+    <button id="motionData" class="link" hidden>使用视频工作室的数据</button>
+  </section>
+  <section id="printCanvas">
+    <div class="line"><h2 id="printName"></h2><div id="printThemes" aria-label="配色"></div></div>
+    <div id="printMat">
+      <img id="printPreview" alt="">
+      <div id="printError" role="alert" hidden></div>
+    </div>
+    <div class="line"><span id="printSize">PNG · 2400 × 1440　SVG · 矢量图</span><span>数据仅在本页处理</span></div>
+  </section>
+  <section id="printLibrary">
+    <div class="line"><h2>图表模板 <span id="printCount"></span></h2>
+      <input id="printFind" type="search" placeholder="搜索图型" aria-label="搜索图型">
+    </div>
+    <div id="printGroups" aria-label="模板分类"></div>
+    <div id="printList"></div>
+  </section>
 </main>
 <div id="status" hidden role="status"><span></span><a id="again" hidden>再次下载</a><button class="plain" aria-label="关闭">×</button></div>
 <dialog id="mapping">
