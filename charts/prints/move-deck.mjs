@@ -493,7 +493,8 @@ function rangeLine(g){
   g.line(x(pointer),78,x(pointer),485,g.muted,1.7,'6 7')
   trace(g,data.map((r,i)=>[x(i),y(r.at(-1))]),travel,g.c[1])
   const [lo,hi]=data[k]
-  g.focus(g.rows[k][0],g.f(data[k].at(-1)),g.head.at(-1)+' · 区间 '+g.f(lo)+' 至 '+g.f(hi))
+  const tag=g.series||g.t>=.97?'最宽区间':'区间'
+  g.focus(g.rows[k][0],g.f(data[k].at(-1)),g.head.at(-1)+' · '+tag+' '+g.f(lo)+' 至 '+g.f(hi))
 }
 
 function meanLine(g){

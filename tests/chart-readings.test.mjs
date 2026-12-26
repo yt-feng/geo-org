@@ -33,6 +33,7 @@ test('the intermediate waterfall stops at the largest change, not on a partially
 })
 
 test('comparisons report the artist’s actual denominator, respecting zeros and missing observations',()=>{
+  assert.match(stops('bars',[['渠道','份额'],['甲','10%'],['乙','36%']]).at(-1).label,/36% · 与均值之差 \+13 个百分点/)
   assert.match(stops('splitPie').at(-1).label,/占餐饮的比例 · 占整体/)
   assert.match(stops('pareto').at(-1).label,/前 3 项累计占 80%/)
   assert.match(stops('funnelRate',[['阶段','人数'],['甲',0],['乙',12]]).at(-1).label,/无定义/)

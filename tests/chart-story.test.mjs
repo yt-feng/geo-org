@@ -59,7 +59,7 @@ test('no fabricated changes or post-roll events when annotation is off',()=>{
 test('percentage-point changes, sign changes and goal crossings use their own units',()=>{
   const single=(id,head,rows)=>events(validate(filmProject(editions.get('film-'+id),[head,...rows])))[0]
   const rate=single('gauge',['年份','项目','进度'],[[2023,'项目甲','20%'],[2025,'项目甲','35%']])
-  assert.match(rate.detail,/2023 · 20%.*\+15 个百分点/)
+  assert.match(rate.detail,/2023 为 20%.*\+15 个百分点/)
   assert.equal(rate.time,'2025')
   const target=single('target',['年份','名称','计划','实际'],[[2022,'甲',10,9],[2023,'甲',12,12]])
   assert.equal(target.kind,'target')

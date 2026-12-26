@@ -4,7 +4,7 @@ const sum = list => list.reduce((a, b) => a + b, 0)
 const peak = list => list.indexOf(Math.max(...list))
 const phase = (g, a, b) => g.series ? 1 : g.ease((g.t-a)/(b-a))
 const show = (g, col) => g.rows.some(r => /[%％]$/.test(r[col])) ? v => g.pct(v) : v => g.f(v)
-const sign = (v, fmt) => (v > 0 ? '+' : '') + fmt(v)
+const sign = (v, fmt) => (v > 0 ? '+' : '') + fmt(v).replace(/%$/, ' 个百分点')
 const points = pairs => 'M' + pairs.map(p => p.join(',')).join(' L')
 const at = (a, i, mix) => mix(a[Math.floor(i)], a[Math.ceil(i)], i % 1)
 const where = (g, n) => {

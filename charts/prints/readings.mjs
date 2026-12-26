@@ -125,7 +125,7 @@ export function readings(id,head,rows){
     case 'target':
       return [cut(.32,'比较实际与目标'),cut(.69,'对照各项差额'),end((n,v,d)=>n+' · '+(v==='—'?d:'达成率 '+v+' · '+d.split(' · ').at(-1)))]
     case 'rangeLine':
-      return [cut(.26,'沿折线查看各组区间'),end((n,v,d)=>'最宽区间 · '+n+' '+d.split(' · 区间 ').at(-1))]
+      return [cut(.26,'沿折线查看各组区间'),end((n,v,d)=>'最宽区间 · '+n+' '+d.split(' · 最宽区间 ').at(-1))]
     case 'donuts':
       return [cut(.355,'对照 50% 刻度'),end((n,v,d)=>n+' '+v+' · '+d)]
     case 'scatter':

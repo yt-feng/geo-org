@@ -64,7 +64,7 @@ function facts(id,head,frames){
         const delta=b-a
         const diff=(delta>0?'+':'−')+f(Math.abs(delta)*(percent?100:1))+(percent?' 个百分点':'')
         const description=name+' · '+metric+verb+'　'+previous+' → '+current
-        const detail=frames[index-1].time+' · '+previous+'　'+diff
+        const detail=frames[index-1].time+' 为 '+previous+'，变化 '+diff
         const weight=isPair(id)&&col===3 ? .45 : 1
         candidates.push({index,row,col,name,metric,kind,verb,description,current,previous,detail,
           score:weight*(bonus+Math.abs(delta)/width),time:frames[index].time})

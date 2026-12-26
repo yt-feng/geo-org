@@ -115,7 +115,8 @@ function score(g,wide,tall,[name,value,detail],color=g.c[0]){
     g.line(933,140,933,567,g.grid,1)
     g.text(name,965,245,23,g.ink,'start',600,193)
     g.text(value,965,312,52,color,'start',700,196)
-    const chunks=String(detail).match(/.{1,10}/gu)||[]
+    const chunks=String(detail).includes('，变化 ')?String(detail).split('，'):
+      String(detail).match(/.{1,10}/gu)||[]
     chunks.slice(0,5).forEach((part,i)=>g.text(part,965,376+i*30,19,g.muted,'start',400,193))
   }else{
     const y=tall?1190:965
