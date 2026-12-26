@@ -3,6 +3,366 @@
   "metadata_only": true,
   "sources": [
     {
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2000/03/sti-review-volume-1999-issue-2_g1gh22da/sti_rev-v1999-2-en.pdf",
+      "title": "STI Review, Volume 1999 Issue 2 (EN)",
+      "publisher": "OECD",
+      "publisher_domain": "oecd.org",
+      "published": "",
+      "retrieved_at": "2026-12-26T16:20:46+00:00",
+      "retrieval_method": "https_pdf_text",
+      "evidence_kind": "institutional_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "environmental_technology"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "a1499a2d8c561738be261f0d11b38f2ec271a5d71c3684609b9a316330374db0",
+      "body_chars": 548670,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/publications/2025/how-gen-z-gen-alpha-rewiring-fashion-industry",
+      "title": "How Gen Z and Gen Alpha Are Rewiring the Fashion Industry",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2025-10-23",
+      "retrieved_at": "2026-12-26T15:20:02+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "e346d29dc33682ff7188dd8e180cd1bd9cc15335779cecd35cdb1efd2e48140d",
+      "body_chars": 3274,
+      "excerpt_start": 0,
+      "excerpt_end": 3274,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2026/activewear-brands-wellness-growth",
+      "title": "As Wellness Spending Grows, Can Activewear Brands Seize the Opportunity?",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2026-08-27",
+      "retrieved_at": "2026-12-26T15:20:01+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "28d89c94ea3d9ce27cbc1c2456ac476b0c3c8f6be1ee42b8e8af2da5adcf3649",
+      "body_chars": 16861,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/assets/2026/executive-perspectives-future-of-functions-marketing.pdf",
+      "title": "BCG Executive Perspectives | The Future of Marketing in the Age of Agentic AI-v3",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-12-26T15:19:47+00:00",
+      "retrieval_method": "https_pdf_text",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "advertising_marketing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "8e43fcc868f8ec633346d9c3d9d83577dc4c962f81a1e3cd36b709bc1253d61f",
+      "body_chars": 35890,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/publications/2013/media-entertainment-efficiency-effectiveness-digital-advertising",
+      "title": "Efficiency and Effectiveness in Digital Advertising",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-12-26T15:19:46+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "advertising_marketing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2013-05-22). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "c6ce032d2e56bb87304743ef0d9de340fd66a13ec742e87f69a6576dc83aec6d",
+      "body_chars": 7666,
+      "excerpt_start": 0,
+      "excerpt_end": 7666,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/ja-jp/publications/2016/lean-manufacturing-sourcing-procurement-more-spare-change-capturing-mro-advantage",
+      "title": "Capturing the MRO Advantage in Manufacturing",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-12-26T15:19:29+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2020-08-19; visible datePublished=2020-08-19; visible datePublished=2016-11-23). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "7b01e26c05802ec727491a96927764a3b617af501a7fc643591e2cf339addced",
+      "body_chars": 15552,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.nist.gov/el/applied-economics-office/supply-chains-and-costs",
+      "title": "Supply Chains and Costs",
+      "publisher": "National Institute of Standards and Technology",
+      "publisher_domain": "nist.gov",
+      "published": "2026-09-17",
+      "retrieved_at": "2026-12-26T15:19:27+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "government_research",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "2128a9a4c140ff2d665323d02e6e628027e08f5879f16ff4e5791808429fdbe2",
+      "body_chars": 3633,
+      "excerpt_start": 0,
+      "excerpt_end": 3633,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/06/enhancing-sme-productivity_24fd4cc7/825bd8a8-en.pdf",
+      "title": "Enhancing SME productivity (EN)",
+      "publisher": "OECD",
+      "publisher_domain": "oecd.org",
+      "published": "",
+      "retrieved_at": "2026-12-25T16:00:22+00:00",
+      "retrieval_method": "https_pdf_text",
+      "evidence_kind": "institutional_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "ce9711aa1fd23f73d4d6b9d89b24afde7b83193c6824d1508fd920c71743ec12",
+      "body_chars": 74075,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.nist.gov/mep/market-research-manufacturing-companies",
+      "title": "Market Research for Manufacturing Companies",
+      "publisher": "National Institute of Standards and Technology",
+      "publisher_domain": "nist.gov",
+      "published": "2020-05-28",
+      "retrieved_at": "2026-12-21T18:15:03+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "government_research",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "27a9656cbae4e95bd9248c036b25eaa937404e786311b4ef6699ce7496327f63",
+      "body_chars": 6689,
+      "excerpt_start": 0,
+      "excerpt_end": 6689,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2016/lean-manufacturing-operations-productivity-now-call-action-us-manufacturers",
+      "title": "Productivity Now: A Call to Action for US Manufacturers",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-12-20T14:53:24+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2016-12-14). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "d3543a34dc81dcd34f679f0c3785573acdfac8bb81d1a736b098ad00d68620d9",
+      "body_chars": 25161,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.nist.gov/programs-projects/manufacturing-industry-economics",
+      "title": "Manufacturing Industry Economics",
+      "publisher": "National Institute of Standards and Technology",
+      "publisher_domain": "nist.gov",
+      "published": "",
+      "retrieved_at": "2026-12-20T14:53:22+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "government_research",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: only creation, modification or unspecified date metadata was found; these dates are not substituted for publication.",
+      "text_sha256": "f4b2e317c4b47ba1d80412e3d721e4bcb571e9d4516a73ef48d3477e6de5345e",
+      "body_chars": 8430,
+      "excerpt_start": 0,
+      "excerpt_end": 8430,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/ja-jp/publications/2026/activewear-brands-wellness-growth",
+      "title": "As Wellness Spending Grows, Can Activewear Brands Seize the Opportunity?",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2026-08-27",
+      "retrieved_at": "2026-12-17T15:25:35+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "28d89c94ea3d9ce27cbc1c2456ac476b0c3c8f6be1ee42b8e8af2da5adcf3649",
+      "body_chars": 16861,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.nist.gov/news-events/news/evidence-suggests-increased-flow-time-suppressed-us-manufacturing-productivity",
+      "title": "Evidence Suggests Increased Flow Time Suppressed US Manufacturing Productivity",
+      "publisher": "National Institute of Standards and Technology",
+      "publisher_domain": "nist.gov",
+      "published": "",
+      "retrieved_at": "2026-12-08T20:55:03+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "government_research",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: only creation, modification or unspecified date metadata was found; these dates are not substituted for publication.",
+      "text_sha256": "aeba023e08f27cdaf61b78f0a5121c6f4fe1fbe2a432f82e47eaf72e762a0640",
+      "body_chars": 3080,
+      "excerpt_start": 0,
+      "excerpt_end": 3080,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2023/creating-agile-supply-chains-in-the-fashion-industry",
+      "title": "Agility Is Fashion’s New Source of Competitive Advantage",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2023-03-24",
+      "retrieved_at": "2026-12-05T17:35:50+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "34d3f0d424cc2530ebfafa12f652014d51bd4b2abefa397b56071b6ea4e80ab4",
+      "body_chars": 25545,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/publications/2013/retail-supply-chain-management-fast-flexible-lean-rethinking-fashion-supply-chain",
+      "title": "Rethinking the Fashion Supply Chain",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-11-24T19:44:24+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2020-08-19; visible datePublished=2020-08-19; visible datePublished=2013-06-25). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "74c1218b07dc5bbafcc46f5911ea50c285bc48bf7ac62c5d55d0bd20a4f441fa",
+      "body_chars": 12271,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/publications/2023/driving-profitability-with-raw-materials-in-fashion",
+      "title": "Sustainable Raw Materials Will Drive Profitability for Fashion and Apparel Brands",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2023-10-20",
+      "retrieved_at": "2026-11-20T17:21:12+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "a5083b9e47f9461220b9efdc6062c21ae79c2c4c7be8bddb02ddfb07529aaa28",
+      "body_chars": 7246,
+      "excerpt_start": 0,
+      "excerpt_end": 7246,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2016/lean-manufacturing-sourcing-procurement-more-spare-change-capturing-mro-advantage",
+      "title": "Capturing the MRO Advantage in Manufacturing",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-11-14T15:22:33+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "manufacturing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2020-08-19; visible datePublished=2020-08-19; visible datePublished=2016-11-23). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "7b01e26c05802ec727491a96927764a3b617af501a7fc643591e2cf339addced",
+      "body_chars": 15552,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/publications/2017/sales-leadership-disconnect-divide-digital-marketing-talent",
+      "title": "A Disconnect and a Divide in Digital-Marketing Talent",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-11-12T17:08:32+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "advertising_marketing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2017-03-21). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "784c8ffaddb9323bc8bd9e45b6cf74391a23adf038c40c2353c197521993c4fa",
+      "body_chars": 16434,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
       "url": "https://www.gov.cn/zhengce/zhengceku/202510/P020251009771355098297.pdf",
       "title": "[PDF] 云计算综合标准化体系建设指南（2025 版） - 中国政府网",
       "publisher": "State Council of the People's Republic of China",
@@ -43,126 +403,6 @@
       "excerpt_truncated": true
     },
     {
-      "url": "https://www.bcg.com/publications/2025/how-gen-z-gen-alpha-rewiring-fashion-industry",
-      "title": "How Gen Z and Gen Alpha Are Rewiring the Fashion Industry",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "2025-10-23",
-      "retrieved_at": "2026-11-11T16:39:47+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "apparel_footwear_accessories"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "e346d29dc33682ff7188dd8e180cd1bd9cc15335779cecd35cdb1efd2e48140d",
-      "body_chars": 3274,
-      "excerpt_start": 0,
-      "excerpt_end": 3274,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.bcg.com/publications/2023/driving-profitability-with-raw-materials-in-fashion",
-      "title": "Sustainable Raw Materials Will Drive Profitability for Fashion and Apparel Brands",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "2023-10-20",
-      "retrieved_at": "2026-11-11T16:39:40+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "apparel_footwear_accessories"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "a5083b9e47f9461220b9efdc6062c21ae79c2c4c7be8bddb02ddfb07529aaa28",
-      "body_chars": 7246,
-      "excerpt_start": 0,
-      "excerpt_end": 7246,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.bcg.com/publications/2017/sales-leadership-disconnect-divide-digital-marketing-talent",
-      "title": "A Disconnect and a Divide in Digital-Marketing Talent",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "",
-      "retrieved_at": "2026-11-11T16:39:32+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "advertising_marketing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2017-03-21). Neither date is assumed to be a creation timestamp.",
-      "text_sha256": "784c8ffaddb9323bc8bd9e45b6cf74391a23adf038c40c2353c197521993c4fa",
-      "body_chars": 16434,
-      "excerpt_start": 0,
-      "excerpt_end": 10000,
-      "excerpt_truncated": true
-    },
-    {
-      "url": "https://www.bcg.com/publications/2013/media-entertainment-efficiency-effectiveness-digital-advertising",
-      "title": "Efficiency and Effectiveness in Digital Advertising",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "",
-      "retrieved_at": "2026-11-11T16:39:31+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "advertising_marketing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2013-05-22). Neither date is assumed to be a creation timestamp.",
-      "text_sha256": "c6ce032d2e56bb87304743ef0d9de340fd66a13ec742e87f69a6576dc83aec6d",
-      "body_chars": 7666,
-      "excerpt_start": 0,
-      "excerpt_end": 7666,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.bcg.com/ja-jp/publications/2015/engineered_products_project_business_industry_4_future_productivity_growth_manufacturing_industries",
-      "title": "Industry 4.0: The Future of Productivity and Growth in Manufacturing Industries",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "",
-      "retrieved_at": "2026-11-11T16:39:16+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "manufacturing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2020-08-19; visible datePublished=2020-08-19; visible datePublished=2015-04-09). Neither date is assumed to be a creation timestamp.",
-      "text_sha256": "90df79bd4d7c1e752889d0f57d6d62c163c5bcf865bd1f6721a07f36ca330d11",
-      "body_chars": 26558,
-      "excerpt_start": 0,
-      "excerpt_end": 10000,
-      "excerpt_truncated": true
-    },
-    {
-      "url": "https://www.nist.gov/programs-projects/manufacturing-industry-economics",
-      "title": "Manufacturing Industry Economics",
-      "publisher": "National Institute of Standards and Technology",
-      "publisher_domain": "nist.gov",
-      "published": "",
-      "retrieved_at": "2026-11-11T16:39:14+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "government_research",
-      "evidence_role": "industry_context",
-      "industries": [
-        "manufacturing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: only creation, modification or unspecified date metadata was found; these dates are not substituted for publication.",
-      "text_sha256": "f4b2e317c4b47ba1d80412e3d721e4bcb571e9d4516a73ef48d3477e6de5345e",
-      "body_chars": 8430,
-      "excerpt_start": 0,
-      "excerpt_end": 8430,
-      "excerpt_truncated": false
-    },
-    {
       "url": "https://www.nist.gov/itl/applied-cybersecurity/nist-cybersecurity-iot-program/consumer-iot-cybersecurity",
       "title": "Consumer IoT Cybersecurity",
       "publisher": "National Institute of Standards and Technology",
@@ -180,26 +420,6 @@
       "body_chars": 3490,
       "excerpt_start": 0,
       "excerpt_end": 3490,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.nist.gov/news-events/news/evidence-suggests-increased-flow-time-suppressed-us-manufacturing-productivity",
-      "title": "Evidence Suggests Increased Flow Time Suppressed US Manufacturing Productivity",
-      "publisher": "National Institute of Standards and Technology",
-      "publisher_domain": "nist.gov",
-      "published": "",
-      "retrieved_at": "2026-11-10T16:38:14+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "government_research",
-      "evidence_role": "industry_context",
-      "industries": [
-        "manufacturing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: only creation, modification or unspecified date metadata was found; these dates are not substituted for publication.",
-      "text_sha256": "aeba023e08f27cdaf61b78f0a5121c6f4fe1fbe2a432f82e47eaf72e762a0640",
-      "body_chars": 3080,
-      "excerpt_start": 0,
-      "excerpt_end": 3080,
       "excerpt_truncated": false
     },
     {
@@ -778,26 +998,6 @@
       "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
       "text_sha256": "58719d39111e5d2f818d71816fd5433937358faa84550aa0ad0b9f1ca147a20a",
       "body_chars": 17357,
-      "excerpt_start": 0,
-      "excerpt_end": 10000,
-      "excerpt_truncated": true
-    },
-    {
-      "url": "https://nvlpubs.nist.gov/nistpubs/ams/NIST.AMS.600-16.pdf",
-      "title": "Annual Report on the U.S. Manufacturing Economy: 2024",
-      "publisher": "National Institute of Standards and Technology",
-      "publisher_domain": "nist.gov",
-      "published": "",
-      "retrieved_at": "2026-10-17T13:43:49+00:00",
-      "retrieval_method": "https_pdf_text",
-      "evidence_kind": "government_research",
-      "evidence_role": "industry_context",
-      "industries": [
-        "manufacturing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "ba00b05af8122d6224fe16aeba701d0aa8c0c912edde31af1709e0546afcc586",
-      "body_chars": 127319,
       "excerpt_start": 0,
       "excerpt_end": 10000,
       "excerpt_truncated": true
