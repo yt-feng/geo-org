@@ -1,9 +1,10 @@
 import {handleAuth,requireUser} from './auth.mjs';
+import {importHistory,attachHistoryStats,historyPage,historyDetail} from './import.mjs';
 import {MaxAEOError} from './maxaeo.mjs';
 import {now,check,client,configRow,validate,platforms,used,getProject,launch,drain,tick,payload,action,refreshResults} from './engine.mjs';
 
 const origins=['https://eco-geo.org','https://www.eco-geo.org'];
-async function parse(request){
+async function parse(request,limit=65536){
   check(/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''),'请使用 JSON 提交',415);
   const reader=request.body?.getReader();
   if(!reader)return {};
@@ -13,7 +14,7 @@ async function parse(request){
     const {done,value}=await reader.read();
     if(done)break;
     length+=value.length;
-    check(length<=65536,'请求过长',413);
+    check(length<=limit,'请求过长',413);
     s+=decoder.decode(value,{stream:true});
   }
   const body=JSON.parse(s+decoder.decode());
@@ -29,6 +30,10 @@ async function route(request,env,ctx) {
   }
   const auth=await handleAuth(request,env,path);
   if(auth)return auth;
+  if(path==='/projects/import'&&post){
+    const owner=await requireUser(request,env,'owner');
+    return Response.json(await importHistory(db,owner,await parse(request,1024*1024)));
+  }
   const user=await requireUser(request,env,path.startsWith('/brand/')?'owner':post?'editor':'viewer');
   const ws=user.workspace_id,b=post?await parse(request):{};
   if(path==='/platforms'&&!post)return Response.json({...await platforms(env),brandReady:user.role==='owner'&&!!env.MAXAEO_BRAND_TOKEN});
@@ -37,7 +42,9 @@ async function route(request,env,ctx) {
     if(!post){
       const {results}=await db.prepare(`SELECT p.*,(SELECT count(*) FROM tasks WHERE project=p.id AND due>0) AS active
         FROM projects p WHERE workspace=? ORDER BY created DESC`).bind(ws).all();
-      return Response.json({projects:results.map(p=>({...configRow(p),active:p.active})),used:await used(db,ws)});
+      const projects=results.map(p=>({...configRow(p),active:p.active}));
+      await attachHistoryStats(db,ws,projects);
+      return Response.json({projects,used:await used(db,ws)});
     }
     const c=validate(b), id=crypto.randomUUID();
     await db.prepare('INSERT INTO projects(id,workspace,config,created) VALUES(?,?,?,?)').bind(id,ws,JSON.stringify(c),now()).run();
@@ -46,6 +53,7 @@ async function route(request,env,ctx) {
   const match=path.match(/^\/projects\/([a-z0-9-]+)\/(run|pause|tasks|sync)$/);
   if(match){
     const p=await getProject(db,ws,match[1]);
+    check(!post||!p.imported,'历史导入项目仅供查阅',409);
     if(match[2]==='sync'&&post)return Response.json({checked:await refreshResults(env,p.id)});
     if(match[2]==='run'&&post){
       const result=await launch(env,user,p,b);
@@ -62,6 +70,7 @@ async function route(request,env,ctx) {
       const before=Number(url.searchParams.get('before')||Number.MAX_SAFE_INTEGER);
       const from=url.searchParams.get('from')||'0000-01-01',to=url.searchParams.get('to')||'9999-12-31';
       check(Number.isSafeInteger(before)&&[from,to].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)),'日期或页码无效');
+      if(p.imported)return Response.json(await historyPage(db,p.id,before,from,to));
       const {results}=await db.prepare(`SELECT t.*,r.kind FROM tasks t JOIN runs r ON r.id=t.run
         WHERE t.project=? AND t.seq<? AND t.day BETWEEN ? AND ? ORDER BY t.seq DESC LIMIT 20`)
         .bind(p.id,before,from,to).all();
@@ -70,6 +79,10 @@ async function route(request,env,ctx) {
   }
   const detail=path.match(/^\/tasks\/([a-z0-9]+)(?:\/(retry|cancel))?$/);
   if(detail){
+    if(detail[1].startsWith('i')){
+      check(!post,'历史导入记录不可取消或重试',409);
+      if(!detail[2])return Response.json(await historyDetail(db,ws,detail[1]));
+    }
     const t=await db.prepare('SELECT t.* FROM tasks t JOIN projects p ON t.project=p.id WHERE t.id=? AND p.workspace=?').bind(detail[1],ws).first();
     check(t,'找不到该任务',404);
     if(!post&&!detail[2])return Response.json({task:{...t,refs:JSON.parse(t.refs||'[]')},raw:t.due===0?await payload(db,t.id):null});

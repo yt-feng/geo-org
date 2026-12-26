@@ -40,3 +40,11 @@
 - 服务部署在 `monitor-api.eco-geo.org`，使用独立的 Worker 与同名 D1 数据库 `eco-geo-monitor`。工作流在主分支服务代码变化后部署。密钥由部署环境保存，`MONITOR_AUTH_SECRET` 必须长期稳定。首次初始化使用独立的 `OWNER_SETUP_TOKEN`，只在站点没有所有者时有效。`MAXAEO_API_KEY` 用于问答，可选 `MAXAEO_BRAND_TOKEN` 用于品牌只读接口。
 - 每分钟处理待执行和待回收任务。站点先按整轮预留任务配额，再异步提交。价格上升、账户不可用、额度不足或上一轮仍未结束会暂停下一轮。提交结果不明时只查列表，无法唯一匹配则保留待核对，不重发。
 - 本地离线测试运行 `node --test tests/test-{brief,create,diagnosis,evidence,maxaeo,monitor,monitor-auth,reports}.mjs`。构建运行 `python3 scripts/build_site.py` 和 `python3 -m unittest discover -s tests -p test_site_build.py`。
+
+## 只读历史导入
+
+站点所有者可在已登录的组织中使用 `POST /projects/import`。请求为 JSON，含固定的来源名称 `source`、符合项目格式的 `project` 和 1 至 20 条 `rows`。每批最多 1 MiB。按同一组织、来源、日期、题干和平台去重，同一来源的各批次使用相同项目设置。重传可补齐缺失的回答、摘要、来源与原始结论，已有全文不会被覆盖。
+
+每条记录填写北京时间日期 `day`、平台标识 `platform` 和原题 `query`。有原文再填 `answer`，摘要放入 `summary`。来源列表 `refs` 的引用标记未知时留空。可保留来源编号 `sourceId`、平台提及标记 `mentioned` 及正整数位次 `rank`。缺失回答须留空，没有观测时也不填提及标记。历史项目按原始日期显示，平台原始结论和站内全文分析分列。
+
+导入只写入专门的历史表和项目配置，不调用采集接口，不增加监控任务和点数。项目不能直接启动或重试。若要重新采样，先复制成新项目，另行核对问题、平台与费用。

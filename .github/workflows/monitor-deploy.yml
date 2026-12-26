@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - run: node --test tests/test-monitor*.mjs tests/test-maxaeo.mjs
+      - run: node --test tests/test-monitor*.mjs tests/test-maxaeo.mjs tests/test-import.mjs
       - name: Provision isolated database and publish monitor API
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
