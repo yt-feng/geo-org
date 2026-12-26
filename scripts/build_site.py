@@ -302,8 +302,6 @@ def optimize(root, rel, posts, title_counts, paths):
     result=str(s)
     if 'contact' in rel.parts:
         result=result.replace("show(messages.success, 'success');", "show(messages.success, 'success'); window.dispatchEvent(new CustomEvent('eco:conversion', {detail:{name:'contact_success'}}));")
-    if 'brand-audit' in rel.parts:
-        result=result.replace('result.hidden = false;', "result.hidden = false; window.dispatchEvent(new CustomEvent('eco:conversion', {detail:{name:'audit_complete'}}));")
     path.write_text(result,encoding='utf-8')
     return {'path':rel.as_posix(),'url':url,'indexable':not hidden,'lang':lang,'article':is_article,'title':title,'date':post.get('dateModified') or post.get('date') if post else None}
 

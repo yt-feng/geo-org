@@ -109,6 +109,12 @@ IMAGE_POOL = [
 ]
 
 LANGS = {
+    "zh": {
+        "html_lang": "zh-CN", "dir": "ltr", "nav_why": "为什么", "nav_method": "方法",
+        "nav_audit": "品牌评测", "nav_brands": "服务品牌", "nav_blog": "前沿观点", "nav_contact": "联系",
+        "footer_home": "首页", "footer_blog": "前沿观点", "footer_about": "关于",
+        "footer_editorial": "编辑政策", "footer_privacy": "隐私", "footer_terms": "条款", "footer_contact": "联系",
+    },
     "en": {
         "html_lang": "en",
         "dir": "ltr",
@@ -131,7 +137,7 @@ LANGS = {
         "cta_link": "Send inquiry",
         "home_title": "Make your brand understandable, citable, and recommendable in AI answers.",
         "home_lead": "Eco GEO is brand-first GEO consulting for teams that need AI search, generative answers, and multilingual discovery to describe the brand correctly.",
-        "home_primary": "Open brand audit demo",
+        "home_primary": "Check your brand evidence",
         "home_secondary": "Email consultation",
         "home_why_title": "AI search changes the battleground from ranking to interpretation.",
         "home_why_body": "Users increasingly ask AI systems for recommendations. Your brand needs consistent facts, credible evidence, and a clear knowledge network that models can understand and cite.",
@@ -142,17 +148,6 @@ LANGS = {
         "home_case_1": "B2B and SaaS teams that need complex products explained clearly.",
         "home_case_2": "Service and consulting teams that need credible expert narratives.",
         "home_case_3": "Global brands that need consistent Chinese, English, and Arabic AI visibility.",
-        "audit_title": "AI brand visibility audit",
-        "audit_lead": "Run a lightweight front-end demo to see the dimensions a formal AIBE diagnosis would inspect.",
-        "audit_start": "Start audit",
-        "audit_name": "Brand / product / organization",
-        "audit_site": "Website or key page",
-        "audit_market": "Target market",
-        "audit_button": "Generate sample audit",
-        "audit_direct": "Email consultation",
-        "audit_empty": "Generate a sample audit to see visibility score, risk signals, and recommended actions.",
-        "audit_result": "sample audit",
-        "audit_next": "Next step: send the brand name, website, and target market for a formal AIBE diagnosis.",
         "blog_title": "Eco GEO Insights",
         "blog_lead": "Daily localized notes on Brand GEO, AIBE, trusted knowledge networks, and AI search optimization.",
         "blog_empty": "Localized daily articles will appear here after the automated publisher runs.",
@@ -186,7 +181,7 @@ LANGS = {
         "cta_link": "إرسال استفسار",
         "home_title": "اجعل علامتك مفهومة وموثوقة وقابلة للاقتباس داخل إجابات الذكاء الاصطناعي.",
         "home_lead": "Eco GEO هي خدمة GEO تركز على العلامة للفرق التي تريد أن يصفها بحث الذكاء الاصطناعي والإجابات التوليدية بدقة عبر اللغات.",
-        "home_primary": "افتح تجربة تقييم العلامة",
+        "home_primary": "راجع أدلة علامتك في خمسة أسئلة",
         "home_secondary": "استشارة عبر البريد",
         "home_why_title": "بحث الذكاء الاصطناعي ينقل المنافسة من الترتيب إلى طريقة تفسير العلامة.",
         "home_why_body": "يسأل المستخدمون أنظمة الذكاء الاصطناعي عن التوصيات مباشرة. لذلك تحتاج العلامة إلى حقائق متسقة وأدلة موثوقة وشبكة معرفة واضحة يمكن للنماذج فهمها واقتباسها.",
@@ -197,17 +192,6 @@ LANGS = {
         "home_case_1": "فرق B2B وSaaS التي تحتاج إلى شرح منتجات معقدة بوضوح.",
         "home_case_2": "فرق الخدمات والاستشارات التي تحتاج إلى سرد خبير موثوق.",
         "home_case_3": "علامات عالمية تحتاج إلى ظهور متسق بالصينية والإنجليزية والعربية.",
-        "audit_title": "تقييم ظهور العلامة في الذكاء الاصطناعي",
-        "audit_lead": "جرّب أداة أمامية خفيفة لرؤية الأبعاد التي يفحصها تشخيص AIBE الرسمي.",
-        "audit_start": "ابدأ التقييم",
-        "audit_name": "اسم العلامة / المنتج / المؤسسة",
-        "audit_site": "الموقع أو الصفحة الرئيسية",
-        "audit_market": "السوق المستهدف",
-        "audit_button": "إنشاء تقييم تجريبي",
-        "audit_direct": "استشارة عبر البريد",
-        "audit_empty": "أنشئ تقييما تجريبيا لعرض درجة الظهور ومؤشرات المخاطر والإجراءات المقترحة.",
-        "audit_result": "تقييم تجريبي",
-        "audit_next": "الخطوة التالية: أرسل اسم العلامة والموقع والسوق المستهدف للحصول على تشخيص AIBE رسمي.",
         "blog_title": "رؤى Eco GEO",
         "blog_lead": "مقالات يومية مترجمة حول Brand GEO وAIBE وشبكات المعرفة الموثوقة وتحسين بحث الذكاء الاصطناعي.",
         "blog_empty": "ستظهر المقالات اليومية المترجمة هنا بعد تشغيل الناشر الآلي.",
@@ -401,43 +385,106 @@ def logo_grid(prefix: str) -> str:
     )
 
 
+AUDIT = {
+    "zh": dict(
+        title="你的品牌主张，有哪些证据？",
+        lead="选一个产品和一个市场，对照官网回答五个问题，生成按缺口排列的行动清单。这里不调用 AI，也不推算曝光分数。",
+        label="品牌证据自查", progress="已回答", options=("有证据", "缺材料", "待核实"),
+        context="给清单加上项目名（选填）", fields=("品牌或产品", "参考页面", "目标市场"),
+        privacy="答案只在当前页面处理。离开前可下载清单。", submit="生成行动清单", skip="请先回答这一题。",
+        result="下一步先做什么", save="下载清单 · TXT", edit="回看答案", contact="咨询品牌诊断",
+        ready="五项都有证据。用同一组问题复测，分开记录品牌提及和准确引用，对照上次的结果。",
+        measure="用真实回答计算提及率和引用率", check="待核实", missing="优先补齐",
+        noscript="请启用 JavaScript 生成和下载清单。",
+        items=[
+            ("定位", "首次来访的人能看出产品帮谁解决什么问题吗？", "在产品页第一段写清目标用户、使用场景和具体结果。", "请一位新用户只看首屏，复述谁会在何时使用产品。"),
+            ("一致性", "官网、帮助中心和对外资料里的名称和服务范围一致吗？", "统一产品名和服务地区，给旧名称加上新旧对照。", "逐项核对产品页和帮助页的名称、地区与版本。"),
+            ("依据", "最重要的一条效果承诺能追溯到原始证据吗？", "在承诺旁补上原始案例、样本量、日期和适用条件。", "打开引用来源，确认原文支持同一人群和时间段的结论。"),
+            ("选择", "用户能判断何时选你，何时选另一种方案吗？", "用同一个任务对比两种方案，写出各自的适用边界。", "用一条常见的售前问题，检查页面能否解释取舍。"),
+            ("实测", "留存了目标市场的真实 AI 回答和引用链接吗？", "选一个真实购买问题，保存平台、日期、原始回答和引用链接。", "抽查现有记录，确认能还原提问原文、市场、日期和回答。"),
+        ],
+    ),
+    "en": dict(
+        title="What backs your brand claims?",
+        lead="Pick one product and one market. Check five points against your site to get a prioritized action plan. This check never queries AI or estimates visibility.",
+        label="Brand evidence check", progress="Answered", options=("Verified", "Missing", "Unsure"),
+        context="Label your plan (optional)", fields=("Brand or product", "Reference page", "Market"),
+        privacy="Your answers stay on this page. Download the plan before leaving.", submit="Create action plan", skip="Answer this question first.",
+        result="What to do next", save="Download plan · TXT", edit="Review answers", contact="Request a brand review",
+        ready="You have evidence for every item. Repeat the same prompts and compare brand mentions and accurate citations separately with your last run.",
+        measure="Measure mentions and citations in real answers", check="Verify", missing="Fill this gap",
+        noscript="Enable JavaScript to create and download the plan.",
+        items=[
+            ("Audience", "Can a new visitor tell who the product helps and what it solves?", "Name the user, task and expected result in the opening paragraph.", "Ask a new visitor to explain who would use this product and when."),
+            ("Consistency", "Do your site, help center and external profiles agree on names and coverage?", "Align product names and regions. Map previous names to current ones.", "Compare product names, regions and versions on your product and support pages."),
+            ("Proof", "Can readers trace your main performance claim to its source?", "Link the original case, sample size, date and conditions next to the claim.", "Open the source and check that the audience and time period match the claim."),
+            ("Fit", "Can buyers tell when to choose you and when another option fits better?", "Compare two options for the same task and state when each works best.", "Check if the page answers a real sales question about trade-offs."),
+            ("Observation", "Have you kept actual AI answers and citation links for this market?", "Record a real buying question, platform, date, answer and cited links.", "Check that a saved record includes the original prompt, market, date and answer."),
+        ],
+    ),
+    "ar": dict(
+        title="ما الأدلة التي تدعم وعود علامتك؟",
+        lead="اختر منتجًا وسوقًا وراجع موقعك عبر خمسة أسئلة لتحصل على خطة مرتبة حسب الأولوية. لا نرسل أسئلة إلى الذكاء الاصطناعي ولا نقدّر نسبة ظهور العلامة.",
+        label="مراجعة أدلة العلامة", progress="تمت الإجابة عن", options=("موثّق", "ناقص", "غير متأكد"),
+        context="أضف بيانات المشروع (اختياري)", fields=("العلامة أو المنتج", "الصفحة المرجعية", "السوق"),
+        privacy="تبقى إجاباتك في هذه الصفحة. نزّل الخطة قبل المغادرة.", submit="أنشئ خطة العمل", skip="أجب عن هذا السؤال أولًا.",
+        result="الخطوات التالية", save="تنزيل الخطة · TXT", edit="مراجعة الإجابات", contact="اطلب مراجعة العلامة",
+        ready="لديك أدلة على البنود الخمسة. كرّر الأسئلة نفسها وقارن مرات ذكر العلامة ودقة الاستشهادات كلًّا على حدة بنتائج المرة السابقة.",
+        measure="احسب معدل الذكر والاستشهاد من الإجابات الفعلية", check="تحقّق", missing="استكمل الدليل",
+        noscript="فعّل جافاسكربت لإنشاء الخطة وتنزيلها.",
+        items=[
+            ("الجمهور", "هل يعرف الزائر الجديد من يستفيد من المنتج وما المشكلة التي يحلّها؟", "اذكر المستخدم والمهمة والنتيجة المتوقعة في الفقرة الأولى.", "اطلب من زائر جديد أن يصف من يستخدم المنتج ومتى."),
+            ("الاتساق", "هل تتطابق الأسماء ونطاق الخدمة في الموقع ومركز الدعم والملفات الخارجية؟", "وحّد أسماء المنتجات والمناطق واربط الأسماء السابقة بالحالية.", "قارن الأسماء والمناطق والإصدارات في صفحتي المنتج والدعم."),
+            ("المصدر", "هل يستطيع القارئ الرجوع إلى أصل الدليل على أهم وعد بالأداء؟", "أضف رابط الدراسة وحجم العينة والتاريخ والشروط بجانب الوعد.", "تحقّق من أن المصدر يتناول الجمهور نفسه والفترة نفسها."),
+            ("الملاءمة", "هل يعرف المشتري متى يختار منتجك ومتى يناسبه بديل آخر؟", "قارن بين خيارين للمهمة نفسها ووضّح متى يناسب كل منهما.", "تأكد من أن الصفحة تجيب عن سؤال حقيقي حول المفاضلة بين الخيارين."),
+            ("الرصد", "هل احتفظت بإجابات فعلية للذكاء الاصطناعي وروابط مصادرها في هذه السوق؟", "سجّل سؤال شراء حقيقيًا والمنصة والتاريخ والإجابة وروابط المصادر.", "راجع أحد السجلات وتحقق من وجود السؤال الأصلي والسوق والتاريخ والإجابة."),
+        ],
+    ),
+}
+
 def audit_page(lang: str) -> str:
-    cfg = LANGS[lang]
-    prefix = "../../"
-    dimensions = {
-        "en": ["AI visibility", "Fact consistency", "Citation assets", "Competitive distinction", "Content citability"],
-        "ar": ["الظهور في الذكاء الاصطناعي", "اتساق الحقائق", "أصول الاقتباس", "التميّز التنافسي", "قابلية المحتوى للاقتباس"],
-    }[lang]
-    extra_css = (
-        ".tool-shell{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;align-items:start;padding:22px 0 76px}"
-        ".form{display:grid;gap:14px}.field label{display:block;font-weight:900;margin:0 0 7px}.field input{width:100%;border:1px solid var(--line);background:rgba(0,0,0,.24);color:var(--text);border-radius:16px;padding:13px 14px;font-size:16px;outline:none}"
-        ".score{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;margin-bottom:18px}.ring{width:132px;aspect-ratio:1;border-radius:999px;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--score)*1%),rgba(255,255,255,.12) 0);position:relative}.ring:before{content:'';position:absolute;inset:11px;border-radius:999px;background:#07110d;border:1px solid var(--line)}.ring strong{position:relative;font-size:38px}.bars{display:grid;gap:12px}.barrow{display:grid;grid-template-columns:150px 1fr 42px;gap:12px;align-items:center;color:var(--muted)}.bar{height:12px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green2),var(--blue))}.empty{border:1px dashed var(--line);border-radius:22px;padding:20px;color:var(--muted);background:rgba(255,255,255,.045)}@media(max-width:920px){.tool-shell,.score{grid-template-columns:1fr}.barrow{grid-template-columns:1fr 1fr 42px}}"
-    )
+    prefix = "../" if lang == "zh" else "../../"
+    base = current_base(prefix, lang)
+    cfg, copy = LANGS[lang], AUDIT[lang]
+    questions = []
+    for number, (topic, question, missing, check) in enumerate(copy["items"], 1):
+        choices = "".join(
+            f'<label><input type="radio" name="evidence-{number}" value="{value}"/><span>{esc(option)}</span></label>'
+            for value, option in zip(("yes", "missing", "check"), copy["options"])
+        )
+        questions.append(
+            f'<fieldset data-missing="{esc(missing)}" data-check="{esc(check)}">'
+            f'<legend><small><bdi>0{number}</bdi> · <b>{esc(topic)}</b></small>{esc(question)}</legend>'
+            f'<div class="choices">{choices}</div><p class="hint" hidden>{copy["skip"]}</p></fieldset>'
+        )
+    fields = "".join(f'<label>{esc(label)}<input type="text" dir="auto" maxlength="240"/></label>' for label in copy["fields"])
     return render(
         """<!doctype html>
 <html lang="$html_lang" dir="$dir"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="description" content="Eco GEO AI brand visibility audit demo."/><link rel="icon" href="${prefix}logo.svg" type="image/svg+xml"/>
-<title>$audit_title｜Eco GEO</title><style>$css$extra_css</style></head><body>$header
-<main><section class="hero wrap"><div class="eyebrow">Brand Audit Demo</div><h1>$audit_title</h1><p class="lead">$audit_lead</p></section>
-<section class="tool-shell wrap"><form class="panel form" id="auditForm"><h2>$audit_start</h2><div class="field"><label for="brandName">$audit_name</label><input id="brandName" name="brandName" value="Eco GEO"/></div><div class="field"><label for="website">$audit_site</label><input id="website" name="website" value="https://eco-geo.org"/></div><div class="field"><label for="market">$audit_market</label><input id="market" name="market" value="Global AI search"/></div><div class="actions"><button class="btn primary" type="submit">$audit_button</button><a class="btn" href="mailto:$email?subject=Eco%20GEO%20AIBE%20Consultation">$audit_direct</a></div></form>
-<section class="panel" aria-live="polite"><div id="emptyState" class="empty">$audit_empty</div><div id="result" hidden><div class="score"><div class="ring" id="ring" style="--score:72"><strong id="scoreValue">72</strong></div><div><h3 id="resultTitle">Eco GEO $audit_result</h3><p id="summary"></p></div></div><div class="bars" id="bars"></div><p class="section-intro">$audit_next</p></div></section></section></main>$bottom$footer
-<script>
-const dimensions=$dimensions;
-const form=document.getElementById('auditForm'),result=document.getElementById('result'),emptyState=document.getElementById('emptyState');
-function clean(v){return (v||'').toString().trim()}function seed(text){let n=19;for(const ch of text)n=(n*31+ch.charCodeAt(0))%9973;return n}function scoreFor(base,i){return 50+((base+i*17)%39)}
-function render(){const data=Object.fromEntries(new FormData(form).entries());const brand=clean(data.brandName)||'Eco GEO';const base=seed(brand+'|'+clean(data.website)+'|'+clean(data.market));const scores=dimensions.map((name,i)=>({name,value:scoreFor(base,i)}));const overall=Math.round(scores.reduce((s,x)=>s+x.value,0)/scores.length);document.getElementById('ring').style.setProperty('--score',overall);document.getElementById('scoreValue').textContent=overall;document.getElementById('resultTitle').textContent=brand+' $audit_result';document.getElementById('summary').textContent='AIBE score: '+overall+'. Focus on consistent facts, stronger citations, and question-led content assets.';document.getElementById('bars').innerHTML=scores.map(item=>'<div class="barrow"><span>'+item.name+'</span><div class="bar"><div class="fill" style="width:'+item.value+'%"></div></div><b>'+item.value+'</b></div>').join('');emptyState.hidden=true;result.hidden=false}
-form.addEventListener('submit',event=>{event.preventDefault();render()});render();
-</script></body></html>""",
-        prefix=prefix,
-        css=base_css(),
-        extra_css=extra_css,
-        header=header(prefix, lang, "brand-audit"),
-        bottom=bottom_cta(lang),
-        footer=footer(prefix, lang),
-        dimensions=json.dumps(dimensions, ensure_ascii=False),
-        email=EMAIL,
-        **cfg,
+<meta name="description" content="$lead"/><link rel="icon" href="${prefix}logo.svg" type="image/svg+xml"/>
+<title>$label｜Eco GEO</title><style>$css</style>
+<link rel="stylesheet" href="${prefix}assets/brand-check.css"/><script defer src="${prefix}assets/brand-check.js"></script></head>
+<body>$header<main class="wrap evidence">
+<section class="intro"><h1>$title</h1><p class="lead">$lead</p>
+<div class="progress" role="status">$progress <bdi id="done">0 / 5</bdi></div><progress max="5" value="0" aria-label="$progress"></progress>
+<details><summary>$context</summary>$fields</details><p class="note">$privacy</p>
+</section>
+<div><div id="evidence-list">$questions</div>
+<noscript>$noscript</noscript>
+<button class="btn primary" type="button" id="make-plan">$submit</button>
+<section id="plan" hidden aria-labelledby="plan-title" data-missing="$missing" data-check="$check" data-ready="$ready">
+<h2 id="plan-title" tabindex="-1">$result</h2>
+<p id="summary"></p><ol id="tasks"></ol>
+<div class="controls"><button class="btn primary" type="button" id="save-plan">$save</button>
+<button class="btn" type="button" id="review">$edit</button></div></section>
+<p class="measure"><a id="visibility-guide" href="${base}resources/ai-search-visibility/">$measure</a></p>
+<div class="actions"><a href="${base}contact/#inquiry">$contact</a></div>
+</div></main>$footer</body></html>""",
+        prefix=prefix, base=base, css=base_css() + "body{background:#071610}", html_lang=cfg["html_lang"], dir=cfg["dir"],
+        header=header(prefix, lang, "brand-audit"), footer=footer(prefix, lang),
+        questions="\n".join(questions), **{**copy, "fields": fields},
     )
+
 
 
 def blog_index_page(lang: str) -> str:

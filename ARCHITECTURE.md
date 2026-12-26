@@ -14,7 +14,7 @@ Eco GEO 是一个面向「品牌化 GEO」咨询服务的静态官网。
 
 当前网站有三个目标：
 
-- 咨询转化：通过首页叙事、服务品牌、品牌评测 Demo 和邮件入口获得咨询线索。
+- 咨询转化：通过首页叙事、服务品牌、品牌证据自查 和邮件入口获得咨询线索。
 - 内容资产沉淀：通过大量行业化 Blog 文章覆盖「品牌化GEO」「Eco-GEO」「白帽 GEO」「AI搜索优化」相关问题。
 - 权威信任建设：通过 About、编辑政策、隐私、条款、联系页、主题 Hub、Article schema、作者/审核人和可验证来源，把站点从文章集合升级为更值得引用的信息源。
 
@@ -75,7 +75,7 @@ http://localhost:8000/
 │   ├── authors/                       # 作者头像资产
 │   └── logos/                         # 首页服务品牌 logo SVG
 ├── brand-audit/
-│   └── index.html                     # 独立品牌评测 Demo
+│   └── index.html                     # 独立品牌证据自查
 ├── blog/
 │   ├── index.html                     # Blog 列表页，客户端搜索/筛选/分页
 │   ├── posts.json                     # 中文 Blog 列表数据源
@@ -114,23 +114,23 @@ http://localhost:8000/
 
 首页是单文件实现，主要区块如下：
 
-- 顶部导航：跳转到首页 section，并链接到品牌评测 Demo、Blog 和中英阿语言版本。
-- Hero：解释 Brand-first GEO，给出咨询入口和品牌评测 Demo 入口。
+- 顶部导航：跳转到首页 section，并链接到品牌证据自查、Blog 和中英阿语言版本。
+- Hero：解释 Brand-first GEO，给出咨询入口和品牌证据自查 入口。
 - Why：解释为什么 AI 答案时代要关注品牌被理解和引用的方式。
 - Credentials：展示服务过的国际品牌和项目经验，使用 `assets/logos/*.svg`。
 - Method：讲 AIBE 诊断、GEO 策略框架、KNIT 可信知识网络三步方法。
-- AIBE Lite：纯前端的示例诊断工具。
+- 品牌证据自查和真实 AI 回答测算的分流入口。
 - Use cases：列出 B2B/SaaS、咨询/服务、出海/多语言等适用场景。
 - Insights：引导进入「前沿观点」文章库。
 - Contact：邮件咨询入口和交付物示例。
 
 首页底部有固定咨询入口，作为全站 landing CTA 的一部分。
 
-### 4.2 品牌评测 Demo
+### 4.2 品牌证据自查
 
-`brand-audit/index.html` 是独立的品牌评测 Demo 页面。
+`brand-audit/index.html` 是独立的品牌证据自查 页面。
 
-它在浏览器端根据品牌名、官网、行业、目标市场和品牌阶段生成示例 AIBE 分数，不上传数据、不调用外部接口。结果区提供预填品牌信息的邮件入口，引导看完 Demo 的访客联系 `yt.feng@foxmail.com` 做正式 AIBE 初诊。
+五题自查只在当前页处理，以缺材料和待核实两组列出具体行动，可下载计划。真实提及率、引用率由独立的可见度计算器按用户录入的实际回答计算。
 
 ### 4.3 信任和政策页面
 
@@ -457,7 +457,7 @@ python3 -m http.server 8000
 ## 15. 常见修改入口
 
 - 改首页文案、结构或 AIBE Lite：编辑 `index.html`。
-- 改独立品牌评测 Demo：编辑 `brand-audit/index.html`。
+- 改独立品牌证据自查：编辑 `scripts/i18n_site.py` 的 AUDIT 和 audit_page，重新生成中英阿静态页。交互和样式在 `assets/brand-check.*`。
 - 改首页品牌 logo 列表：编辑 `index.html` 和 `assets/logos/`。
 - 改 Blog 列表交互：优先编辑 `scripts/enhance_blog_index.py`，再运行脚本生成 `blog/index.html`。
 - 改文章模板、生成 prompt、sitemap 输出：编辑 `scripts/generate_blog.py`。
