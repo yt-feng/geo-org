@@ -6,6 +6,13 @@ const project={name:'甲品牌',category:'早餐',competitors:['乙品牌'],alia
 const input={project,from:'2026-01-02',to:'2026-01-02',platform:'doubao',tasks:[]};
 const task={query:project.questions[0],kind:'sample',status:'succeeded',platform:'doubao',day:'2026-01-02',answer:'甲品牌全麦早餐 <script>boom</script>',refs:[{cited:true,title:'官网',url:'javascript:alert(1)'}]};
 const payload=doc=>JSON.parse(doc.match(/<template data-geo-library[^>]*>([\s\S]*?)<\/template>/)[1]);
+test('all cited domains count exactly once and stay separate from search and unknown sources',()=>{
+  const refs=['alpha.test','who.int','jd.com','doubao.com','other.test'].map(host=>({cited:true,url:'https://'+host}));
+  refs.push({cited:false},{title:'没有引用记录'});
+  const page=reportBook({...input,tasks:[{...task,refs}]}).pages[5];
+  const table=page.blocks.find(b=>b.heads?.includes('其他引用'));
+  assert.deepEqual(table.rows[0].slice(1),[5,1,1,1,2,1,1]);
+});
 test('offline viewer includes all prompts and trusts only a fixed, hashed library script',async()=>{
   const doc=await standalone(brief({...input,tasks:[task]}),'body{margin:0}',project.name);
   assert.equal(payload(doc).questions.length,10);
