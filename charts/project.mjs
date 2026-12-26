@@ -15,6 +15,7 @@ export class Invalid extends Error {
 }
 
 const optionChecks = {
+  focusEntity: label, unit: v => string(v,32), marker: v => v === "car" || v === "none",
   normalize: v => typeof v === "boolean",
   ordered: v => typeof v === "boolean",
   topN: v => Number.isInteger(v) && v >= 1 && v <= 10,
@@ -72,6 +73,7 @@ export function validate(project) {
     return { time, entity, group, value };
   });
   check(seen.size === rows.length, "同一时点的对象或期限、同一流向不能重复。");
+  if(options.focusEntity)check(entities.has(options.focusEntity), "请重新选择要突出的对象。");
   if (network) check(entities.size <= 8 && groups.size <= 8 && rows.some(r => r.weight > 0));
   if (templateId === "force-clusters") check(groups.size <= 12);
   if (templateId === "curve-trails") check([...periods.values()].every(n => n >= 2));
