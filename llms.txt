@@ -6,7 +6,7 @@ Key pages:
 - Home: https://eco-geo.org/
 - About: https://eco-geo.org/about/
 - Editorial policy: https://eco-geo.org/editorial-policy/
-- Brand audit demo: https://eco-geo.org/brand-audit/
+- Brand evidence check: https://eco-geo.org/brand-audit/
 - Insights: https://eco-geo.org/blog/
 - Brand GEO hub: https://eco-geo.org/resources/brand-geo/
 - AIBE hub: https://eco-geo.org/resources/aibe/

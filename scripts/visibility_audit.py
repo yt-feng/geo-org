@@ -74,7 +74,7 @@ def publish(soup, lang, prefix, relative):
     copy = COPY[lang]
     if relative in ("brand-audit/index.html", "resources/aibe/index.html", "index.html"):
         anchor = soup.select_one("main .actions") if relative != "resources/aibe/index.html" else soup.select_one("main .lead")
-        if anchor:
+        if anchor and not soup.select_one("#visibility-guide"):
             link = soup.new_tag("a", href=f"/{prefix}{PAGE}", id="visibility-guide")
             link.string = copy["link"]
             paragraph = soup.new_tag("p")

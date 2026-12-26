@@ -1,0 +1,65 @@
+body { padding-bottom: 0 }
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  align-items: start;
+  gap: clamp(36px, 7vw, 104px);
+  padding-block: clamp(32px, 6vw, 82px);
+}
+.evidence .intro { position: sticky; top: 112px }
+.evidence .measure { margin-top: 28px }
+.evidence h1 { margin-top: 0; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.15; text-wrap: balance }
+.evidence .lead { font-size: 18px; line-height: 1.7 }
+.evidence progress { width: 100%; height: 8px; display: block; margin: 10px 0 24px; accent-color: var(--green2) }
+.evidence .progress { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums }
+.evidence .note, .evidence details label { color: var(--muted); font-size: 14px }
+.evidence summary { cursor: pointer; padding-block: 8px }
+.evidence details label { display: block; margin-block: 6px }
+.evidence input[type=text] { font: inherit; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text) }
+.evidence fieldset { margin: 0 0 26px; padding: 0 0 26px; border: none; border-bottom: 1px solid var(--line); min-width: 0 }
+.evidence legend { padding: 0; font-size: 20px; font-weight: 600; line-height: 1.5 }
+.evidence small { display: block; color: var(--green); margin-bottom: 8px; font-size: 14px }
+.evidence .choices { display: flex; gap: 8px; margin-top: 16px }
+.evidence .choices label {
+  display: flex; flex: 1; gap: 6px; align-items: center; justify-content: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  min-height: 48px; cursor: pointer; padding: 6px; line-height: 1.35;
+}
+.evidence .choices label:hover { background: var(--panel2) }
+.evidence .choices input { margin: 0; width: 16px; height: 16px; accent-color: var(--green); flex: none }
+.evidence label:has(:checked) { background: #193d30; border-color: var(--green); font-weight: 700 }
+.evidence :focus-visible, .evidence .choices label:focus-within { outline: 2px solid var(--green); outline-offset: 3px }
+.evidence .hint { color: var(--gold); margin-bottom: 0 }
+.evidence .btn { font-size: 16px; min-height: 48px }
+#make-plan { width: 100% }
+#plan { margin-top: 28px; border-top: 3px solid var(--green) }
+#summary { color: var(--green) }
+#tasks { padding-inline-start: 22px }
+#tasks strong { display: block }
+#tasks li { margin-bottom: 16px }
+.evidence .controls, .evidence .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 24px }
+.evidence .actions { padding-top: 20px; border-top: 1px solid var(--line) }
+.evidence a { text-underline-offset: 4px }
+.evidence .actions .btn { padding: 0; border: none; background: none; font-weight: inherit; text-decoration: underline }
+[dir=rtl] .evidence h1 { line-height: 1.4 }
+@media (max-width: 1100px) { .site-links a:not(.nav-cta) { display: none } }
+@media (max-width: 820px), (max-height: 740px) { .evidence .intro { position: static } }
+@media (max-width: 820px) {
+  .evidence { display: block; padding-block: 28px }
+  .evidence .intro { margin-bottom: 28px }
+  .evidence .lead { font-size: 16px; margin-bottom: 16px }
+  .evidence legend { font-size: 18px }
+  .evidence progress { margin-bottom: 10px }
+  .evidence .choices { font-size: 14px; gap: 6px }
+  .evidence .choices label { padding-inline: 4px }
+  .site-nav { gap: 8px }
+  .site-links .nav-insights { display: none }
+  .lang-switcher a { display: inline }
+  .lang-switcher svg { display: none }
+}
+@media (max-width: 410px) {
+  .site-links { display: none }
+  .evidence .choices label { flex-direction: column; padding-block: 10px }
+}
+@media (max-width: 330px) { .brand img { display: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }

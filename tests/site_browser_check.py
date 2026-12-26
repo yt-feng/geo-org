@@ -50,5 +50,28 @@ with sync_playwright() as p:
  page.keyboard.press('Alt+Shift+A');page.wait_for_url('**/observatory/');mark('Keyboard hidden entrance')
  mc=b.new_context(viewport={'width':390,'height':844},is_mobile=True);mc.route('**/*',route);m=mc.new_page();m.goto('https://eco-geo.org/observatory/',wait_until='networkidle');assert m.evaluate('document.documentElement.scrollWidth<=innerWidth');m.screenshot(path='browser-artifacts/login-mobile.png',full_page=True);mark('Mobile login without horizontal overflow')
  dc=b.new_context();dc.route('**/*',route);dc.add_init_script("Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true});localStorage.setItem('eco.analytics.consent.v1','yes')");n=len(events);d=dc.new_page();d.goto('https://eco-geo.org/',wait_until='networkidle');d.wait_for_timeout(5200);assert len(events)==n;mark('GPC overrides prior consent')
+ for prefix in ('','en/','ar/'):
+  m.goto('https://eco-geo.org/'+prefix+'brand-audit/',wait_until='networkidle')
+  if m.locator('#eco-consent').is_visible():m.locator('#eco-consent button').nth(1).click()
+  m.locator('#make-plan').click()
+  assert m.locator('input[name=evidence-1]:focus').count()==1 and m.locator('#plan').is_hidden()
+  m.locator('details summary').click()
+  m.locator('details input').first.fill('TEST-PROJECT')
+  for i,value in enumerate(('check','yes','missing','yes','yes'),1):
+   m.locator(f'input[name=evidence-{i}][value={value}]').check()
+  m.locator('#make-plan').click()
+  assert m.locator('#tasks li').count()==2
+  assert m.locator('fieldset').nth(2).get_attribute('data-missing') in m.locator('#tasks li').first.inner_text()
+  assert m.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  m.screenshot(path='browser-artifacts/brand-'+(prefix.strip('/') or 'zh')+'.png',full_page=True)
+  with m.expect_download() as plan:m.locator('#save-plan').click()
+  saved=Path(plan.value.path()).read_text(encoding='utf-8-sig')
+  assert 'TEST-PROJECT' in saved and '/'+prefix+'resources/ai-search-visibility/' in saved
+  m.locator('input[name=evidence-1][value=yes]').check()
+  assert m.locator('#plan').is_hidden()
+  m.locator('input[name=evidence-3][value=yes]').check()
+  m.locator('#make-plan').click()
+  assert m.locator('#tasks li').first.inner_text()==m.locator('#plan').get_attribute('data-ready')
+  mark('Evidence plan, skipped answer, export and revision '+(prefix or 'zh'))
  assert not errors,errors;mark('No uncaught browser script errors');b.close()
 Path('browser-artifacts/results.json').write_text(json.dumps({'passed':len(checks),'checks':checks,'events_observed':len(events),'note':'Network-mocked tests, not real site traffic or proof of backend deployment.'},ensure_ascii=False,indent=2))

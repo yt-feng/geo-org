@@ -47,6 +47,18 @@ class BuildTests(unittest.TestCase):
    rel=urlsplit(url).path.lstrip('/')+'index.html'
    self.assertTrue((OUT/rel).is_file(),url)
    self.assertNotIn('noindex',self.pages[rel].select_one('meta[name=robots]')['content'])
+ def test_brand_evidence_is_self_reported(self):
+  for prefix in ('','en/','ar/'):
+   page=self.pages[prefix+'brand-audit/index.html']
+   self.assertEqual(len(page.select('#visibility-guide')),1)
+   self.assertEqual(len(page.select('#evidence-list fieldset[data-check][data-missing]')),5)
+   self.assertEqual(len(page.select('input[type=radio]')),15)
+   self.assertFalse(page.select('input:checked, input[type=text][name]'))
+   self.assertTrue(page.select_one('#plan[hidden]'))
+   self.assertNotIn('seedScore',str(self.pages[prefix+'index.html']))
+   self.assertNotIn('scoreFor',str(page))
+   for suffix in ('js','css'):
+    self.assertTrue((OUT/'assets'/('brand-check.'+suffix)).is_file())
  def test_answer_audit(self):
   for prefix in ('','en/','ar/'):
    page=prefix+'resources/ai-search-visibility/'
