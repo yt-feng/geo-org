@@ -39,3 +39,13 @@ jobs:
           path: .artifacts/chart-preview.png
           if-no-files-found: error
           retention-days: 7
+      - name: Render and verify both 60 fps race proofs on the runner
+        run: node tests/chart-proof.mjs
+      - name: Upload race films, posters and aspect review
+        uses: actions/upload-artifact@v4
+        with:
+          name: race-proof
+          path: .artifacts/race-proof/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

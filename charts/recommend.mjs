@@ -381,17 +381,21 @@ function compareValues(result, data, fields, horizontal, add) {
   const composition = nonnegative && count > 1 && balanced && count <= 10 && totals.every(n => n > 0)
     && ((!looksRate && !explicitShare && additive) || normalized);
   if (explicitShare && !composition && count > 1) result.warnings.push('各组未形成可比的完整构成，保留原数值进行对比。');
+  const raceOptions = { ...options, topN: Math.min(count, 10) };
+  const unitText = measure.match(/[（(]([^()（）]{1,12})[）)]/u)?.[1];
+  if(unitText && !options.valueSuffix && !options.valuePrefix)raceOptions.unit=unitText;
+  if(/万辆|汽车销量|车辆销量|vehicle sales|car sales/i.test(measure))raceOptions.marker='car';
   const race = () => add('ranked-bars',
     animated ? '共 ' + dates + ' 期，' + (changes ? '首位更替 ' + changes + ' 次，' : '') + '横向排列便于跟踪名次和差距。'
       : count + ' 个对象，横向排列便于比较名称和数值。',
     data, label + (animated ? '排名变化' : '对比'), subtitle,
-    { ...options, topN: Math.min(count, 10) }, animated ? '横向排名竞速' : '横向排名');
+    { ...raceOptions }, animated ? '横向排名竞速' : '横向排名');
   const line = () => add('line-story', dates + ' 个时间点、' + count + ' 条序列，' +
     (nonnegative ? '逐段呈现转折和趋势。' : '保留负值，观察各期升降。'),
     data, label + '趋势', subtitle, options);
   const vertical = () => add('vertical-bars', count + ' 个对象，' +
     (animated ? '可同时跟踪高低差和名次变化。' : '逐根展开，突出绝对差距。'),
-    data, label + '对比', subtitle, { ...options, topN: Math.min(count, 10) },
+    data, label + '对比', subtitle, { ...raceOptions },
     animated ? '竖柱排名竞速' : '竖柱对比');
   const donut = () => add('donut-race',
     (normalized ? '各组数值合计接近 100%，' : '按各对象在合计中的比例，') +

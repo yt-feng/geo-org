@@ -39,7 +39,7 @@
       <button aria-label="松石绿" data-theme="forest" title="松石绿"></button>
       <button aria-label="米白纸" data-theme="paper" title="米白纸"></button>
     </div>
-    <button id="edit" class="plain"><i data-icon="edit"></i>编辑文案</button>
+    <button id="edit" class="plain"><i data-icon="edit"></i>编辑画面</button>
   </div>
   <div id="mat">
     <canvas id="preview" aria-label="动态图表，点击播放或暂停"></canvas>
@@ -77,7 +77,11 @@
   <p class="alert" hidden></p><footer><button class="plain close" type="button">取消</button><button class="primary">分析数据</button></footer>
 </form></dialog>
 <dialog id="copy"><form>
-  <h2>编辑文案</h2>
+  <h2>编辑画面</h2>
+  <div id="race-settings" hidden>
+    <label>重点对象<select id="focus"></select></label>
+    <label>跟随图形<select id="marker"><option value="none">仅名称</option><option value="car">汽车</option></select></label>
+  </div>
   <label>主标题<input id="title" required maxlength="100"></label><label>副标题与单位<input id="subtitle" maxlength="200"></label><label>数据来源<input id="source" maxlength="200"></label>
   <footer><button class="plain close" type="button">取消</button><button class="primary">应用</button></footer>
 </form></dialog>

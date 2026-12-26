@@ -50,7 +50,8 @@ all('i[data-icon]').forEach(el=>icon(el,el.dataset.icon))
 const canvas=$('#preview'),ctx=canvas.getContext('2d',{alpha:false})
 const url='/api/chart-render'
 let table,sample,report,overrides={},project,draw,progress=.67,playing=false,animation
-let theme='midnight',authorized=false,request,custom={},savedURL
+let theme='midnight',authorized=false,request,custom={},savedURL,raceOptions={}
+const racing=p=>p && !p.options?.ordered && ['ranked-bars','vertical-bars'].includes(p.templateId)
 const fields=['title','subtitle','source']
 const time=f=>'00:'+String(Math.floor(f)).padStart(2,'0')
 const roleNames={time:'时间',entity:'对象',value:'指标',x:'横轴',y:'纵轴',size:'气泡大小',group:'分组',source:'来源',target:'去向'}
@@ -120,6 +121,7 @@ function choose(index){
   stop()
   const choice=report.choices[index]
   project=choice?{...choice.project}:null
+  if(racing(project))project.options={...project.options,...raceOptions}
   all('.choice').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===index))
   refresh()
 }
@@ -153,6 +155,8 @@ function analyze(rows,example,changes={},restore=null){
   if(!report.choices.length)$('#choices').append(node('p','请点「字段」调整对应列后重试。'))
   $('#sample').value=String(samples.indexOf(example))
   custom={}
+  raceOptions=racing(restore)?{marker:restore.options.marker||'none'}:{}
+  if(racing(restore)&&restore.options.focusEntity)raceOptions.focusEntity=restore.options.focusEntity
   const copy=restore||(!Object.keys(changes).length&&example)
   if(copy)for(const key of fields)if(typeof copy[key]==='string')custom[key]=copy[key]
   if(restore){
@@ -161,7 +165,8 @@ function analyze(rows,example,changes={},restore=null){
   }
   $('#duration').value=restore?.duration||report.choices[0]?.project.duration||8
   const steps=report.summary.timeCount-1
-  progress=steps>0 ? .035+.895*Math.round(.7*steps)/steps : .70
+  progress=steps>0 ? (racing(report.choices[0]?.project) ? .06+.84*Math.round(.8*steps)/steps :
+    .035+.895*Math.round(.7*steps)/steps) : .70
   choose(0)
   if(!request)status('')
 }
@@ -245,11 +250,25 @@ $('#mapping form').onsubmit=e=>{
   $('#mapping').close()
 }
 $('#edit').onclick=()=>{
+  $('#race-settings').hidden=!racing(project)
+  if(racing(project)){
+    const focus=$('#focus')
+    focus.replaceChildren(new Option('自动跟踪最后一期的第一名',''))
+    for(const name of new Set(project.data.map(d=>d.entity)))focus.add(new Option(name,name))
+    focus.value=project.options.focusEntity||''
+    $('#marker').value=project.options.marker||'none'
+  }
   fields.forEach(k=>$('#'+k).value=project[k])
   show('#copy')
 }
 $('#copy form').onsubmit=e=>{
   e.preventDefault();fields.forEach(k=>custom[k]=$('#'+k).value.trim())
+  if(racing(project)){
+    raceOptions={marker:$('#marker').value}
+    if($('#focus').value)raceOptions.focusEntity=$('#focus').value
+    delete project.options.focusEntity
+    Object.assign(project.options,raceOptions)
+  }
   refresh();$('#copy').close()
 }
 function download(file,name,video=false){
