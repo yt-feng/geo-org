@@ -53,30 +53,27 @@ function namesFor(model,focus,groups){
   return [...chosen].slice(0,focus?6:5)
 }
 
-function labelPositions(marks,selected,left,right,top,bottom){
+function labelPositions(marks,selected,left,right,top,bottom,tall){
   const tags=[]
   for(const name of selected){
     const d=marks.find(v=>v.name===name)
     if(!d)continue
-    const half=Math.min(60,[...name].reduce((s,c)=>s+(/[a-zA-Z0-9]/.test(c)?6.4:9.7),0)+4)
+    const half=Math.min(70,[...name].reduce((s,c)=>s+(/[a-zA-Z0-9]/.test(c)?6.4:tall?12:10),0)+4)
     const x=clamp(d.cx,left+half,right-half)
-    tags.push({d,x,y:d.cy-d.r-18,half})
+    tags.push({d,x,y:d.cy-d.r-(tall?24:18),half})
   }
-  // Solve the same small deterministic system after a seek. Only labels
-  // move; never alter the economic or demographic coordinates for packing.
-  for(let pass=0;pass<12;pass++){
-    for(let i=0;i<tags.length;i++){
-      const a=tags[i]
-      for(let j=0;j<i;j++){
-        const b=tags[j],dx=a.x-b.x,dy=a.y-b.y
-        const overlap=a.half+b.half+7-Math.abs(dx)
-        if(overlap<=0||Math.abs(dy)>=24)continue
-        const push=Math.min(overlap*.51,18)*(1-Math.max(0,Math.abs(dy)-18)/6)
-        const side=dx>0?1:dx<0?-1:i%2?1:-1
-        a.x+=side*push;b.x-=side*push
-      }
-      a.x=clamp(a.x,left+a.half,right-a.half)
-      a.y=clamp(a.y,top+10,bottom-13)
+  // Keep the same anchors through crossings. Fade a subordinate label as
+  // clearance shrinks instead of swapping sides on the crossing frame.
+  for(let i=0;i<tags.length;i++){
+    const a=tags[i]
+    a.y=clamp(a.y,top+13,bottom-13)
+    a.alpha=1
+    for(let j=0;j<i;j++){
+      const b=tags[j]
+      const dx=Math.abs(a.x-b.x)-a.half-b.half
+      const dy=Math.abs(a.y-b.y)-(tall?28:23)
+      const separation=clamp(Math.max(dx,dy)/14,0,1)
+      a.alpha*=1-b.alpha*(1-separation)
     }
   }
   return tags
@@ -108,7 +105,7 @@ export function bubbles(project){
     const {h,W,L,R,wide,tall,soft,ink,bg,accent,line,text,notes}=s
     const view=model.at(p),event=notes.active(p)
     const left=L+(wide?105:89),right=R-8,top=tall?381:262,bottom=h-(tall?336:sized&&!history?272:196)
-    const size=history?76:sized?Math.min(53,380/Math.sqrt(order.length)):12
+    const size=history?79:sized?Math.min(53,380/Math.sqrt(order.length)):12
     const pad=history?0:size+4
     const X=x=>left+pad+(right-left-2*pad)*(x-xa.a)/(xa.b-xa.a)
     const Y=y=>bottom-pad-(bottom-top-2*pad)*(y-ya.a)/(ya.b-ya.a)
@@ -166,17 +163,18 @@ export function bubbles(project){
     for(const d of marks){
       ctx.globalAlpha=d.alpha*(focus&&focus!==d.name ? .42 : 1)
       const isFocus=d.name===focus
-      dot(d.cx,d.cy,d.r,d.color+(sized?'91':'c7'),edge,Math.min(1.25,d.r*.58))
+      dot(d.cx,d.cy,d.r,d.color+(sized?'99':'c7'),edge,Math.min(1.3,d.r*.58))
       if(isFocus)dot(d.cx,d.cy,d.r+4,'transparent',ink,2)
     }
     ctx.globalAlpha=1
-    const tags=labelPositions(marks,priority,left+6,right,top+(event?30:0),bottom)
-    for(const {d,x,y,half} of tags){
+    const tags=labelPositions(marks,priority,left+6,right,top+20,bottom,tall)
+    for(const {d,x,y,half,alpha} of tags){
+      if(alpha<=0)continue
       const selected=d.name===focus
-      ctx.globalAlpha=d.alpha*(focus&&!selected ? .62 : 1)
+      ctx.globalAlpha=d.alpha*alpha*(focus&&!selected ? .62 : 1)
       if(Math.abs(x-d.cx)>half*.65||Math.abs(y-d.cy)>d.r+30)
         line(d.cx,d.cy-d.r,x,y+10,ink+'95',1.1)
-      const font=selected?22:18
+      const font=selected||tall?23:18
       // Use a narrow background-coloured keyline over dense translucent circles.
       ctx.font='500 '+font+'px "Noto Sans CJK SC","PingFang SC",sans-serif'
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'

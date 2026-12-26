@@ -215,7 +215,7 @@ function analyze(rows,example,changes={},restore=null){
   const steps=report.summary.timeCount-1
   progress=steps>0 ? (racing(report.choices[0]?.project)||hasStory(report.choices[0]?.id) ? atEvent(report.choices[0]?.id,Math.round(.76*steps)/steps) :
     .035+.895*Math.round(.7*steps)/steps) : .70
-  if(report.choices[0]?.id==='scatter-trails')progress=.81
+  if(report.choices[0]?.id==='scatter-trails')progress=.88
   choose(0)
   if(!request)status('')
 }
