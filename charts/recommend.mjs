@@ -299,7 +299,7 @@ function offer(result, timeline) {
     }
     const project = {
       version: 1, templateId: id, title, subtitle: subtitle || title, source: '导入数据',
-      duration: Math.max(8, Math.min(id==='activity-swarm'?22:45, 7 + Math.ceil(timeline * .78))), fps: 30, aspect: '1:1', options, data
+      duration: id==='scatter-trails'&&timeline>=20?45:Math.max(8, Math.min(id==='activity-swarm'?22:45, 7 + Math.ceil(timeline * .78))), fps: 30, aspect: '1:1', options, data
     };
     try {validate(project)} catch(error){result.warnings.push(error.message);return}
     result.choices.push({ id, title: name, reason, project });

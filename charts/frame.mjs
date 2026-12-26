@@ -6,7 +6,9 @@ const schemes={
 }
 const family='"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",Arial,sans-serif'
 export function frame(project,render){
-  const [bg,ink,soft,grid,accent,...palette]=schemes[project.theme]||schemes.midnight
+  const bubble=project.templateId==='scatter-trails'
+  const [base,ink,soft,grid,accent,...palette]=schemes[project.theme]||schemes.midnight
+  const bg=bubble&&(!project.theme||project.theme==='midnight')?'#000000':base
   const {times}=timeline(project.data), notes=narrator(project)
   return (ctx,p)=>{
     const {width,height}=ctx.canvas,scale=Math.min(width,height)/1000
@@ -43,10 +45,11 @@ export function frame(project,render){
       ctx.fillText(s,x,y,max)
     }
     rect(0,0,w,h,bg)
-    const stage={w,h,L,R,T,B,W,H,tall,wide,bg,ink,soft,grid,accent,palette,text,line,rect,u,time:times[index]}
+    const stage={w,h,L,R,T,B,W,H,tall,wide,bg,ink,soft,grid,accent,palette,text,line,rect,u,time:times[index],notes}
     ctx.save()
     const caption=render(ctx,p,stage)
     ctx.restore()
+    if(bubble){ctx.restore();return}
     text(project.title,L,tall?98:62,wide?60:53,ink,'left',700)
     text(project.subtitle,L,T-53,wide?31:28,soft,'left',400,W*(stage.time? .68:1))
     text(stage.time,R,T-56,stage.time?.length>7?39:49,ink,'right',700,W*.305)
