@@ -420,5 +420,36 @@ $('#auth form').onsubmit=e=>{
 $('#auth').onclose=()=>{$('#key').value=''}
 const demo=new URLSearchParams(location.search).get('demo')
 const initial=samples.find(s=>s.demo===demo)||samples.find(s=>s.demo==='sector-swarm')
-analyze(initial.rows,initial)
+const startPrint=new URLSearchParams(location.search).get('print')
+let printStudio
+async function switchMode(print){
+  stop()
+  if(print&&!printStudio){
+    try{
+      $('#still').disabled=true
+      const {createStudio}=await import('./prints/studio.mjs')
+      printStudio=createStudio(download)
+    }catch(e){status('出图工具加载失败，请刷新重试。');return}
+    finally{$('#still').disabled=false}
+  }
+  $('#motionStudio').hidden=print
+  $('#prints').hidden=!print
+  $('#export').hidden=$('#help').hidden=print
+  $('#svgSave').hidden=$('#pngSave').hidden=!print
+  $('#still').textContent=print?'动态图表':'一键出图'
+  $('nav h1').textContent=print?'一键出图':'动态图表工作室'
+  document.title=$('nav h1').textContent+' · Eco GEO'
+  if(print)printStudio(startPrint,table&&!sample?table:null)
+  else{
+    const address=new URL(location.href)
+    address.searchParams.delete('print')
+    if(sample)address.searchParams.set('demo',sample.demo)
+    history.replaceState(null,'',address)
+    if(!table)analyze(initial.rows,initial)
+    else paint()
+  }
+}
+$('#still').onclick=()=>switchMode($('#prints').hidden)
+if(startPrint!==null)switchMode(true)
+else analyze(initial.rows,initial)
 fetch(url,{cache:'no-store'}).then(r=>r.json()).then(s=>{authorized=s.authorized===true}).catch(()=>{})

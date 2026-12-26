@@ -49,6 +49,33 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+  print-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install SVG rasterizer and Chinese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends librsvg2-bin fonts-noto-cjk
+      - name: Verify print examples and build contact sheets
+        env:
+          PROOF_RUNNER: ${{ runner.environment }}
+        run: node tests/chart-print-proof.mjs
+      - name: Upload printable charts, editable source tables and contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: print-proof
+          path: .artifacts/print-proof/
+          if-no-files-found: error
+          retention-days: 7
   atlas-proof:
     runs-on: ubuntu-latest
     timeout-minutes: 20
