@@ -54,7 +54,7 @@ export function createStudio(download,toFilm){
     try{
       const data=matrix(parseText(input.value))
       toFilm(current,data,{title:title.value||current.name,source:source.value,
-        theme:theme==='night'?'midnight':theme==='paper'?'paper':'midnight'},sample)
+        theme:'midnight'},sample)
     }catch(e){clear(e.message)}
   }
   png.onclick=()=>{

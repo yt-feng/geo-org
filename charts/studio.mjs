@@ -4,7 +4,8 @@ import {recommendVideo,examples} from './films.mjs'
 import {filmProject,editions} from './prints/edition.mjs'
 import {createRenderer} from './draw.mjs'
 import {samples as originals} from './samples.mjs'
-const samples=[...originals,...examples]
+import {serviceHistory} from './prints/service-history.mjs'
+const samples=[...originals,serviceHistory,...examples]
 import {narrator,timeline,bubbleClock} from './events.mjs'
 
 const $ = query => document.querySelector(query)
@@ -170,7 +171,7 @@ function choose(index){
   all('.choice').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===index))
   refresh()
 }
-function analyze(rows,example,changes={},restore=null,preferred=example?.demo){
+function analyze(rows,example,changes={},restore=null,preferred=example?.film||example?.demo){
   const result=recommendVideo(rows,changes,restore?.templateId||preferred)
   if(restore&&!editions.has(restore.templateId)){
     result.choices=[{id:restore.templateId,title:'保存的图表',reason:'使用保存时的字段与图型。',project:restore},
@@ -228,7 +229,7 @@ const filmGroup=node('optgroup')
 filmGroup.label='图解视频 · 36 种'
 samples.forEach((example,k)=>{
   const option=new Option('示例 · '+example.name,String(k))
-  if(editions.has(example.demo))filmGroup.append(option)
+  if(example.film||editions.has(example.demo))filmGroup.append(option)
   else sampleSelect.add(option)
 })
 sampleSelect.append(filmGroup)

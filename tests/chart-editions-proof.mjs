@@ -10,6 +10,8 @@ import { catalog } from '../charts/prints/catalog.mjs'
 import { filmProject } from '../charts/prints/edition.mjs'
 import { parseText } from '../charts/import.mjs'
 import { validate } from '../charts/project.mjs'
+import { serviceHistory } from '../charts/prints/service-history.mjs'
+import { recommendVideo } from '../charts/films.mjs'
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'Video proofs require GitHub Actions')
 assert.equal(process.env.PROOF_RUNNER, 'github-hosted', 'Use a GitHub-hosted runner')
@@ -148,6 +150,18 @@ for (const [i,t] of catalog.slice(offset,offset+12).entries()) {
 }
 await contact.save('contact')
 await motion.save('motion')
+if(shard===1){
+  const {rows,title,source,film}=serviceHistory
+  const best=recommendVideo(rows).choices[0]
+  assert.equal(best.id,film)
+  const project=validate({...best.project,title,source,duration:16})
+  const [paint]=layouts.map(layout=>checkLayout(project,layout))
+  const sequence=sheet(3,2)
+  ;[0,.21,.4,.58,.77,1].forEach((p,i)=>sequence.put(i,paint(p),(p*16).toFixed(1)+' s'))
+  await sequence.save('history')
+  await writeFile(join(out,'history.json'),JSON.stringify(project,null,2))
+  await encode(join(out,'history.mp4'),16*fps,i=>paint(i/(16*fps-1)))
+}
 const cutFrames = 30
 await encode(join(out,'showreel-'+shard+'.mp4'),reel.length*cutFrames,frame=>{
   const paint = reel[Math.floor(frame/cutFrames)]

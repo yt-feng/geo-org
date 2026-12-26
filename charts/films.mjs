@@ -23,7 +23,7 @@ export function recommendVideo(input,overrides={},preferred){
   const top=atlas[0]?.id,kind=movies[0].id
   const explicit=/^film-(priority|pareto|radar|treemap|splitPie|profile|matrix|mirror|pyramid|funnel(Rate)?|waterfall|gauge|tracks|people|dual|target|rangeLine|venn|rings|pieGrid)$/.test(kind)
   const specialized=specialist.has(top)||top==='scatter-trails'&&result.summary.timeCount>1
-  const keep=top&&!selected&&(preferred||specialized||(!explicit&&result.summary.timeCount>1))
+  const keep=top&&!selected&&(preferred||!explicit&&(specialized||result.summary.timeCount>1))
   const list=keep?[...atlas,...movies]:[...movies,...atlas]
   result.choices=list.filter((v,i)=>list.findIndex(w=>w.id===v.id)===i)
   if(!keep){

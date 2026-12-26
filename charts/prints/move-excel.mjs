@@ -341,12 +341,13 @@ function quadrants(g,sized) {
   function scale(column,start,end){
     const values=rows.map(d=>d[column])
     const mean=sum(values)/n
-    const lo=Math.min(...values), hi=Math.max(...values)
+    const domain=g.series?g.bounds[column]:values
+    const lo=Math.min(...domain), hi=Math.max(...domain)
     const pos=v=>lo===hi ? (start+end)/2 : g.mix(start,end,(v-lo)/(hi-lo))
     return {mean,lo,hi,pos,split:pos(mean)}
   }
   const X=scale(1,l+61,r-61), Y=scale(2,b-61,t+61)
-  const maxSize=sized?Math.max(...rows.map(d=>d[3])):1
+  const maxSize=sized?Math.max(...(g.series?g.bounds[3]:rows.map(d=>d[3]))):1
   const contour=at(g,.25,.52), area=at(g,.32,.55)
   const dots=rows.map(([name,a,z,v=1],i)=>{
     const rise=at(g,.015+.05*i/n,.28+.15*i/n)
@@ -379,6 +380,23 @@ function quadrants(g,sized) {
   }
   g.line(X.split,t,X.split,t+(b-t)*contour,g.muted,1.5,'5 6')
   g.line(l,Y.split,r,Y.split,g.muted,1.5,'5 6')
+  // Trail only recorded observations that the playhead has actually passed.
+  if(g.series){
+    const cursor=g.t*(g.frames.length-1)
+    const start=Math.max(0,Math.floor(cursor)-4)
+    dots.forEach((d,i)=>{
+      let x=d.x,y=d.y
+      for(let j=Math.floor(cursor);j>=start;j--){
+        const row=g.frames[j].rows[i]
+        const u=X.pos(g.num(row[1])),v=Y.pos(g.num(row[2]))
+        g.alpha(.76*Math.max(0,1-(cursor-j)/5),()=>{
+          g.line(x,y,u,v,d.col,3)
+          g.circle(u,v,4,d.col)
+        })
+        x=u;y=v
+      }
+    })
+  }
   const emphasized = d=>near(g,order.indexOf(d.q),walk)
   const labels=[]
   const sorted=[...dots].sort((a,b)=>b.radius-a.radius)

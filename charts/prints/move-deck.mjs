@@ -86,7 +86,7 @@ function tracks(g){
     const active=g.ease((v-mark+.05)/.05)
     const yy=261+(i-(n-1)/2)*dy
     arc(g,x,y,inner,outer,-pi/2,pi/2,g.grid)
-    g.alpha(.3+active*.7,()=>{
+    g.alpha(.55+active*.45,()=>{
       arc(g,x,y,inner,outer,-pi/2,angle(v),color)
       g.circle(799,yy,7,color)
       g.text(g.rows[i][0],818,yy,22,g.ink,'start',550,128)
@@ -131,8 +131,9 @@ function overlay(g){
     })
     right(g,g.f(current[i]),1074,cy,23,g.ink,125)
   })
-  const lead=biggest(data.map(row=>row[k]))
-  g.focus(g.rows[lead][0],g.f(data[lead][k]),g.head[k+1]+' · 该列最高值')
+  const lead=biggest(current)
+  const when=scan%1?g.head[1+Math.floor(scan)]+' → '+g.head[1+Math.ceil(scan)]:g.head[k+1]
+  g.focus(g.rows[lead][0],g.f(current[lead]),when+' · 当前最高值')
 }
 
 function radar(g){

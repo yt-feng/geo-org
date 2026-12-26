@@ -131,7 +131,8 @@ function score(g,wide,tall,[name,value,detail]){
 function drawTitle(g,title,x,y,width,font){
   const s=String(title).trim()
   if(s.length>Math.floor(width/font)){
-    const split=Math.min(Math.floor(width/font),Math.ceil(s.length/2))
+    const stop=s.search(/[，。；：！？]/)
+    const split=stop>=4&&stop<width/font?stop+1:Math.min(Math.floor(width/font),Math.ceil(s.length/2))
     g.text(s.slice(0,split),x,y,font,g.ink,'start',700,width)
     g.text(s.slice(split),x,y+font*1.19,font,g.ink,'start',700,width)
   }else g.text(s,x,y,font,g.ink,'start',700,width)
@@ -156,6 +157,11 @@ export function editionRenderer(project){
   const artist=sheetTypes.some(t=>t.id===template.id)?excel:
     storyTypes.some(t=>t.id===template.id)?book:deck
   const series=frames.length>1
+  const bounds=series&&['priority','matrix'].includes(template.id)?head.map((_,j)=>{
+    if(!j)return null
+    const vs=frames.flatMap(frame=>frame.rows.map(r=>num(r[j])))
+    return [Math.min(...vs),Math.max(...vs)]
+  }):null
   return (ctx,progress)=>{
     ctx.save()
     const W=ctx.canvas.width,H=ctx.canvas.height
@@ -172,7 +178,7 @@ export function editionRenderer(project){
     ctx.save()
     ctx.translate(pad,wide?127:tall?500:260)
     if(wide)ctx.scale(860/1080,860/1080)
-    artist({...g,t,series,head,rows:frame.rows,id:template.id,w:1080,h:560,focus})
+    artist({...g,t,series,frames,bounds,head,rows:frame.rows,id:template.id,w:1080,h:560,focus})
     ctx.restore()
     if(info)score(g,wide,tall,info)
     if(tall){
