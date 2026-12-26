@@ -97,6 +97,35 @@ test('target-only sentiment, reasons, exact facts and wording flags avoid attrib
   assert.equal(other.matched.size,0);
 });
 
+test('standalone brand labels show the next description without changing same-sentence metrics',()=>{
+  for (const label of ['### 晨风','**晨风**：','1. **晨风**','- **晨风**','#### CF']) {
+    const answer=label+'\r\n\r\n推荐这家店，在东城设有门店。另一个例子。\n### 云朵\n价格实惠。';
+    const [r]=evidenceModel({project,tasks:[row(0,answer)]}).groups[0].rows;
+    assert.equal(r.quote,(label.includes('CF')?'CF':'晨风')+'\n推荐这家店，在东城设有门店。');
+    assert.equal(r.tone,'neutral');
+    assert.equal(r.matched.size,0);
+    assert.deepEqual(r.reasons,[]);
+    assert.deepEqual(r.topics,[]);
+  }
+});
+
+test('a heading cannot borrow other brands, sections, lists, tables or links as evidence',()=>{
+  for(const next of ['','云朵口碑不错。','### 另一家店','**其他品牌**','2. 另一家店','- 另一家店','| 店铺 |','[链接](https://example.test)','https://example.test']){
+    const [r]=evidenceModel({project,tasks:[row(0,'### 晨风\n'+next)]}).groups[0].rows;
+    assert.equal(r.quote,'',next);
+  }
+  const [r]=evidenceModel({project,tasks:[row(0,'### 晨风\n云朵便宜。晨风适合通勤。')]}).groups[0].rows;
+  assert.equal(r.quote,'晨风适合通勤。');
+});
+
+test('negative examples select the negative sentence, and markup does not shift long excerpts',()=>{
+  const answer='推荐晨风，门店很多。晨风偏贵、服务不好且经常被投诉。';
+  const html=evidence({project,tasks:[row(0,answer)]});
+  assert.match(html,/<blockquote>晨风偏贵、服务不好且经常被投诉。<\/blockquote>/);
+  const long='https://example.test/'+'x'.repeat(180)+' 推荐晨风，门店很多。';
+  assert.match(evidence({project,tasks:[row(0,long)]}),/推荐晨风，门店很多。<\/blockquote>/);
+});
+
 test('missing data, unmarked references and single sample use explicit qualifications',()=>{
   const empty=evidence({project,tasks:[]});
   assert.match(empty,/没有有效回答/);

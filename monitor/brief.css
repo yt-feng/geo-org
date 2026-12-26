@@ -11,7 +11,7 @@
 .br-question summary span,.br-action span{color:#08765c;font-size:13px;font-weight:640;margin-right:14px;white-space:nowrap}
 .br-question summary small{margin-left:10px}
 .br-record{display:grid;gap:6px;background:#f6f9f7;padding:18px;margin:12px 0;border-radius:12px}
-.br-record blockquote{padding-left:14px;border-left:3px solid #81c8ad;margin:8px 0}
+.br-record blockquote{padding-left:14px;border-left:3px solid #81c8ad;margin:8px 0;white-space:pre-wrap}
 .br-record details{padding-top:8px}.br-record li{margin-bottom:8px}
 .br-answer{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:10px;margin-top:12px}
 .br-action{display:flex;gap:10px;padding-top:22px}.br-action h3{margin-bottom:6px!important}

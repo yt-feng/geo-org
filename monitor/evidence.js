@@ -105,15 +105,23 @@ function excerpt(s,at=0) {
   const part=[...s.slice(start,start+260)];
   return (start?'…':'')+part.slice(0,122).join('')+(part.length>122?'…':'');
 }
+// A heading can provide context for the reader, but its following sentence
+// does not acquire an implicit brand mention for any of the metrics.
+function headingContext(heading,next,inspect) {
+  if (!next || /^(?:#{1,6}\s|[-+*>|~`]|_{2}|\d+[.、)）]|https?:|!?\[)/i.test(next) ||
+      inspect({answer:next}).order.length) return '';
+  return excerpt(heading+'\n'+next);
+}
 // Require an explicit target name in the same sentence for content attribution.
 // Sentences that name other brands are kept for human review, never endorsements.
-function reading(answer,inspect,target,facts) {
+function reading(answer,inspect,project,facts) {
   const topics=new Set(), reasons=new Set(), flags=new Map(), matched=new Set();
   const sentences=[], examples=[];
-  let shared=false;
-  for (const raw of answer.split(/(?<=[。！？!?；;\n])|(?<=\.)(?=\s|$)/u)) {
+  const names=new Set([project.name,...(project.aliases||[])].map(fold));
+  const parts=answer.split(/(?<=[。！？!?；;\n])|(?<=\.)(?=\s|$)/u).filter(s=>s.trim());
+  let shared=false, quote='', negativeQuote='';
+  for (const [i,raw] of parts.entries()) {
     const sentence=raw.trim();
-    if (!sentence) continue;
     const part=inspect({answer:sentence});
     if (!part.rank) continue;
     if (part.order.length>1) {
@@ -122,6 +130,15 @@ function reading(answer,inspect,target,facts) {
       continue;
     }
     sentences.push(sentence);
+    const label=sentence.replace(/^(?:#{1,6}\s*|[-+*]\s+|\d+[、)）]\s*)/,'')
+      .replace(/\*\*|__|`/g,'').replace(/[：:]$/,'').trim();
+    if (names.has(fold(label))) {
+      quote ||= headingContext(label,parts[i+1]?.trim(),inspect);
+    } else {
+      const text=excerpt(sentence,Math.max(0,sentence.indexOf(project.name)));
+      quote ||= text;
+      if (part.tone==='negative') negativeQuote ||= text;
+    }
     const normalized=fold(sentence.replace(/https?:\/\/[^\s)\]。，！？；]+/gi,'').replace(/\*\*|__|`/g,''));
     const terms = aspects.filter(([,pattern])=>pattern.test(normalized)).map(([label])=>label);
     terms.forEach(k=>topics.add(k));
@@ -129,7 +146,7 @@ function reading(answer,inspect,target,facts) {
     const signal=normalized.match(recommend);
     if (signal && !negative.test(normalized) && !/\?$|推荐(?:榜|指数|理由|清单)|是否推荐|能否推荐|推荐吗/.test(normalized)) {
       terms.forEach(k=>reasons.add(k));
-      if (terms.length) examples.push({terms,quote:excerpt(sentence,signal.index)});
+      if (terms.length) examples.push({terms,quote:excerpt(sentence,sentence.match(recommend)?.index ?? signal.index)});
     }
     for (const [key,pattern] of checks) {
       const hit=sentence.match(pattern);
@@ -141,7 +158,7 @@ function reading(answer,inspect,target,facts) {
   const own=inspect({answer:sentences.join('\n')});
   const tone=own.rank ? own.tone : 'unclear';
   return {tone,shared,topics:[...topics],reasons:[...reasons],flags,matched,example:examples[0],
-    quote:sentences.length ? excerpt(sentences[0],Math.max(0,sentences[0].indexOf(target))) : ''};
+    quote:tone==='negative' && negativeQuote ? negativeQuote : quote};
 }
 const emptyReading = () => ({tone:null,topics:[],reasons:[],flags:new Map(),matched:new Set()});
 function opportunity(data,names) {
@@ -174,7 +191,7 @@ export function evidenceModel({project,tasks=[]}) {
     const {rank,order}=inspect({answer:t.answer});
     const refs=(Array.isArray(t.refs)?t.refs:[]).filter(r=>r&&typeof r==='object').map(ref=>source(ref,site,inspect));
     rows.push({...describe(query),rank,order,platform:plain(t.platform),day:plain(t.day),refs,large:!!Number(t.large),
-      ...(rank?reading(t.answer,inspect,project.name,facts):emptyReading())});
+      ...(rank?reading(t.answer,inspect,project,facts):emptyReading())});
   }
   const groups=Object.entries(layers).map(([code,label])=>{
     const subset=rows.filter(r=>r.layer===code);
@@ -295,9 +312,10 @@ function toneSummary({groups,facts}) {
     topics.push([label(g),top(rows,'topics'),top(rows,'reasons'),rows.length&&facts.length?`${hitFacts.length} / ${facts.length}`:'—']);
     const picked=unique([recommendations[0],rows.find(r=>r.tone==='negative'),rows.find(r=>r.quote)].filter(Boolean)).slice(0,2);
     examples.push(...picked.map(r=>{
-      const tags=r.example ? '推荐句中的'+r.example.terms.join('、') : '品牌表述';
+      const example=r.tone==='negative' ? null : r.example;
+      const tags=example ? '推荐句中的'+example.terms.join('、') : '品牌表述';
       return `<div class="eg-ev-quote"><b>${g.code} · ${tones[r.tone]} · ${tags}</b>
-        <blockquote>${esc(r.example?.quote||r.quote)}</blockquote>${sub(refLabel(r))}</div>`;
+        <blockquote>${esc(example?.quote||r.quote)}</blockquote>${sub(refLabel(r))}</div>`;
     }));
   }
   return `<h3>本品牌的情感倾向 <span>按回答计数</span></h3>`+
@@ -307,7 +325,8 @@ function toneSummary({groups,facts}) {
     table('品牌内容与推荐依据',['层级','常见要点','与推荐词同句的要点','预设事实命中'],topics,'eg-ev-text eg-ev-topics')+
     note('每条回答的同类要点只计一次，每层最多列四项。推荐理由只列同句出现推荐词和要点的线索，疑问及否定句剔除。需核对因果关系。'+
       (facts.length?'预设事实按行去重，只匹配本品牌单独出现的句子。跨句表述、同义转述无法由此确认。':'未录入预设事实。'))+
-    (examples.length?`<div class="eg-ev-quotes">${examples.join('')}</div>`:note('尚无可单独归属本品牌的句子。'));
+    (examples.length?`<div class="eg-ev-quotes">${examples.join('')}</div>`+
+      note('品牌名单独成行时，摘录可附上下一句供核对。未点名品牌的后文不计入同句分析。'):note('尚无可单独归属本品牌的句子。'));
 }
 function review({groups}) {
   const found=[];
