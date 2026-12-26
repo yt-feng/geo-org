@@ -32,3 +32,17 @@ CREATE TABLE IF NOT EXISTS payloads (
   task TEXT NOT NULL REFERENCES tasks(id), part INTEGER NOT NULL, chunk TEXT NOT NULL,
   PRIMARY KEY(task,part)
 );
+
+-- Historical observations never enter the submission queue or quota ledger.
+CREATE TABLE IF NOT EXISTS imported_answers (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT NOT NULL UNIQUE,
+  project TEXT NOT NULL REFERENCES projects(id),
+  day TEXT NOT NULL, platform TEXT NOT NULL, query TEXT NOT NULL,
+  answer TEXT NOT NULL, summary TEXT NOT NULL, refs TEXT NOT NULL,
+  source_id TEXT, mentioned INTEGER CHECK (mentioned IN (0,1)),
+  rank INTEGER CHECK (rank>0),
+  actor TEXT NOT NULL REFERENCES users(id), imported_at INTEGER NOT NULL,
+  UNIQUE(project,day,platform,query)
+);
+CREATE INDEX IF NOT EXISTS imported_answers_by_project ON imported_answers(project,seq);

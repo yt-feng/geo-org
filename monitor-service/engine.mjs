@@ -55,6 +55,7 @@ export async function getProject(db,ws,id) {
 // Revision, active-task check and quota reservation share D1's batch transaction.
 // No call reaches the provider before the whole run has been reserved.
 export async function launch(env,user,p,b,scheduled=false){
+  check(!p.imported,'历史导入项目仅供查阅',409);
   const db=env.DB, time=now(), date=day(time), id=crypto.randomUUID();
   const sample=b.sample===true;
   check(b.revision===p.revision,'项目状态已变化，请刷新后重试',409);
@@ -175,7 +176,8 @@ export async function refreshResults(env,project){
 }
 export async function tick(env){
   const db=env.DB;
-  const {results}=await db.prepare('SELECT * FROM projects WHERE next_at<=? ORDER BY next_at LIMIT 3').bind(now()).all();
+  const {results}=await db.prepare(`SELECT * FROM projects WHERE next_at<=?
+    AND json_extract(config,'$.imported') IS NOT 1 ORDER BY next_at LIMIT 3`).bind(now()).all();
   for(const row of results){
     const p=configRow(row);
     try{await launch(env,{id:row.scheduler,workspace_id:row.workspace},p,{price:row.ceiling,revision:p.revision},true);}
