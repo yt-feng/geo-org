@@ -9,6 +9,7 @@ import {narrator} from './events.mjs'
 import {sankey} from './networks.mjs'
 import {clusters} from './clusters.mjs'
 import {editorialRace} from './race.mjs'
+import {editionRenderer} from './prints/film.mjs'
 
 // One clock and one drawing path for browser preview, server and Actions.
 // Layout is expressed in units per 1000 px of the shorter canvas dimension.
@@ -42,6 +43,7 @@ function ticks(lo,hi,n=5) {
 
 export function createRenderer(project) {
   const {templateId:id,data,options:o={},theme='midnight'}=project
+  if(id.startsWith('film-'))return editionRenderer(project)
   if(id==='ranked-bars'||(id==='vertical-bars'&&!o.ordered))return editorialRace(project)
   if(['sector-swarm','single-swarm'].includes(id))return frame(project,bees(project))
   if(id==='scatter-trails')return frame(project,bubbles(project))

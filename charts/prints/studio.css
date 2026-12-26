@@ -1,3 +1,12 @@
+#browseFilms{margin:12px 0 0}
+#filmPreview{padding:8px 14px}
+#filmPreview svg{height:15px;width:15px}
+#printCanvas .line:first-child{flex-wrap:wrap}
+#printThemes{margin-right:auto}
+@media(max-width:530px){
+  #printThemes{order:3;flex-basis:100%}
+  #export i{display:none}
+}
 #prints{grid-template-columns:minmax(315px,29%) minmax(0,1fr);grid-template-areas:"editor preview" "library library";grid-template-rows:auto auto}
 #printEditor{grid-area:editor;align-self:stretch}
 #printCanvas{grid-area:preview;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}

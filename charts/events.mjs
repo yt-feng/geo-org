@@ -66,6 +66,7 @@ function populationMilestones(rows,times){
 }
 export function events(project){
   const {data,templateId:id,options:o={}}=project
+  if(id?.startsWith('film-'))return []
   if(o.narrate===false||['activity-swarm','population-pyramid','flow-network','force-clusters','rate-paths'].includes(id))return []
   const {rows,times}=timeline(data), result=[]
   if(times.length<2)return []

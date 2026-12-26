@@ -43,6 +43,7 @@ export function recommendPrint(data,preferred){
     if(t.id==='waterfall'&&/期初|起始|opening/i.test(data[1]?.[0]))return 125
     if(t.id==='dual'&&head.length===3&&time&&(/率|%|比/.test(head[2])||head.slice(1).every(h=>/[（(]/.test(h))&&head[1].split(/[（(]/)[1]!==head[2].split(/[（(]/)[1]))return 115
     if(t.id==='scatter'&&repeated&&head.length===3)return 85+bonus
+    if(t.id==='connected'&&!time)return bonus
     if(signals[t.id]&&head.some(s=>signals[t.id].test(s)))return 100+bonus
     if(time&&t.id==='trend')return 90+bonus
     return bonus+({bars:18,columns:16,table:14,trend:12,smallMultiple:10,treemap:9,scatter:8,stack:7}[t.id]??0)

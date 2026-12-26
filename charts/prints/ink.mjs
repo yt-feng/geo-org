@@ -16,7 +16,7 @@ export function num(value){
   return n
 }
 const normal=new Intl.NumberFormat('en-US',{maximumSignificantDigits:4})
-function f(v){
+export function f(v){
   check(Number.isFinite(+v),'数值超出范围，请检查分母和单位。')
   return +v===0?'0':Math.abs(+v)>=1e10||Math.abs(+v)<.0001?Number(v).toExponential(2):normal.format(+v)
 }

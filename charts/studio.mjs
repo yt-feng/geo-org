@@ -1,8 +1,10 @@
 import {validate as validateProject} from './project.mjs'
 import {parseText,readFile} from './import.mjs'
-import {recommend} from './recommend.mjs'
+import {recommendVideo,examples} from './films.mjs'
+import {filmProject,editions} from './prints/edition.mjs'
 import {createRenderer} from './draw.mjs'
-import {samples} from './samples.mjs'
+import {samples as originals} from './samples.mjs'
+const samples=[...originals,...examples]
 import {narrator,timeline,bubbleClock} from './events.mjs'
 
 const $ = query => document.querySelector(query)
@@ -46,7 +48,7 @@ function icon(el,name){
   const path=document.createElementNS(svg.namespaceURI,'path')
   svg.setAttribute('viewBox','0 0 24 24')
   svg.setAttribute('aria-hidden','true')
-  path.setAttribute('d',paths[name]||paths.save)
+  path.setAttribute('d',paths[name]||(editions.has(name)?paths.play:paths.save))
   path.setAttribute('fill',name==='play'?'currentColor':'none')
   path.setAttribute('stroke','currentColor')
   path.setAttribute('stroke-linecap','round')
@@ -168,9 +170,9 @@ function choose(index){
   all('.choice').forEach((btn,k)=>btn.setAttribute('aria-pressed',k===index))
   refresh()
 }
-function analyze(rows,example,changes={},restore=null){
-  const result=recommend(rows,changes)
-  if(restore){
+function analyze(rows,example,changes={},restore=null,preferred=example?.demo){
+  const result=recommendVideo(rows,changes,restore?.templateId||preferred)
+  if(restore&&!editions.has(restore.templateId)){
     result.choices=[{id:restore.templateId,title:'保存的图表',reason:'使用保存时的字段与图型。',project:restore},
       ...result.choices.filter(x=>x.id!==restore.templateId)]
     result.warnings=[]
@@ -185,7 +187,7 @@ function analyze(rows,example,changes={},restore=null){
   report.choices.forEach(({id,title,reason},k)=>{
     const btn=node('button'),body=node('span'),heading=node('strong',title)
     btn.className='choice'
-    if(k===0)heading.append(node('em',restore?'已保存':'首选'))
+    if(k===0)heading.append(node('em',restore?'当前':'首选'))
     body.append(heading,node('small',reason))
     btn.append(icon(node('i'),id),body)
     btn.onclick=()=>{
@@ -222,7 +224,14 @@ function analyze(rows,example,changes={},restore=null){
 }
 const sampleSelect=$('#sample')
 sampleSelect.add(new Option('我的数据','-1'));sampleSelect.options[0].disabled=true
-samples.forEach((example,k)=>sampleSelect.add(new Option('示例 · '+example.name,String(k))))
+const filmGroup=node('optgroup')
+filmGroup.label='图解视频 · 36 种'
+samples.forEach((example,k)=>{
+  const option=new Option('示例 · '+example.name,String(k))
+  if(editions.has(example.demo))filmGroup.append(option)
+  else sampleSelect.add(option)
+})
+sampleSelect.append(filmGroup)
 sampleSelect.onchange=()=>{const s=samples[+sampleSelect.value];analyze(s.rows,s)}
 $('#sampleCSV').onclick=()=>{
   if(!sample)return
@@ -405,7 +414,7 @@ async function encode(key){
     msg=request.signal.aborted?'已取消下载':error.message
   }finally{
     clearInterval(timer);request=null
-    $('#export span').textContent='导出 MP4'
+    $('#export span').textContent='云端生成 MP4'
     $('#export').disabled=!project
     status(msg,done)
   }
@@ -428,7 +437,14 @@ async function switchMode(print){
     try{
       $('#still').disabled=true
       const {createStudio}=await import('./prints/studio.mjs')
-      printStudio=createStudio(download)
+      printStudio=createStudio(download,(t,rows,copy,sampleData)=>{
+        const film=filmProject(t,rows,copy)
+        const example=sampleData?examples.find(e=>e.demo===film.templateId):null
+        analyze(rows,example,{},film)
+        switchMode(false)
+        if(!example)sampleSelect.options[0].textContent='来自图表库的数据'
+        $('#stage').scrollIntoView({block:'center'})
+      })
     }catch(e){status('出图工具加载失败，请刷新重试。');return}
     finally{$('#still').disabled=false}
   }
@@ -436,7 +452,7 @@ async function switchMode(print){
   $('#prints').hidden=!print
   $('#export').hidden=$('#help').hidden=print
   $('#svgSave').hidden=$('#pngSave').hidden=!print
-  $('#still').textContent=print?'动态图表':'一键出图'
+  $('#still').textContent=print?'动态图表':'图表库'
   $('nav h1').textContent=print?'一键出图':'动态图表工作室'
   document.title=$('nav h1').textContent+' · Eco GEO'
   if(print)printStudio(startPrint,table&&!sample?table:null)
@@ -450,6 +466,10 @@ async function switchMode(print){
   }
 }
 $('#still').onclick=()=>switchMode($('#prints').hidden)
+$('#browseFilms').onclick=async()=>{
+  await switchMode(true)
+  if(!$('#prints').hidden)$('#printLibrary').scrollIntoView()
+}
 if(startPrint!==null)switchMode(true)
 else analyze(initial.rows,initial)
 fetch(url,{cache:'no-store'}).then(r=>r.json()).then(s=>{authorized=s.authorized===true}).catch(()=>{})

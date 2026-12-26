@@ -15,11 +15,11 @@
 <header><nav>
   <a class="brand" href="/" aria-label="Eco GEO 首页"><img src="/logo.svg" alt="">Eco GEO</a>
   <h1>动态图表工作室</h1>
-  <button id="still" class="link">一键出图</button>
+  <button id="still" class="link">图表库</button>
   <button id="svgSave" class="plain" hidden disabled>下载 SVG</button>
   <button id="pngSave" class="primary" hidden disabled><i data-icon="down"></i>下载 PNG</button>
   <button id="help" class="plain" aria-label="使用说明"><i data-icon="help"></i><span>使用说明</span></button>
-  <button id="export" class="primary" disabled><i data-icon="down"></i><span>导出 MP4</span></button>
+  <button id="export" class="primary" disabled><i data-icon="down"></i><span>云端生成 MP4</span></button>
 </nav></header>
 <main id="motionStudio">
 <section id="data">
@@ -33,6 +33,7 @@
 <section id="formats">
   <div class="line"><h2>推荐呈现方式</h2><span id="count"></span></div>
   <div id="choices"></div>
+  <button class="link" id="browseFilms">查看 36 个视频模板</button>
 </section>
 <section id="stage">
   <div class="line">
@@ -80,15 +81,17 @@
     <button id="motionData" class="link" hidden>使用视频工作室的数据</button>
   </section>
   <section id="printCanvas">
-    <div class="line"><h2 id="printName"></h2><div id="printThemes" aria-label="配色"></div></div>
+    <div class="line"><h2 id="printName"></h2><div id="printThemes" aria-label="配色"></div>
+      <button class="primary" id="filmPreview" disabled><i data-icon="play"></i>转为视频</button>
+    </div>
     <div id="printMat">
       <img id="printPreview" alt="">
       <div id="printError" role="alert" hidden></div>
     </div>
-    <div class="line"><span id="printSize">PNG · 2400 × 1440　SVG · 矢量图</span><span>数据仅在本页处理</span></div>
+    <div class="line"><span id="printSize">PNG · 2400 × 1440　SVG · 矢量图</span><span>静态图仅在本页处理</span></div>
   </section>
   <section id="printLibrary">
-    <div class="line"><h2>图表模板 <span id="printCount"></span></h2>
+    <div class="line"><h2>图表与视频 <span id="printCount"></span></h2>
       <input id="printFind" type="search" placeholder="搜索图型" aria-label="搜索图型">
     </div>
     <div id="printGroups" aria-label="模板分类"></div>
@@ -135,7 +138,8 @@
   <p><b>2　选择</b>　默认使用第一项推荐。日期、对象、指标可用于排名和趋势，来源、去向、金额可用于流向图。点「字段」检查识别结果。</p>
   <p>选一个示例，下载「示例 CSV」，保留列名替换数据。涨跌幅填 3.5 或 3.5% 均表示 3.5%。个体迁移只需匿名 ID、时刻和状态变更。预测表每批至少两个目标日，实际值选填。</p>
   <p>在「编辑画面」里设置重点对象和阈值。气泡散点按纵轴、地图按气泡规模检测事件；自动字幕只使用已观测到的数值。点「关键事件」可定位到对应时刻。</p>
-  <p><b>3　导出</b>　可选配色、画幅和 4–45 秒时长。导入与预览留在浏览器内。点击导出后，当前项目在云端编码为短边 1080 像素、30 帧/秒的无声 MP4，最多 5,000 条绘图记录、800 KB。</p>
+  <p><b>3　图表库</b>　选择图型、替换表格，点「转为视频」。单期按实际数据逐项对照；多期可在表格前加「年份」列，每期保持同一组对象。导入时自动匹配，预览可拖动。</p>
+  <p><b>4　导出</b>　可选配色、画幅和 4–45 秒时长。导入与预览留在浏览器内。点击导出后，当前项目在云端编码为短边 1080 像素、30 帧/秒的无声 MP4，最多 5,000 条绘图记录、800 KB。</p>
   <p>除非保存项目，刷新页面会清空编辑。保存的 JSON 包含所选图型的绘图数据，请妥善保管。</p>
   <footer><button id="logout" class="plain" hidden>退出导出授权</button><button class="primary close">知道了</button></footer>
 </dialog>
