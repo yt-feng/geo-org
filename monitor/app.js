@@ -5,10 +5,11 @@ import {reportPage,bindReports} from './reports.js';
 import {classifyLayer} from './metrics.js';
 import {routeFor,reportLink} from './report-route.js';
 import {recordReader} from './records.js';
+import {monitorRequest} from './transport.js';
+import {preparePdf,downloadPdf} from './pdf.js';
 import {importKind,importLabels,importSummary,originalConclusion} from './history.js';
 
 const root=document.querySelector('#app'),drawer=document.querySelector('#drawer');
-const API='https://monitor-api.eco-geo.org';
 const html=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt=t=>t?new Date(t*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
 const dayAgo=n=>new Date(Date.now()+28800000-n*86400000).toISOString().slice(0,10);
@@ -39,15 +40,9 @@ function toast(message){
   messageTimer=setTimeout(()=>el.hidden=true,5000);
 }
 async function api(path,body){
-  const headers={};
-  if(body!==undefined){headers['Content-Type']='application/json';records.clear();}
-  if(state.user&&!path.startsWith('/auth/me'))headers['X-Workspace-Id']=state.user.workspace_id;
-  let res;
-  try{
-    res=await fetch(API+path,{headers,credentials:'include',cache:'no-store',method:body===undefined?'GET':'POST',body:JSON.stringify(body)});
-  }catch{throw Error('连接暂不可用，请稍后刷新。')}
+  if(body!==undefined)records.clear();
+  const {response:res,data:value}=await monitorRequest(path,body,state.user?.workspace_id);
   if(res.status===401&&state.user&&!path.startsWith('/auth/')){state.user=null;boot();}
-  const value=await res.json().catch(()=>({error:'服务暂时没有返回，请检查任务状态'}));
   if(!res.ok||value.error)throw Error(value.error||'请稍后再试');
   return value;
 }
@@ -63,25 +58,27 @@ function login(info,token,setupToken) {
     <div class="muted"><a href="/">返回官网</a>　　 <a href="/privacy/">隐私说明</a></div></div></div>`;
   bindAccounts(root,options);
 }
-async function boot(){
+async function boot(session){
   records.clear();report=null;
-  clearTimeout(timer);serial++;
+  clearTimeout(timer);const version=++serial;
   if(drawer.open)drawer.close();
   drawer.replaceChildren();
   const frag=new URLSearchParams(location.hash.slice(1));
   const token=frag.get('invite'),setupToken=frag.get('setup');
   try{
-    const info=await api('/auth/me?projects=1');
+    const info=session??await api('/auth/me?projects=1');
+    if(version!==serial)return;
     if(!info.user||token||setupToken){state.user=null;state.tasks=[];state.projects=[];state.id='';state.view='overview';login(info,token,setupToken);return;}
     if(state.user?.workspace_id!==info.user.workspace_id){state.id='';state.platform='';state.tasks=[];state.layer='L1';}
     state.user=info.user;
     if(state.user.role!=='owner'&&state.view==='connector')state.view='overview';
     const initial=info.initial??await api('/projects');
+    if(version!==serial)return;
     const route=routeFor(location.search,initial.projects);
     if(route?.unavailable)toast('当前组织没有此报告的访问权限。');
     if(route?.id)await load('brief',route.id,initial,route);
     else await load(route?.unavailable?'overview':state.view,state.id,initial);
-  }catch(e){root.innerHTML=`<div class="empty stack"><h2>工作台暂时无法打开</h2><p>${html(e.message)}</p>${button('boot','重试')}</div>`;}
+  }catch(e){if(version===serial||!state.user)root.innerHTML=`<div class="empty stack"><h2>工作台暂时无法打开</h2><p>${html(e.message)}</p>${button('boot','重试')}</div>`;}
 }
 async function load(target=state.view,id=state.id,initial,route){
   const version=++serial;
@@ -189,6 +186,7 @@ async function render(view,initial){
     const sampleNote=preview?'<p class="notice" style="margin-bottom:16px">当前范围只有单题试跑，仅供核对采集结果。正式监控开始后，试跑将从分析中排除。</p>':'';
     if(view==='brief'){
       const input={project:p,tasks,from:state.from,to:state.to,platform:state.platform};
+      if(tasks.length)preparePdf();
       const book=mod.reportBook(input);
       out.innerHTML=filters('brief',p)+`<div class="row no-print" style="margin-bottom:18px">${button('pdf','下载 PDF','primary')}${button('export','下载离线 HTML')}${button('csv','导出逐题 CSV')}${button('print','打印')}</div><article id="brief">${mod.brief(input,book)}</article>`;
       mod.bindLibrary(out.querySelector('#brief'));
@@ -346,7 +344,6 @@ async function handle(target){
     const active=report;
     target.textContent='正在生成 PDF…';
     try{
-      const {downloadPdf}=await import('./pdf.js');
       await downloadPdf(active.book,()=>report===active);
     }finally{target.textContent='下载 PDF';}
     return;

@@ -1,7 +1,7 @@
 /** Database-only archive. No provider token, run, task, charge or scheduler is involved. */
 import {check, now, validate} from './engine.mjs';
 import {catalog} from '../monitor/platforms.js';
-import {readPage} from './pages.mjs';
+import {ARCHIVE_ROWS,readPage} from './pages.mjs';
 
 const visible = /[^\s\p{Cf}\p{Cc}]/u;
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -167,8 +167,15 @@ function observation(row, preview) {
 }
 
 export async function historyPage(db, project, before, from, to, compact=false) {
-  const page = await readPage(db,project,before,from,to,compact,true);
-  return {tasks:page.rows.map(row=>observation(row,true)),before:page.before};
+  let page = await readPage(db,project,before,from,to,compact,true);
+  const tasks = page.rows.map(row=>observation(row,true));
+  // Reuse this request's authorization for one more bounded read. Stop early
+  // on byte-limited pages or large previews that need individual hydration.
+  if (compact && page.before!==null && tasks.length===ARCHIVE_ROWS && !tasks.some(t=>t.large)) {
+    page = await readPage(db,project,page.before,from,to,compact,true);
+    tasks.push(...page.rows.map(row=>observation(row,true)));
+  }
+  return {tasks,before:page.before};
 }
 
 export async function historyDetail(db, workspace, id) {

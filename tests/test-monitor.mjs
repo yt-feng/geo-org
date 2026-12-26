@@ -214,6 +214,57 @@ test('ten questions cross all platforms, queue draining, cursor pagination and d
   assert.equal(new Set([...recent.tasks,...older.tasks].map(t=>t.id)).size,21);
 });
 
+test('login optionally loads only the authenticated workspace and preserves a usable session if loading fails',async t=>{
+  const {call,create,workspace,env}=await fixture(t);
+  const path=await create();
+  const email='reader@example.test',password=crypto.randomUUID();
+  const {token}=await call('/auth/invite',{email,role:'viewer'});
+  const {user}=await call('/auth/accept',{token,password},200,'');
+  const {workspace:other}=await call('/auth/workspaces',{name:'另一组织'});
+  await call('/auth/switch',{workspace_id:other.id});
+  await create({name:'另一项目'});
+
+  const login=data=>call('/auth/login',{email,password,...data},200,'');
+  assert.equal((await login()).initial,undefined);
+  assert.equal((await login({projects:'true'})).initial,undefined);
+  await call('/auth/login',{email,password:crypto.randomUUID(),projects:true},401,'');
+  const session=await login({projects:true,workspace_id:other.id});
+  assert.equal(session.user.workspace_id,workspace);
+  assert.equal(session.initial.used,0);
+  assert.deepEqual(session.initial.projects.map(p=>'/projects/'+p.id),[path]);
+  assert.deepEqual((await call('/auth/me?projects=1',undefined,200,session.cookie)).initial,session.initial);
+
+  const prepare=env.DB.prepare;
+  const failRead=t.mock.method(env.DB,'prepare',sql=>{
+    if(sql.includes('FROM projects'))throw Error('Workspace unavailable');
+    return prepare(sql);
+  });
+  const fallback=await login({projects:true});
+  failRead.mock.restore();
+  assert.equal(fallback.initial,undefined);
+  assert.deepEqual((await call('/auth/me?projects=1',undefined,200,fallback.cookie)).initial,session.initial);
+  await call('/auth/switch',{workspace_id:workspace});
+  await call('/auth/members/'+user.id,{enabled:false});
+  await call('/auth/login',{email,password,projects:true},401,'');
+});
+
+test('task reads reject every conflicting workspace hint, including stale headers and repeated parameters',async t=>{
+  const {call,create,workspace,owner}=await fixture(t);
+  const tasks=(await create())+'/tasks?compact=1&workspace=';
+  const header=id=>({'X-Workspace-Id':id});
+  await call(tasks+workspace);
+  await call(tasks+workspace,undefined,200,owner,header(workspace));
+  await call(tasks+workspace,undefined,401,'');
+  await call(tasks,undefined,409);
+  await call(tasks+workspace+'&workspace=stale',undefined,409);
+  await call(tasks+workspace,undefined,409,owner,header('stale'));
+  await call(tasks+'stale',undefined,409,owner,header(workspace));
+  const {workspace:other}=await call('/auth/workspaces',{name:'另一组织'});
+  await call('/auth/switch',{workspace_id:other.id});
+  await call(tasks+workspace,undefined,409);
+  await call(tasks+other.id,undefined,404);
+});
+
 test('organization boundaries protect project, task, mutation and brand APIs for all roles',async t=>{
   const {call,create,owner,workspace,add,history,log}=await fixture(t);
   const admin=await add('admin'),editor=await add('editor'),viewer=await add('viewer');

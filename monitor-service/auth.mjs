@@ -153,11 +153,13 @@ export async function requireUser(request, env, minRole = 'viewer') {
   check(user, 401, '请先登录，或请管理员检查账号状态');
   check(ROLES.includes(minRole) && ROLES.indexOf(user.role) >= ROLES.indexOf(minRole), 403, '当前账号无此权限');
   const expected = request.headers.get('X-Workspace-Id');
-  check(!expected || expected === user.workspace_id, 409, '当前组织已切换，请刷新页面');
+  const hints = request.method === 'GET' ? new URL(request.url).searchParams.getAll('workspace') : [];
+  check((expected === null || expected === user.workspace_id) && hints.every(id => id === user.workspace_id),
+    409, '当前组织已切换，请刷新页面');
   return user;
 }
 
-async function issueSession(env, id, passwordHash, workspaceId = null) {
+async function issueSession(env, id, passwordHash, workspaceId = null, workspaceInfo) {
   const raw = token(), key = await digest(raw);
   const db = env.DB;
   // Recheck the credential at insertion time in case a reset raced the login.
@@ -170,7 +172,13 @@ async function issueSession(env, id, passwordHash, workspaceId = null) {
   ]);
   const user = await sessionUser(db, key);
   check(user, 401, '账号已停用或到期，请联系管理员');
-  return json({user}, raw);
+  let initial;
+  if (workspaceInfo) {
+    // A failed optional read must not discard the authenticated session.
+    try { initial = await workspaceInfo(db, user.workspace_id); }
+    catch { /* The client will reload through /auth/me. */ }
+  }
+  return json({user, initial}, raw);
 }
 
 async function hasOwner(db) {
@@ -200,12 +208,12 @@ async function setup(request, env, data) {
   return issueSession(env, id, hash);
 }
 
-async function login(request, env, data) {
+async function login(request, env, data, workspaceInfo) {
   const address = email(data.email);
   await throttle(request, env, 'login', address);
   const user = await env.DB.prepare('SELECT id,password_hash FROM users WHERE email=?').bind(address).first();
   await verify(env, data.password, user?.password_hash);
-  return issueSession(env, user.id, user.password_hash);
+  return issueSession(env, user.id, user.password_hash, null, data.projects === true ? workspaceInfo : undefined);
 }
 
 async function accept(request, env, data) {
@@ -354,7 +362,7 @@ async function route(request, env, path, workspaceInfo) {
     const data = await readBody(request);
     switch (path) {
       case '/auth/setup': return setup(request, env, data);
-      case '/auth/login': return login(request, env, data);
+      case '/auth/login': return login(request, env, data, workspaceInfo);
       case '/auth/accept': return accept(request, env, data);
       case '/auth/password': return changePassword(request, env, data);
       case '/auth/invite': return invite(request, env, data);
