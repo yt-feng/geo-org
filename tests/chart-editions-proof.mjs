@@ -156,8 +156,23 @@ if(shard===1){
   assert.equal(best.id,film)
   const project=validate({...best.project,title,source,duration:16})
   const [paint]=layouts.map(layout=>checkLayout(project,layout))
+  const {list}=createRenderer(project).story
+  assert.equal(list.length,4)
+  const keyframes=sheet(2,2)
+  list.forEach(({p,description},i)=>keyframes.put(i,paint(p),description))
+  await keyframes.save('chapters')
+  // Match the paused, no-autoplay preview and the same manual chapter jumps.
+  // This verifies the shared drawing path; browser interaction is checked separately.
+  const stills=sheet(3,1)
+  ;[list[2].p,list[1].p,list[3].p].forEach((p,i)=>stills.put(i,paint(p),['初始暂停','跳转 · 售后','跳转 · 选品'][i]))
+  await stills.save('manual')
+  for(const layout of layouts.slice(1)){
+    const frame=checkLayout(project,layout)(list[2].p)
+    await writeFile(join(out,'focus-'+layout[1]+'.png'),frame.toBuffer('image/png'))
+  }
+  await writeFile(join(out,'chapters.json'),JSON.stringify(list,null,2))
   const sequence=sheet(3,2)
-  ;[0,.21,.4,.58,.77,1].forEach((p,i)=>sequence.put(i,paint(p),(p*16).toFixed(1)+' s'))
+  ;[0,.13,.30,.435,.61,1].forEach((p,i)=>sequence.put(i,paint(p),(p*16).toFixed(1)+' s'))
   await sequence.save('history')
   await writeFile(join(out,'history.json'),JSON.stringify(project,null,2))
   await encode(join(out,'history.mp4'),16*fps,i=>paint(i/(16*fps-1)))

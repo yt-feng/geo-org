@@ -40,6 +40,9 @@ const compact = name => name.replace(/[(（\[].*$/, '').replace(/[\s_.\-\/]/g, '
 const missing = v => /^(?:|[-—–]+|n\/?a|nan|null|#n\/a|无数据|暂无)$/i.test(text(v));
 const multipliers = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9, t: 1e12, 千: 1e3, 万: 1e4, 百万: 1e6, 千万: 1e7, 亿: 1e8, 万亿: 1e12 };
 
+// Share parsing and column exclusions with the cross-template ranking pass.
+export {SENSITIVE,period,metric}
+
 // Keep percentages in percentage points. Only remove valid thousands separators.
 function metric(value) {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;

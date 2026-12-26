@@ -120,7 +120,7 @@
     <label id="car">跟随图形<select id="marker"><option value="none">仅名称</option><option value="car">汽车</option></select></label>
   </div>
   <div id="story-settings" hidden>
-    <label>画面注释<select id="narrate"><option value="yes">自动标注</option><option value="no">关闭</option></select></label>
+    <label>注释与章节<select id="narrate"><option value="yes">自动标注</option><option value="no">关闭</option></select></label>
     <label id="threshold-field">突破阈值<input id="threshold" type="number" step="any" placeholder="选填，单位同原表"></label>
     <label id="scale-field">横轴刻度<select id="scale"><option value="linear">线性</option><option value="log">对数（横轴须为正）</option></select></label>
   </div>
@@ -140,6 +140,7 @@
   <p>在「编辑画面」里设置重点对象和阈值。气泡散点按纵轴、地图按气泡规模检测事件；自动字幕只使用已观测到的数值。点「关键事件」可定位到对应时刻。</p>
   <p><b>3　图表库</b>　选择图型、替换表格，点「转为视频」。单期按实际数据逐项对照；多期可在表格前加「年份」列，每期保持同一组对象。导入时自动匹配，预览可拖动。</p>
   <p><b>4　导出</b>　可选配色、画幅和 4–45 秒时长。导入与预览留在浏览器内。点击导出后，当前项目在云端编码为短边 1080 像素、30 帧/秒的无声 MP4，最多 5,000 条绘图记录、800 KB。</p>
+  <p>点「关键事件」选择讲解步骤或跳到某次观测。多期图解在关键变化处稍作停留，箭头表示两次观测之间的过渡。可在「编辑画面」关闭注释与章节。</p>
   <p>除非保存项目，刷新页面会清空编辑。保存的 JSON 包含所选图型的绘图数据，请妥善保管。</p>
   <footer><button id="logout" class="plain" hidden>退出导出授权</button><button class="primary close">知道了</button></footer>
 </dialog>
