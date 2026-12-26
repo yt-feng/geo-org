@@ -1,7 +1,7 @@
 // Evidence shared by the two candidate generators. As in Draco / CompassQL,
 // separate conditions that invalidate an encoding from preferences among valid
 // encodings. These are editorial rules, not learned probabilities.
-import {metric,period,SENSITIVE} from './recommend.mjs'
+import {metric,period,recommend,SENSITIVE} from './recommend.mjs'
 import {editionReport,editions,filmProject,filmReason,prepare} from './prints/edition.mjs'
 
 const share=/份额|占比|比重|构成|share|portion/i
@@ -23,8 +23,9 @@ function measure(name,cells){
   const pc=cells.filter(v=>/[%％]$/.test(String(v).trim())).length
   const percent=pc>0||/[%％]/.test(name)||rate.test(name)
   const unit=percent?'%':name.match(/[（(\[]([^）)\]]+)[）)\]]/)?.[1]||
-    (/收入|营收|金额|成本|销售额|revenue|cost/i.test(name)?'金额':
-     /销量|产量|件数|数量|volume|quantity|units/i.test(name)?'数量':'')
+    (/收入|营收|金额|成本|销售额|income|revenue|cost/i.test(name)?'金额':
+     /销量|产量|件数|数量|订单数|volume|quantity|units/i.test(name)?'数量':
+     /人口|人数|population|users|visitors/i.test(name)?'人数':'')
   return {unit,percent,mixed:pc>0&&pc<cells.length,share:share.test(name),rate:rate.test(name)}
 }
 
@@ -84,7 +85,8 @@ function candidates(f){
 }
 
 export function rankVideo(data,report,preferred){
-  const {mapping:m,summary,choices:atlas,columns:head}=report
+  const {columns:head}=report
+  let {mapping:m,summary,choices:atlas}=report
   // Matrix-based movies include every input field. Do not reintroduce
   // identifiers excluded by the atlas or reinterpret network edges as a tree.
   if(head.some(s=>SENSITIVE.test(s))||m.source&&m.target||head.length<2||head.length>8||data.length>5000)
@@ -92,16 +94,33 @@ export function rankVideo(data,report,preferred){
   const f=profile(data,report)
   const movies=candidates(f)
   const {metrics,names,temporal,timeWide,panel,count,mixed}=f
+  // Long series can exceed the dual chart's 12-period limit. Use independent
+  // spatial axes, never truncate the series or invent an age distribution.
+  if(!preferred&&mixed&&timeWide&&names.length===2&&!movies.some(c=>c.id==='film-dual')){
+    const fallback=recommend(data,{time:m.time,entity:'',x:names[0],y:names[1]})
+    if(fallback.choices.some(c=>c.id==='connected-scatter')){
+      Object.assign(report,fallback)
+      atlas=fallback.choices
+      m=fallback.mapping
+      summary=fallback.summary
+    }
+  }
   const standalone=metrics.some(x=>x.rate&&!x.share)
   const complete=atlas.some(c=>c.id==='donut-race'||c.id==='stacked-area'&&c.project.options.normalize)
   const flow=stage.test(head[0])
   const proportion=metrics.some(d=>d.percent||d.share)
   function allowed(id){
-    if(wholeCharts.has(id)&&(flow||standalone||proportion&&!complete))return false
+    if(wholeCharts.has(id)&&(flow||standalone||metrics.some(d=>d.mixed)||proportion&&!complete))return false
     if(mixed&&sameAxis.has(id))return false
     if(mixed&&timeWide&&m.series.length&&['ranked-bars','line-story','area-overlap','vertical-bars','donut-race','stacked-area'].includes(id))return false
     if(!id.startsWith('film-'))return true
     if(hierarchy.has(id))return f.nested&&!standalone
+    if(id==='film-pyramid')return !temporal&&/年龄|岁|age/i.test(f.data[0][panel?1:0])
+    if(id==='film-matrix')return names.some(h=>/象限|竞争力|吸引力|重要性|满意度/.test(h))
+    if(id==='film-priority')return /难度|difficulty/i.test(names[2])
+    if(id==='film-mirror')return !temporal
+    if(id==='film-profile')return /左端|右端/.test(head.join(' '))
+    if(id==='film-radar')return !temporal&&head.some(h=>/维度|能力|评分/.test(h))
     if(id==='film-rings')return !temporal&&!f.repeated
     if(id==='film-dual')return timeWide&&mixed
     if(id==='film-scatter')return !temporal&&(f.repeated||names.some(h=>/^(x|y|横轴|纵轴)$/i.test(h)))
@@ -118,6 +137,7 @@ export function rankVideo(data,report,preferred){
     if(!allowed(id))return -1
     if(preferred&&!editions.has(preferred)&&id===atlas[0]?.id)return 190
     if(id===atlas[0]?.id&&(special.has(id)||id==='scatter-trails'&&(m.size||/^x$/i.test(m.x)||/^y$/i.test(m.y))))return 100
+    if(id==='connected-scatter'&&timeWide&&mixed)return 99
     if(id==='film-table'&&mixed)return 87
     if(id==='film-connected')return f.data.slice(1).some(r=>metric(r[1])<0)&&f.data.slice(1).some(r=>metric(r[1])>0)?93:50
     if(id==='film-smallMultiple'&&timeWide&&names.length>=4&&count>=6)return 93

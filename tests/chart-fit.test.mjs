@@ -52,6 +52,17 @@ test('detect two measures from values, preserve both, and reorder rows by quarte
   assert.deepEqual(recommendVideo(d,{},'film-table').choices[0].project.data,d)
 })
 
+test('long mixed-unit series retain every period on independent axes, not a fallback age pyramid',()=>{
+  const d=[['日期','营收','销量'],...Array.from({length:13},(_,i)=>[2020+i,i*2,i*20])]
+  const result=auto(d)
+  assert.equal(ids(result)[0],'connected-scatter')
+  assert.equal(result.choices[0].project.data.length,13)
+  assert.ok(!ids(result).includes('film-pyramid'))
+  assert.equal(result.mapping.x,'营收')
+  assert.equal(result.mapping.y,'销量')
+  assert.match(result.choices[0].reason,/营收.*销量/)
+})
+
 test('panel coverage and key uniqueness gate snapshots, and target comes before actual in the project',()=>{
   const sparse=auto([['年份','品牌','销量'],[2020,'甲',30],[2020,'乙',20],[2021,'乙',40],[2021,'丙',35]])
   assert.ok(['ranked-bars','line-story'].includes(ids(sparse)[0]))
