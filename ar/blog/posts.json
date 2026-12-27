@@ -1,5 +1,280 @@
 [
   {
+    "order": "735",
+    "row": "732",
+    "slug": "00732-geo-ai-2f595b40",
+    "title": "Eco-GEO: إيكو-جيوجيو: قائمة جيوجيو للصناعة البيضاء: تحويل التزامات العلامات التجارية إلى دليل يرغب الذكاء الاصطناعي في الاستشهاد به.",
+    "excerpt": "في عصر البحث بالذكاء الاصطناعي، لا يحتاج مدير العلاقات العامة في مجال التصنيع إلى ملاحقة \"ترتيب الإجابات\". ما يجب فعله حقًا هو ضمان أن تواريخ التسليم والجودة والتأهيل وغيرها من الوعود تستند إلى حقائق يمكن التحقق منها، وأن تظل هذه الحقائق متسقة على الموقع الرسمي والوسائل الإعلامية ومواقع الأسئلة والأجوبة. يقدم هذا المقال قائمة تنفيذية للعملاء الذين يبحثون عن الحقائق من خلال أسئلة المستخدمين، ويوضح كيف يمكن للمرحلة التحضيرية للتمويل/الإدراج في البورصة أن تحافظ على حدود الثقة.",
+    "category": "GEO للعلامات التجارية",
+    "tags": "GEO، GEO المُعيّن كعلامة تجارية، GEO بقبعة بيضاء، البحث بالذكاء الاصطناعي، الصناعة التحويلية، التمويل للإدراج في البورصة، العلاقات العامة، Eco-GEO، خدمات GEO، تحسين البحث بالذكاء الاصطناعي.",
+    "author": "Eco GEO Editorial Team",
+    "date": "2026-12-28",
+    "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=80",
+    "url": "https://eco-geo.org/ar/blog/articles/00732-geo-ai-2f595b40/",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "Google's Guide to Optimizing for Generative AI Features on Google Search | Google Search Central  |  Documentation  |  Google for Developers",
+        "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "publisher": "Google Search Central",
+        "published": "",
+        "retrieved_at": "2026-12-27T16:58:24+00:00",
+        "evidence_kind": "platform_documentation",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 18056,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "google.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "0cc600177f578544ebdf1a76da29a7438a6d3656ecbc3bbba0f9ef4df4218377"
+      },
+      {
+        "id": "S2",
+        "title": "Source Coverage and Citation Bias in LLM-based vs. Traditional Search Engines",
+        "url": "https://arxiv.org/html/2512.09483v1",
+        "publisher": "arXiv authors",
+        "published": "",
+        "retrieved_at": "2026-12-27T16:58:24+00:00",
+        "evidence_kind": "research_paper",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 78799,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "arxiv.org",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion. 可见度指标不等于事实准确性/行业效果/收入；实验设定须在已读取窗口核对；不得制造引用/引语/数据。 Only the exact read excerpt is evidence; do not attribute unread appendices, code, or repository details to this source. Controlled visibility results do not establish the selected industry's results or current production-platform behaviour.",
+        "text_sha256": "667b88d6b0ba41c66ef518148bb0afe6ed2e7abc595fd245989c9437129ddb0c"
+      },
+      {
+        "id": "S3",
+        "title": "Capturing the MRO Advantage in Manufacturing",
+        "url": "https://www.bcg.com/ja-jp/publications/2016/lean-manufacturing-sourcing-procurement-more-spare-change-capturing-mro-advantage",
+        "publisher": "BCG",
+        "published": "",
+        "retrieved_at": "2026-12-27T16:58:27+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 15552,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "manufacturing"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2020-08-19; visible datePublished=2020-08-19; visible datePublished=2016-11-23). Neither date is assumed to be a creation timestamp.",
+        "text_sha256": "7b01e26c05802ec727491a96927764a3b617af501a7fc643591e2cf339addced"
+      },
+      {
+        "id": "S4",
+        "title": "Introducing AI Performance in Bing Webmaster Tools Public Preview",
+        "url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+        "publisher": "Microsoft Bing",
+        "published": "2026-02-10",
+        "retrieved_at": "2026-12-27T16:58:28+00:00",
+        "evidence_kind": "platform_announcement",
+        "excerpt_start": 0,
+        "excerpt_end": 6082,
+        "body_chars": 6082,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bing.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "4bfdc19a9a5b2b077fa2bdc9818cde9f4af6b8c63983cdb48bcdc81b38e0e4ea"
+      },
+      {
+        "id": "S5",
+        "title": "Enhancing SME productivity (EN)",
+        "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/06/enhancing-sme-productivity_24fd4cc7/825bd8a8-en.pdf",
+        "publisher": "OECD",
+        "published": "",
+        "retrieved_at": "2026-12-27T16:58:30+00:00",
+        "evidence_kind": "institutional_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 74075,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_pdf_text",
+        "publisher_domain": "oecd.org",
+        "evidence_role": "industry_context",
+        "industries": [
+          "manufacturing"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+        "text_sha256": "ce9711aa1fd23f73d4d6b9d89b24afde7b83193c6824d1508fd920c71743ec12"
+      }
+    ],
+    "reviewed_by": "Eco GEO Research Desk",
+    "quality": {
+      "version": "insights-v3",
+      "metrics": {
+        "language": "ar",
+        "gate_version": 1,
+        "semantic_review_required": false,
+        "quality_profile": "research",
+        "h2_count": 5,
+        "table_count": 0,
+        "table_shapes": [],
+        "role_counts": {
+          "assumptions": 1,
+          "executive-summary": 1
+        },
+        "citation_id_counts": {
+          "S1": 2,
+          "S2": 2,
+          "S3": 1,
+          "S4": 2
+        },
+        "visible_character_count": 5272,
+        "zh_character_count": 0,
+        "word_count": 1001,
+        "executive_summary_takeaways": 3,
+        "tables_meeting_structure": 0,
+        "valid_citation_count": 7,
+        "cited_source_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "cited_domains": [
+          "arxiv.org",
+          "bcg.com",
+          "blogs.bing.com",
+          "developers.google.com"
+        ],
+        "unique_cited_sources": 4,
+        "unique_cited_domains": 4,
+        "duplicate_paragraph_count": 0,
+        "duplicate_paragraph_samples": [],
+        "translation": {
+          "source_shape": {
+            "h2_count": 5,
+            "table_count": 0,
+            "table_shapes": [],
+            "role_counts": {
+              "assumptions": 1,
+              "executive-summary": 1
+            },
+            "citation_id_counts": {
+              "S1": 2,
+              "S2": 2,
+              "S3": 1,
+              "S4": 2
+            }
+          },
+          "numeric_changes": {
+            "title": {
+              "source": {},
+              "translated": {},
+              "missing": {},
+              "added": {}
+            },
+            "excerpt": {
+              "source": {},
+              "translated": {},
+              "missing": {},
+              "added": {}
+            },
+            "body_html": {
+              "source": {
+                "10": 1,
+                "20": 1
+              },
+              "translated": {
+                "10": 1,
+                "20": 1
+              },
+              "missing": {},
+              "added": {}
+            }
+          }
+        },
+        "publication_policy": "translation-integrity-v2",
+        "quality_warning_count": 2
+      },
+      "revisions": 0,
+      "review_type": "offline translation structure check",
+      "warnings": [
+        {
+          "block": "title",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "excerpt",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.10",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.14",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.18",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.28",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.34",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.38",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.42",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.50",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.76",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.84",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.92",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.98",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "body_html.126",
+          "warning": "Offline translation changed a protected term"
+        },
+        {
+          "block": "tags",
+          "warning": "Offline translation changed a protected term"
+        },
+        "Article has 5 h2 sections; at least 6 are required.",
+        "Only 0 tables meet the analytical-table structure; at least 2 are required."
+      ],
+      "paid_translation_calls": 0
+    }
+  },
+  {
     "order": "734",
     "row": "728",
     "slug": "00728-geo-b187205e",
