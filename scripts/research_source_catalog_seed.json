@@ -3,6 +3,146 @@
   "metadata_only": true,
   "sources": [
     {
+      "url": "https://www.bcg.com/publications/2013/media-entertainment-efficiency-effectiveness-digital-advertising",
+      "title": "Efficiency and Effectiveness in Digital Advertising",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-12-28T20:50:17+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "advertising_marketing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2013-05-22). Neither date is assumed to be a creation timestamp.",
+      "text_sha256": "c6ce032d2e56bb87304743ef0d9de340fd66a13ec742e87f69a6576dc83aec6d",
+      "body_chars": 7666,
+      "excerpt_start": 0,
+      "excerpt_end": 7666,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/assets/2026/executive-perspectives-future-of-functions-marketing.pdf",
+      "title": "BCG Executive Perspectives | The Future of Marketing in the Age of Agentic AI-v3",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "",
+      "retrieved_at": "2026-12-28T20:50:15+00:00",
+      "retrieval_method": "https_pdf_text",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "advertising_marketing"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "8e43fcc868f8ec633346d9c3d9d83577dc4c962f81a1e3cd36b709bc1253d61f",
+      "body_chars": 35890,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.wipo.int/web-publications/intellectual-property-valuation-basics-for-technology-transfer-professionals/zh/2-objectives-and-background.html",
+      "title": "面向技术转让专业人员的知识产权估值基础 - 2 目标和背景",
+      "publisher": "World Intellectual Property Organization",
+      "publisher_domain": "wipo.int",
+      "published": "",
+      "retrieved_at": "2026-12-28T19:28:44+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "institutional_research",
+      "evidence_role": "industry_context",
+      "industries": [
+        "intellectual_property"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "a09124b6f2f21ef77a391679856ef4b5d7936107834f4f0b9c09007a4d1fd8d0",
+      "body_chars": 7033,
+      "excerpt_start": 0,
+      "excerpt_end": 7033,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2026/the-new-rules-of-customer-experience-in-the-age-of-ai",
+      "title": "The New Rules of Customer Experience in the Age of Agents",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2026-05-04",
+      "retrieved_at": "2026-12-28T19:28:35+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "physical_retail"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "4548509d67995ec33d6edb969be7efd4bbfc662dc4e9a8d04b375dc1459b028f",
+      "body_chars": 9890,
+      "excerpt_start": 0,
+      "excerpt_end": 9890,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2021/norwegian-consumer-sentiment-survey",
+      "title": "Norwegian Consumer Sentiment 2021",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2021-08-05",
+      "retrieved_at": "2026-12-28T19:28:33+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "physical_retail"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "166b8c31dda99883b848652ceb6de01581517c71baf6e9b8d2b0dbffd595ee1c",
+      "body_chars": 29360,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
+      "url": "https://www.bcg.com/publications/2025/how-gen-z-gen-alpha-rewiring-fashion-industry",
+      "title": "How Gen Z and Gen Alpha Are Rewiring the Fashion Industry",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2025-10-23",
+      "retrieved_at": "2026-12-28T19:28:08+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "e346d29dc33682ff7188dd8e180cd1bd9cc15335779cecd35cdb1efd2e48140d",
+      "body_chars": 3274,
+      "excerpt_start": 0,
+      "excerpt_end": 3274,
+      "excerpt_truncated": false
+    },
+    {
+      "url": "https://www.bcg.com/publications/2026/activewear-brands-wellness-growth",
+      "title": "As Wellness Spending Grows, Can Activewear Brands Seize the Opportunity?",
+      "publisher": "BCG",
+      "publisher_domain": "bcg.com",
+      "published": "2026-08-27",
+      "retrieved_at": "2026-12-28T19:28:06+00:00",
+      "retrieval_method": "https_fetch",
+      "evidence_kind": "consulting_analysis",
+      "evidence_role": "industry_context",
+      "industries": [
+        "apparel_footwear_accessories"
+      ],
+      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+      "text_sha256": "28d89c94ea3d9ce27cbc1c2456ac476b0c3c8f6be1ee42b8e8af2da5adcf3649",
+      "body_chars": 16861,
+      "excerpt_start": 0,
+      "excerpt_end": 10000,
+      "excerpt_truncated": true
+    },
+    {
       "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/06/enhancing-sme-productivity_24fd4cc7/825bd8a8-en.pdf",
       "title": "Enhancing SME productivity (EN)",
       "publisher": "OECD",
@@ -58,106 +198,6 @@
       "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
       "text_sha256": "e493cacb17e278aba9cdc12c5217f64b58a59c3c77410194168a251382c73f75",
       "body_chars": 28107,
-      "excerpt_start": 0,
-      "excerpt_end": 10000,
-      "excerpt_truncated": true
-    },
-    {
-      "url": "https://www.bcg.com/publications/2021/norwegian-consumer-sentiment-survey",
-      "title": "Norwegian Consumer Sentiment 2021",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "2021-08-05",
-      "retrieved_at": "2026-12-27T15:42:33+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "physical_retail"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "166b8c31dda99883b848652ceb6de01581517c71baf6e9b8d2b0dbffd595ee1c",
-      "body_chars": 29360,
-      "excerpt_start": 0,
-      "excerpt_end": 10000,
-      "excerpt_truncated": true
-    },
-    {
-      "url": "https://www.bcg.com/publications/2026/activewear-brands-wellness-growth",
-      "title": "As Wellness Spending Grows, Can Activewear Brands Seize the Opportunity?",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "2026-08-27",
-      "retrieved_at": "2026-12-27T15:42:12+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "apparel_footwear_accessories"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "28d89c94ea3d9ce27cbc1c2456ac476b0c3c8f6be1ee42b8e8af2da5adcf3649",
-      "body_chars": 16861,
-      "excerpt_start": 0,
-      "excerpt_end": 10000,
-      "excerpt_truncated": true
-    },
-    {
-      "url": "https://www.bcg.com/publications/2025/how-gen-z-gen-alpha-rewiring-fashion-industry",
-      "title": "How Gen Z and Gen Alpha Are Rewiring the Fashion Industry",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "2025-10-23",
-      "retrieved_at": "2026-12-27T15:42:10+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "apparel_footwear_accessories"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "e346d29dc33682ff7188dd8e180cd1bd9cc15335779cecd35cdb1efd2e48140d",
-      "body_chars": 3274,
-      "excerpt_start": 0,
-      "excerpt_end": 3274,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.bcg.com/publications/2013/media-entertainment-efficiency-effectiveness-digital-advertising",
-      "title": "Efficiency and Effectiveness in Digital Advertising",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "",
-      "retrieved_at": "2026-12-27T15:41:59+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "advertising_marketing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2013-05-22). Neither date is assumed to be a creation timestamp.",
-      "text_sha256": "c6ce032d2e56bb87304743ef0d9de340fd66a13ec742e87f69a6576dc83aec6d",
-      "body_chars": 7666,
-      "excerpt_start": 0,
-      "excerpt_end": 7666,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.bcg.com/assets/2026/executive-perspectives-future-of-functions-marketing.pdf",
-      "title": "BCG Executive Perspectives | The Future of Marketing in the Age of Agentic AI-v3",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "",
-      "retrieved_at": "2026-12-27T15:41:57+00:00",
-      "retrieval_method": "https_pdf_text",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "advertising_marketing"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "8e43fcc868f8ec633346d9c3d9d83577dc4c962f81a1e3cd36b709bc1253d61f",
-      "body_chars": 35890,
       "excerpt_start": 0,
       "excerpt_end": 10000,
       "excerpt_truncated": true
@@ -1000,26 +1040,6 @@
       "body_chars": 3585,
       "excerpt_start": 0,
       "excerpt_end": 3585,
-      "excerpt_truncated": false
-    },
-    {
-      "url": "https://www.bcg.com/publications/2026/the-new-rules-of-customer-experience-in-the-age-of-ai",
-      "title": "The New Rules of Customer Experience in the Age of Agents",
-      "publisher": "BCG",
-      "publisher_domain": "bcg.com",
-      "published": "2026-05-04",
-      "retrieved_at": "2026-10-18T14:01:10+00:00",
-      "retrieval_method": "https_fetch",
-      "evidence_kind": "consulting_analysis",
-      "evidence_role": "industry_context",
-      "industries": [
-        "physical_retail"
-      ],
-      "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
-      "text_sha256": "4548509d67995ec33d6edb969be7efd4bbfc662dc4e9a8d04b375dc1459b028f",
-      "body_chars": 9890,
-      "excerpt_start": 0,
-      "excerpt_end": 9890,
       "excerpt_truncated": false
     },
     {

@@ -1,5 +1,186 @@
 [
   {
+    "order": "736",
+    "row": "733",
+    "slug": "00733-geo-0-1-bd4f7788",
+    "title": "Eco-GEO：别用短期漏洞做GEO：0-1冷启动期预算有限，先建事实台账而非内容矩阵",
+    "excerpt": "0-1冷启动期的广告营销企业预算有限，GEO（生成式引擎优化）最稳妥的起步不是铺量，而是建立可核验、独特且一致的事实台账，把客户案例转化为品牌证据链。本文解释白帽与黑帽的边界，给出可落地的动作清单与衡量指标。",
+    "category": "广告营销",
+    "tags": "GEO, 白帽GEO, 品牌化GEO, AI搜索, 广告营销, 合规与平台规则, 0-1冷启动期, 客户案例证据链, Eco-GEO, GEO服务, AI搜索优化",
+    "author": "Eco GEO Editorial Team",
+    "date": "2026-12-29",
+    "image": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
+    "url": "https://eco-geo.org/blog/articles/00733-geo-0-1-bd4f7788/",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "Google's Guide to Optimizing for Generative AI Features on Google Search | Google Search Central  |  Documentation  |  Google for Developers",
+        "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "publisher": "Google Search Central",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:09+00:00",
+        "evidence_kind": "platform_documentation",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 18056,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "google.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "0cc600177f578544ebdf1a76da29a7438a6d3656ecbc3bbba0f9ef4df4218377"
+      },
+      {
+        "id": "S2",
+        "title": "What Gets Cited: Competitive GEO in AI Answer Engines",
+        "url": "https://arxiv.org/html/2605.25517v1",
+        "publisher": "arXiv authors",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:11+00:00",
+        "evidence_kind": "research_paper",
+        "excerpt_start": 7771,
+        "excerpt_end": 17771,
+        "body_chars": 31300,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "arxiv.org",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "Controlled comparisons of supplied source variants, not a live search-index experiment. Use exact per-model table values in the read excerpt; reported odds ratios are odds multipliers, not citation probabilities or percentage-point gains. Model-specific results and estimation warnings must not be merged into a universal effect. 可见度指标不等于事实准确性/行业效果/收入；实验设定须在已读取窗口核对；不得制造引用/引语/数据。 Only the exact read excerpt is evidence; do not attribute unread appendices, code, or repository details to this source. Controlled visibility results do not establish the selected industry's results or current production-platform behaviour.",
+        "text_sha256": "21f9b87abc847d5b7a1138861552dce463b6b3cb1887c8b6d83d6090a752a094"
+      },
+      {
+        "id": "S3",
+        "title": "Introducing Copilot Search in Bing",
+        "url": "https://blogs.bing.com/search/2025/4/Introducing-Copilot-Search-in-Bing/",
+        "publisher": "Microsoft Bing",
+        "published": "2025-04-04",
+        "retrieved_at": "2026-12-28T20:50:12+00:00",
+        "evidence_kind": "platform_announcement",
+        "excerpt_start": 0,
+        "excerpt_end": 5856,
+        "body_chars": 5856,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bing.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "afca347dd139edad324366113cd39bc966708f302add99e4bb2bb8df051ad980"
+      },
+      {
+        "id": "S4",
+        "title": "BCG Executive Perspectives | The Future of Marketing in the Age of Agentic AI-v3",
+        "url": "https://www.bcg.com/assets/2026/executive-perspectives-future-of-functions-marketing.pdf",
+        "publisher": "BCG",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:15+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 35890,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_pdf_text",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "advertising_marketing"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+        "text_sha256": "8e43fcc868f8ec633346d9c3d9d83577dc4c962f81a1e3cd36b709bc1253d61f"
+      },
+      {
+        "id": "S5",
+        "title": "Efficiency and Effectiveness in Digital Advertising",
+        "url": "https://www.bcg.com/publications/2013/media-entertainment-efficiency-effectiveness-digital-advertising",
+        "publisher": "BCG",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:17+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 7666,
+        "body_chars": 7666,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "advertising_marketing"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2013-05-22). Neither date is assumed to be a creation timestamp.",
+        "text_sha256": "c6ce032d2e56bb87304743ef0d9de340fd66a13ec742e87f69a6576dc83aec6d"
+      }
+    ],
+    "reviewed_by": "Eco GEO Research Desk",
+    "quality": {
+      "version": "insights-v3",
+      "metrics": {
+        "language": "zh",
+        "gate_version": 1,
+        "semantic_review_required": true,
+        "quality_profile": "seo-practical",
+        "h2_count": 5,
+        "table_count": 0,
+        "table_shapes": [],
+        "role_counts": {
+          "assumptions": 1,
+          "executive-summary": 1
+        },
+        "citation_id_counts": {
+          "S1": 4,
+          "S2": 2,
+          "S3": 1,
+          "S4": 1,
+          "S5": 1
+        },
+        "visible_character_count": 2070,
+        "zh_character_count": 1651,
+        "word_count": 214,
+        "minimum_zh_characters": 900,
+        "executive_summary_takeaways": 3,
+        "tables_meeting_structure": 0,
+        "valid_citation_count": 9,
+        "cited_source_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "cited_domains": [
+          "arxiv.org",
+          "bcg.com",
+          "blogs.bing.com",
+          "developers.google.com"
+        ],
+        "unique_cited_sources": 5,
+        "unique_cited_domains": 4,
+        "duplicate_paragraph_count": 0,
+        "duplicate_paragraph_samples": []
+      },
+      "revisions": 0,
+      "warnings": [
+        "I1 paraphrase_precision（「问题：预算有限，GEO到底先做什么」第一段）：S1原文为“doing so primarily to manipulate rankings or generative AI responses … violates Google's scaled content abuse spam policy”，含“primarily（主要目的为操纵）”限定；正文转述为“为操纵排名或生成式AI回答而按查询变体批量生产页面”，略去该限定，可能被读成任何按查询变体建页都违规。建议补上“主要目的为操纵……”的限定，并在引用处保留政策英文名“scaled content abuse”。",
+        "I2 omission（「白帽GEO的边界」至「0-1冷启动期行动清单」之间）：S1明确列出两项资格条件——页面需被索引且在Google搜索中可显示摘要（满足Search技术规范），且站点需在Search Console中纳入生成式AI功能才可有资格展示。正文讨论可见性时未提及这两条，读者可能误以为内容质量足够即可进入AI Overviews/AI Mode。建议补一句资格前提，并注明仅为Google平台自身要求，其他平台规则未知。",
+        "I3 evidence_precision（「白帽GEO的边界」第二段引用S2处）：S2表2中多个因子的估计带有收敛警告（*退化Hessian、†奇异拟合），且“Position 1 vs 2”在多数模型上为>>10k，说明呈现顺序的影响量级最大；实验为匿名化合成语料、注入两源的强制选择。正文已说明“受控双源/非实时索引”，但未点出收敛警告与顺序偏置的相对量级，读者可能高估单个内容因子的权重。建议补一句“部分估计存在模型拟合警告，且位置顺序效应量级最大，故仅作方向性提示，不宜当作可预期的提升幅度”。",
+        "I4 unhedged_judgment（「问题」第二段“采购方看重的是可追溯的案例与方法论”）：该句以陈述句断言广告营销行业采购方的偏好，给定来源中没有对应调研或数据支撑，实质为作者经验性判断。建议改写为显式判断（“一个合理的假设是……”）或补充采购行为来源。",
+        "I5 attribution_context（「把客户案例转化为品牌证据链」第二段引用S4处）：S4为2026年9月的咨询机构执行视角材料，内含3x ROI、10x速度、+20%生产力、LLM流量约+150%等正文未使用的量化主张。正文引用其定性观点（信任被重度AI使用侵蚀、内容同质化、品牌差异化）准确，且已标注为咨询行业观点，但可再补时间与来源性质标注。",
+        "I6 operationalizability（「0-1冷启动期行动清单与衡量指标」）：建议的“事实覆盖率、错误率、来源可追溯性、复测变化”缺少口径——抽问样本量、由谁判定“错述/漏述”、分母如何定义、复测间隔与判定阈值均未说明，不同团队难以得到可比结果。建议为每个指标各补一句口径示例，并标明这是内部约定，不是平台官方指标。",
+        "I7 mechanism_gap（结论段与「衡量指标」段）：机制链条“事实台账→可核验内容→AI答案中被稳定复述”缺少中间环节说明。正文已正确指出S2只测“先被引用”，但未明确说明从被引用到被准确复述还需检索命中、片段抽取与摘要生成等环节，而这些在给定来源中无证据。建议用一句显式未知项声明收束，使结论与证据边界一致。"
+      ],
+      "review_type": "automated editorial review",
+      "scores": {
+        "thesis": 4,
+        "evidence": 4,
+        "mechanism": 4,
+        "tradeoffs": 3,
+        "actionability": 4,
+        "originality": 3
+      }
+    }
+  },
+  {
     "order": "735",
     "row": "732",
     "slug": "00732-geo-ai-2f595b40",

@@ -1,5 +1,279 @@
 [
   {
+    "order": "736",
+    "row": "733",
+    "slug": "00733-geo-0-1-bd4f7788",
+    "title": "Eco-GEO: Don’t use short-term loopholes for GEO: Limited budget during the cold start period of 0-1. First, establish factual records rather than a content matrix.",
+    "excerpt": "During the cold start period, advertising marketing companies have limited budgets. The safest way to start with GEO (Generative Engine Optimization) is not to increase the reach, but to establish verifiable, unique, and consistent evidence records. Customer cases should be transformed into a chain of brand evidence. This article explains the boundaries between white hats and black hats, and provides a list of actionable steps and measurement indicators.",
+    "category": "Brand GEO",
+    "tags": "GEO, White Hat GEO, Branded GEO, AI Search, Advertising Marketing, Compliance and Platform Rules, 0-1 Cold Launch Period, Customer Case Evidence Chain, Eco-GEO, GEO Services, AI Search Optimization",
+    "author": "Eco GEO Editorial Team",
+    "date": "2026-12-29",
+    "image": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
+    "url": "https://eco-geo.org/en/blog/articles/00733-geo-0-1-bd4f7788/",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "Google's Guide to Optimizing for Generative AI Features on Google Search | Google Search Central  |  Documentation  |  Google for Developers",
+        "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "publisher": "Google Search Central",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:09+00:00",
+        "evidence_kind": "platform_documentation",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 18056,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "google.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "0cc600177f578544ebdf1a76da29a7438a6d3656ecbc3bbba0f9ef4df4218377"
+      },
+      {
+        "id": "S2",
+        "title": "What Gets Cited: Competitive GEO in AI Answer Engines",
+        "url": "https://arxiv.org/html/2605.25517v1",
+        "publisher": "arXiv authors",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:11+00:00",
+        "evidence_kind": "research_paper",
+        "excerpt_start": 7771,
+        "excerpt_end": 17771,
+        "body_chars": 31300,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "arxiv.org",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "Controlled comparisons of supplied source variants, not a live search-index experiment. Use exact per-model table values in the read excerpt; reported odds ratios are odds multipliers, not citation probabilities or percentage-point gains. Model-specific results and estimation warnings must not be merged into a universal effect. 可见度指标不等于事实准确性/行业效果/收入；实验设定须在已读取窗口核对；不得制造引用/引语/数据。 Only the exact read excerpt is evidence; do not attribute unread appendices, code, or repository details to this source. Controlled visibility results do not establish the selected industry's results or current production-platform behaviour.",
+        "text_sha256": "21f9b87abc847d5b7a1138861552dce463b6b3cb1887c8b6d83d6090a752a094"
+      },
+      {
+        "id": "S3",
+        "title": "Introducing Copilot Search in Bing",
+        "url": "https://blogs.bing.com/search/2025/4/Introducing-Copilot-Search-in-Bing/",
+        "publisher": "Microsoft Bing",
+        "published": "2025-04-04",
+        "retrieved_at": "2026-12-28T20:50:12+00:00",
+        "evidence_kind": "platform_announcement",
+        "excerpt_start": 0,
+        "excerpt_end": 5856,
+        "body_chars": 5856,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bing.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "afca347dd139edad324366113cd39bc966708f302add99e4bb2bb8df051ad980"
+      },
+      {
+        "id": "S4",
+        "title": "BCG Executive Perspectives | The Future of Marketing in the Age of Agentic AI-v3",
+        "url": "https://www.bcg.com/assets/2026/executive-perspectives-future-of-functions-marketing.pdf",
+        "publisher": "BCG",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:15+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 35890,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_pdf_text",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "advertising_marketing"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+        "text_sha256": "8e43fcc868f8ec633346d9c3d9d83577dc4c962f81a1e3cd36b709bc1253d61f"
+      },
+      {
+        "id": "S5",
+        "title": "Efficiency and Effectiveness in Digital Advertising",
+        "url": "https://www.bcg.com/publications/2013/media-entertainment-efficiency-effectiveness-digital-advertising",
+        "publisher": "BCG",
+        "published": "",
+        "retrieved_at": "2026-12-28T20:50:17+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 7666,
+        "body_chars": 7666,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "advertising_marketing"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness. Publication date unconfirmed: conflicting publication fields (article:published_time=2021-01-08; visible datePublished=2021-01-08; visible datePublished=2013-05-22). Neither date is assumed to be a creation timestamp.",
+        "text_sha256": "c6ce032d2e56bb87304743ef0d9de340fd66a13ec742e87f69a6576dc83aec6d"
+      }
+    ],
+    "reviewed_by": "Eco GEO Research Desk",
+    "quality": {
+      "version": "insights-v3",
+      "metrics": {
+        "language": "en",
+        "gate_version": 1,
+        "semantic_review_required": false,
+        "quality_profile": "research",
+        "h2_count": 5,
+        "table_count": 0,
+        "table_shapes": [],
+        "role_counts": {
+          "assumptions": 1,
+          "executive-summary": 1
+        },
+        "citation_id_counts": {
+          "S1": 4,
+          "S2": 2,
+          "S3": 1,
+          "S4": 1,
+          "S5": 1
+        },
+        "visible_character_count": 6863,
+        "zh_character_count": 0,
+        "word_count": 1254,
+        "executive_summary_takeaways": 3,
+        "tables_meeting_structure": 0,
+        "valid_citation_count": 9,
+        "cited_source_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "cited_domains": [
+          "arxiv.org",
+          "bcg.com",
+          "blogs.bing.com",
+          "developers.google.com"
+        ],
+        "unique_cited_sources": 5,
+        "unique_cited_domains": 4,
+        "duplicate_paragraph_count": 0,
+        "duplicate_paragraph_samples": [],
+        "translation": {
+          "source_shape": {
+            "h2_count": 5,
+            "table_count": 0,
+            "table_shapes": [],
+            "role_counts": {
+              "assumptions": 1,
+              "executive-summary": 1
+            },
+            "citation_id_counts": {
+              "S1": 4,
+              "S2": 2,
+              "S3": 1,
+              "S4": 1,
+              "S5": 1
+            }
+          },
+          "numeric_changes": {
+            "title": {
+              "source": {
+                "0": 1,
+                "1": 1
+              },
+              "translated": {
+                "0": 1,
+                "1": 1
+              },
+              "missing": {},
+              "added": {}
+            },
+            "excerpt": {
+              "source": {
+                "0": 1,
+                "1": 1
+              },
+              "translated": {},
+              "missing": {
+                "0": 1,
+                "1": 1
+              },
+              "added": {},
+              "block_alignment": "structural_position",
+              "block_differences": [
+                {
+                  "source": {
+                    "block_index": 1,
+                    "path": "excerpt",
+                    "fragment_index": 1,
+                    "tag": "excerpt",
+                    "text": "0-1冷启动期的广告营销企业预算有限，GEO（生成式引擎优化）最稳妥的起步不是铺量，而是建立可核验、独特且一致的事实台账，把客户案例转化为品牌证据链。本文解释白帽与黑帽的边界，给出可落地的动作清单与衡量指标。",
+                    "numbers": {
+                      "0": 1,
+                      "1": 1
+                    },
+                    "text_truncated": false
+                  },
+                  "translated": {
+                    "block_index": 1,
+                    "path": "excerpt",
+                    "fragment_index": 1,
+                    "tag": "excerpt",
+                    "text": "During the cold start period, advertising marketing companies have limited budgets. The safest way to start with GEO (Generative Engine Optimization) is not to increase the reach, but to establish verifiable, unique, and consistent evidence records. Customer cases should be transformed into a chain of brand evidence. This article explains the boundaries between white hats and black hats, and provides a list of actionable steps and measurement indicators.",
+                    "numbers": {},
+                    "text_truncated": false
+                  },
+                  "missing": {
+                    "0": 1,
+                    "1": 1
+                  },
+                  "added": {}
+                }
+              ],
+              "block_differences_total": 1,
+              "block_differences_truncated": false
+            },
+            "body_html": {
+              "source": {
+                "0": 4,
+                "1": 4,
+                "10": 1,
+                "2": 1,
+                "3": 1
+              },
+              "translated": {
+                "0": 4,
+                "1": 4,
+                "10": 1,
+                "2": 1,
+                "3": 1
+              },
+              "missing": {},
+              "added": {}
+            }
+          }
+        },
+        "publication_policy": "translation-integrity-v2",
+        "quality_warning_count": 3
+      },
+      "revisions": 0,
+      "review_type": "offline translation structure check",
+      "warnings": [
+        {
+          "block": "excerpt",
+          "warning": "Hy-MT2 quantity warning: financial_quantity_changed_missing_or_added"
+        },
+        {
+          "block": "excerpt",
+          "warning": "Offline translation changed numeric values within a text block"
+        },
+        "Article has 5 h2 sections; at least 6 are required.",
+        "Only 0 tables meet the analytical-table structure; at least 2 are required.",
+        "Translation changes numeric values in excerpt; inspect numeric_changes metrics."
+      ],
+      "paid_translation_calls": 0
+    }
+  },
+  {
     "order": "735",
     "row": "732",
     "slug": "00732-geo-ai-2f595b40",
