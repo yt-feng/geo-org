@@ -1,5 +1,186 @@
 [
   {
+    "order": "737",
+    "row": "734",
+    "slug": "00734-geo-ai-1e022b34",
+    "title": "Eco-GEO：白帽GEO是什么：服装鞋包品牌升级期，如何靠“不污染模型”建立长期AI可见性",
+    "excerpt": "当消费者开始用AI助手问尺码、材质和退换货，品牌要争的不是“被排在第一”，而是“被讲对”。这篇文章用服装鞋包场景解释白帽GEO的边界、做法与衡量方式，帮助品牌升级期的团队判断哪些动作是复利，哪些只是透支信任。",
+    "category": "服装鞋包",
+    "tags": "白帽GEO, 品牌化GEO, GEO, AI搜索, 服装鞋包, 长期内容资产, 品牌升级期, Eco-GEO, GEO服务, AI搜索优化",
+    "author": "Eco GEO Editorial Team",
+    "date": "2026-12-30",
+    "image": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
+    "url": "https://eco-geo.org/blog/articles/00734-geo-ai-1e022b34/",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "Google's Guide to Optimizing for Generative AI Features on Google Search | Google Search Central  |  Documentation  |  Google for Developers",
+        "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "publisher": "Google Search Central",
+        "published": "",
+        "retrieved_at": "2026-12-29T17:57:57+00:00",
+        "evidence_kind": "platform_documentation",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 18056,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "google.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "0cc600177f578544ebdf1a76da29a7438a6d3656ecbc3bbba0f9ef4df4218377"
+      },
+      {
+        "id": "S2",
+        "title": "From Citation Selection to Citation Absorption:A Measurement Framework for Generative Engine Optimization Across AI Search Platforms",
+        "url": "https://arxiv.org/html/2604.25707v1",
+        "publisher": "arXiv authors",
+        "published": "",
+        "retrieved_at": "2026-12-29T17:57:58+00:00",
+        "evidence_kind": "research_paper",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 57613,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "arxiv.org",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion. 可见度指标不等于事实准确性/行业效果/收入；实验设定须在已读取窗口核对；不得制造引用/引语/数据。 Only the exact read excerpt is evidence; do not attribute unread appendices, code, or repository details to this source. Controlled visibility results do not establish the selected industry's results or current production-platform behaviour.",
+        "text_sha256": "04295cc0da73b92c9ebc3ad8d59f1e19d7f7fc37e1b0527fb0d1aaff598c54e0"
+      },
+      {
+        "id": "S3",
+        "title": "Introducing AI Performance in Bing Webmaster Tools Public Preview",
+        "url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+        "publisher": "Microsoft Bing",
+        "published": "2026-02-10",
+        "retrieved_at": "2026-12-29T17:58:00+00:00",
+        "evidence_kind": "platform_announcement",
+        "excerpt_start": 0,
+        "excerpt_end": 6082,
+        "body_chars": 6082,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bing.com",
+        "evidence_role": "general_context",
+        "industries": [],
+        "scope_notes": "General platform, search or marketing context only. This source cannot establish the selected industry's buying cycle, competition, adoption rates, budget thresholds or GEO conversion.",
+        "text_sha256": "4bfdc19a9a5b2b077fa2bdc9818cde9f4af6b8c63983cdb48bcdc81b38e0e4ea"
+      },
+      {
+        "id": "S4",
+        "title": "How Gen Z and Gen Alpha Are Rewiring the Fashion Industry",
+        "url": "https://www.bcg.com/publications/2025/how-gen-z-gen-alpha-rewiring-fashion-industry",
+        "publisher": "BCG",
+        "published": "2025-10-23",
+        "retrieved_at": "2026-12-29T17:58:03+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 3274,
+        "body_chars": 3274,
+        "excerpt_truncated": false,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "apparel_footwear_accessories"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+        "text_sha256": "e346d29dc33682ff7188dd8e180cd1bd9cc15335779cecd35cdb1efd2e48140d"
+      },
+      {
+        "id": "S5",
+        "title": "As Wellness Spending Grows, Can Activewear Brands Seize the Opportunity?",
+        "url": "https://www.bcg.com/publications/2026/activewear-brands-wellness-growth",
+        "publisher": "BCG",
+        "published": "2026-08-27",
+        "retrieved_at": "2026-12-29T17:58:05+00:00",
+        "evidence_kind": "consulting_analysis",
+        "excerpt_start": 0,
+        "excerpt_end": 10000,
+        "body_chars": 16861,
+        "excerpt_truncated": true,
+        "retrieval_method": "https_fetch",
+        "publisher_domain": "bcg.com",
+        "evidence_role": "industry_context",
+        "industries": [
+          "apparel_footwear_accessories"
+        ],
+        "scope_notes": "Industry relevance was matched by title and confirmed in the read excerpt. Use only the geography, population, period and statements explicitly supported by the excerpt; do not infer GEO effectiveness.",
+        "text_sha256": "28d89c94ea3d9ce27cbc1c2456ac476b0c3c8f6be1ee42b8e8af2da5adcf3649"
+      }
+    ],
+    "reviewed_by": "Eco GEO Research Desk",
+    "quality": {
+      "version": "insights-v3",
+      "metrics": {
+        "language": "zh",
+        "gate_version": 1,
+        "semantic_review_required": true,
+        "quality_profile": "seo-practical",
+        "h2_count": 6,
+        "table_count": 0,
+        "table_shapes": [],
+        "role_counts": {
+          "assumptions": 1,
+          "executive-summary": 1
+        },
+        "citation_id_counts": {
+          "S1": 5,
+          "S2": 3,
+          "S3": 4,
+          "S4": 1,
+          "S5": 1
+        },
+        "visible_character_count": 2586,
+        "zh_character_count": 2136,
+        "word_count": 276,
+        "minimum_zh_characters": 900,
+        "executive_summary_takeaways": 4,
+        "tables_meeting_structure": 0,
+        "valid_citation_count": 14,
+        "cited_source_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "cited_domains": [
+          "arxiv.org",
+          "bcg.com",
+          "blogs.bing.com",
+          "developers.google.com"
+        ],
+        "unique_cited_sources": 5,
+        "unique_cited_domains": 4,
+        "duplicate_paragraph_count": 0,
+        "duplicate_paragraph_samples": []
+      },
+      "revisions": 0,
+      "warnings": [
+        "I1 [warning] 第三节·第三步「把技术前提做扎实」：S1把语义化HTML（原文'a good idea when possible'并明确'not required'）和重复内容（原文'If you have time, try to reduce it'）列为可选优化；本文却把它们与抓取、索引、摘要资格并称为「技术前提」，轻微抬高了这些可选优化的门槛和作用。建议改用「可选优化」措辞，区分硬前提和软优化。",
+        "I2 [warning] 第三节·第三步：S1明确要求网站须在Search Console中纳入Search生成式AI功能（原文'a site must be included in Search generative AI features in Search Console'）才具备展示资格；本文只写「可被抓取、可被索引、具备摘要展示资格」，缺少这一具体开启步骤。建议补一句，避免读者照做后仍不合格。",
+        "I3 [warning] 要点速览第3条「黑帽做法（批量造页、诱导模型、污染回答）」：其中「诱导模型、污染回答」是作者自设的操作性界定范畴，所给来源未作此分类，Google政策只针对为操纵回答而批量造页。正文已正确限定，建议速览处同样标明这是本文的操作性界定，而非平台政策原文。",
+        "I4 [warning] 第四节衡量段与结尾句「黑帽换来的提及，则是未来需要偿还的信任负债」：S1仅称此类做法是'ineffective long-term strategy'，未研究信任或品牌资产损失。正文前文已用「可能」限定，结尾转为断言，建议保持假设语气。",
+        "I5 [warning] 全文中引用S2处：已正确标注为预投稿、描述性、不作因果，建议再补一句其平台样本范围为ChatGPT／Google AI Overview·Gemini／Perplexity，便于读者判断可迁移性。",
+        "I6 [warning] 「适用范围与局限」第3条「已读的消费调研样本集中在美国、德国、法国消费者」表述略宽：S4仅覆盖美国时尚市场（28岁及以下人群），S5覆盖美国、德国、法国消费者。含义无实质偏差，建议改为「分别来自美国市场以及美国、德国、法国消费者」以更准确。",
+        "I7 [warning] 第四节「指定一人每两周做一次人工抽题复测」：给出了频率但未定义最低抽样量与判定口径（每题记录哪些断言、错/对/缺失如何分类、准确率如何计算），落地时容易变成主观印象记录。建议补充最低样本量与三分类口径。"
+      ],
+      "review_type": "automated editorial review",
+      "scores": {
+        "thesis": 4,
+        "evidence": 4,
+        "mechanism": 4,
+        "tradeoffs": 3,
+        "actionability": 4,
+        "originality": 3
+      }
+    }
+  },
+  {
     "order": "736",
     "row": "733",
     "slug": "00733-geo-0-1-bd4f7788",
