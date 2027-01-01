@@ -63,9 +63,11 @@ class BuildTests(unittest.TestCase):
   for prefix in ('','en/','ar/'):
    page=prefix+'resources/ai-search-visibility/'
    s=self.pages[page+'index.html']
-   self.assertEqual(len(s.select('#answer-form input[required]')),3)
+   self.assertEqual(len(s.select('#answer-form input[required]')),5)
    self.assertFalse(s.select('#answer-form input[name]'))
-   self.assertEqual(len(s.select('#answer-rates bdi')),3)
+   self.assertEqual(len(s.select('#answer-rates bdi')),7)
+   self.assertTrue(s.select_one('#answer-diagnosis'))
+   self.assertEqual(len(s.select('.answer-references a')),2)
    self.assertIn('Eco GEO',s.title.text)
    self.assertNotIn('Eco GEO framework',s.main.get_text())
    self.assertEqual(s.select_one('#answer-consult')['href'],'/'+prefix+'contact/#inquiry')
